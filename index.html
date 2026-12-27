@@ -721,6 +721,7 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 #cine{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:15;pointer-events:none}
 #cine h2{font-size:clamp(40px,10vw,76px);color:var(--soleil);-webkit-text-stroke:2.5px var(--encre);text-shadow:0 5px 0 var(--encre)}
 #cine .etiquette{position:relative;z-index:1}
+#cine.seul .etiquette,#cine.seul .aide{display:none}
 #cine .etiquette,#cine .aide{color:#fff;opacity:1;margin:0;text-shadow:0 2px 0 var(--encre),0 0 8px #000a}
 #lob-rech{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font:600 12px var(--texte,inherit);color:var(--encre);opacity:.85}
 #lob-rech.cache{display:none}
@@ -4953,7 +4954,7 @@ function demarrer(role, ci, auto, numSniper, numArme) {
   tireur.g.visible = role !== 'sniper';
   entree.x = entree.z = 0; entree.sprint = false; entree.sautT = 0; manetteId = null;
   camSaute = true;
-  if (!G.sim) { $('score').textContent = '0' + (G.helico ? ' touché' : ' éjecté') + ' sur ' + G.coureurs.length; $('c-etq').textContent = carteDe(ci).special || 'La carte'; $('c-nom').textContent = carteDe(ci).nom; majEcrans(); construirePastilles(); }
+  if (!G.sim) { $('score').textContent = '0' + (G.helico ? ' touché' : ' éjecté') + ' sur ' + G.coureurs.length; $('c-etq').textContent = ''; $('cine').classList.add('seul'); $('c-nom').textContent = carteDe(ci).nom;      /* demande du user (2026-12-27) : au départ, seulement le nom de la carte, aucun autre texte */ majEcrans(); construirePastilles(); }
 }
 
 // Battle Royale : pas de sniper, 50 joueurs éparpillés sur l'île, chacun avec son couteau
@@ -5528,7 +5529,7 @@ function demarrerRoyale(ci, auto, bombe) {
   brasArme.forEach(m => { m.material = matBras(G.joueur.couleur); }); if (!G.sim && !auto) equiper(G.joueur, null, 0);
   entree.x = entree.z = 0; entree.sprint = false; entree.sautT = 0; entree.frappeT = 0; entree.feu = false; manetteId = null; viseId = null; feuId = null; gachette = false;
   camSaute = true;
-  if (!G.sim) { $('c-etq').textContent = 'Battle Royale : ' + N + ' joueurs, ' + (G.equipe === 2 ? 'en duo' : G.equipe === 4 ? 'en squad' : 'un seul top 1'); G.labEq = ''; G.labRea = ''; $('b-rea').classList.add('cache'); $('c-nom').textContent = bombe ? 'L\'Oasis' : K.carte.nom; if (bombe) $('c-etq').textContent = '5vs5 : première équipe à ' + BOMBE.manches + ' manches'; G.labSac = ''; majEcrans(); $('pastilles').innerHTML = ''; }
+  if (!G.sim) { $('cine').classList.remove('seul'); $('c-etq').textContent = 'Battle Royale : ' + N + ' joueurs, ' + (G.equipe === 2 ? 'en duo' : G.equipe === 4 ? 'en squad' : 'un seul top 1'); G.labEq = ''; G.labRea = ''; $('b-rea').classList.add('cache'); $('c-nom').textContent = bombe ? 'L\'Oasis' : K.carte.nom; if (bombe) $('c-etq').textContent = '5vs5 : première équipe à ' + BOMBE.manches + ' manches'; G.labSac = ''; majEcrans(); $('pastilles').innerHTML = ''; }
   if (bombe) { G.bombe = { att: 0, score: [0, 0], manche: 1, journal: [], x: 0, z: 0 }; placer5(); }
   if (plateau) { for (let i = 0; i < PLATEAU.grenades.depart; i++) objetPlateau(); if (!G.sim) { $('c-etq').textContent = 'Plateforme : ' + N + ' joueurs, un seul reste debout'; $('c-nom').textContent = 'La Plateforme'; } }
 }
@@ -6631,7 +6632,7 @@ function lancerPodium(gagnant, nom) {
     // (plus de couronne sur la tête du vainqueur, demande du joueur : il danse, c'est tout)
     q.b.bG.ok = q.b.bD.ok = false; P.places.push(q);
   }
-  $('c-etq').textContent = 'Vainqueur'; $('c-nom').textContent = nom; Son.arrive(); camSaute = true;
+  $('cine').classList.remove('seul'); $('c-etq').textContent = 'Vainqueur'; $('c-nom').textContent = nom; Son.arrive(); camSaute = true;
 }
 /* Battle Royale : le vainqueur danse en haut d'une colline (sans couronne), et tous les autres joueurs l'applaudissent en bas, en cercle. La vue arrive de loin et de haut puis tourne autour. */
 function lancerPodiumRoyale(gagnant, nom) {
@@ -6665,7 +6666,7 @@ function lancerPodiumRoyale(gagnant, nom) {
   const moi = !!gagnant.joueur; $('top1').classList.toggle('petit', !moi); $('t1-haut').textContent = moi ? 'Victoire royale' : 'Fin de la partie'; $('t1-titre').textContent = moi ? 'TOP 1' : gagnant.nom; $('t1-bas').textContent = moi ? 'Dernier en vie sur ' + G.coureurs.length + ' joueurs' + ', ' + gagnant.elimines + ' kill' + (gagnant.elimines > 1 ? 's' : '') : 'fait top 1';
   if (G.plateau) { $('top1').classList.add('petit'); $('t1-haut').textContent = ''; $('t1-titre').textContent = gagnant.nom + ' a gagné !'; $('t1-bas').textContent = ''; }
   { const e = $('top1'); e.classList.add('cache'); void e.offsetWidth; }      // relance les animations de l'écran
-  $('c-etq').textContent = G.plateau ? '' : 'Vainqueur'; $('c-nom').textContent = G.plateau ? '' : nom; Son.arrive(); if (moi) { Son.go(); } camSaute = true;
+  $('cine').classList.remove('seul'); $('c-etq').textContent = G.plateau ? '' : 'Vainqueur'; $('c-nom').textContent = G.plateau ? '' : nom; Son.arrive(); if (moi) { Son.go(); } camSaute = true;
 }
 function majPodium(dt) {
   const P = G.podium, o = _O;
