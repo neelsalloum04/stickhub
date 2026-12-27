@@ -385,7 +385,7 @@ div#lob-manque{position:absolute;inset:0;z-index:9;display:flex;align-items:cent
 #mq-dessin svg{height:min(22vh,90px);width:auto;display:block}
 #mq-texte{margin:0;color:#fff;font-size:16px;font-weight:700}#mq-texte b{color:var(--soleil)}
 /* première ouverture du jeu : une fenêtre présente le tirage du jour (demande du user, 2026-12-27 ; refaite le même jour, « il faut que ça ait plus de gueule ») : rayons qui tournent, cadeau qui saute, étoiles, pastille Gratuit, trois lots en exemple, bouton qui bat */
-div#lob-decouvre{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 45%,#3a1560d9,#05060ef5 75%);pointer-events:auto}
+div#lob-decouvre{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 45%,#3a1560d9,#05060ef5 75%);pointer-events:auto}
 #dc-carte{position:relative;width:min(94vw,610px);display:grid;grid-template-columns:210px 1fr;align-items:center;gap:6px 14px;padding:14px 20px 14px 10px;border:4px solid var(--encre);border-radius:28px;background:linear-gradient(155deg,#ff6a6a 0%,#e02440 45%,#7a1f8f 100%);box-shadow:0 0 0 4px var(--soleil),0 0 0 8px var(--encre),0 12px 0 8px var(--encre),0 0 70px 14px #ffd23f66;text-align:center;animation:dcpop .5s cubic-bezier(.2,1.6,.35,1)}
 @keyframes dcpop{from{transform:scale(.3) rotate(-8deg);opacity:0}}
 #dc-scene{position:relative;height:210px;display:flex;align-items:center;justify-content:center}
@@ -414,6 +414,9 @@ div#lob-decouvre{position:absolute;inset:0;z-index:9;display:flex;align-items:ce
 #dc-carte #dc-oui::after{content:'';position:absolute;top:-20%;bottom:-20%;left:-40%;width:28%;background:linear-gradient(90deg,#fff0,#ffffffb0,#fff0);transform:skewX(-20deg);animation:dcreflet 2.2s ease-in-out infinite}
 @keyframes dcbat{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 @keyframes dcreflet{0%,55%{left:-40%}100%{left:130%}}
+#lob-decouvre.encore #dc-carte{background:linear-gradient(155deg,#ffb13d 0%,#f0651c 45%,#b3122e 100%)}
+#lob-decouvre.encore #dc-gratuit{background:linear-gradient(180deg,#b98cff,#7a3fe0)}
+#lob-decouvre.encore #dc-carte h3{font-size:34px}
 #dc-carte #dc-non{min-height:30px;font-size:14px;width:auto;padding:2px 18px;background:#0000;border-color:#ffffff66;box-shadow:none;color:#fff}
 @media (max-width:640px){#dc-carte{grid-template-columns:1fr;width:min(92vw,360px);padding:14px 16px}#dc-scene{height:150px}#dc-dessin svg{height:110px}#dc-rayons{width:260px;height:260px;margin:-130px 0 0 -130px}#dc-carte h3{font-size:32px}}
 @media (max-height:460px){#dc-carte{gap:4px 12px;padding:10px 18px 10px 8px}#dc-scene{height:190px}#dc-dessin svg{height:128px}#dc-carte h3{font-size:34px;-webkit-text-stroke-width:7px}#dc-texte{font-size:16px}#dc-droite{gap:6px}.dc-lot{width:70px}.dc-lot img,.dc-lot svg{height:48px}#dc-carte #dc-oui{min-height:46px;font-size:21px}#dc-carte #dc-non{min-height:27px}}
@@ -7595,7 +7598,7 @@ function lancerRoue() { const L = ROUE.lots[tirerLot()], d = L.t ? objetsRoue(L,
   const B = $('ro-bande'), C = B.children[IG], cible = C.offsetLeft + C.offsetWidth * (0.5 + (Math.random() - 0.5) * 0.7) - $('ro-fenetre').clientWidth / 2; void B.offsetWidth; B.classList.add('file'); B.style.transform = 'translateX(' + (-cible).toFixed(1) + 'px)';
   // le « tic » de chaque carte qui passe sous le repère : rapide au début, de plus en plus lent
   const pas = C.offsetWidth + 10, t0 = performance.now(); let vu = 0; const tic = setInterval(() => { const m = new DOMMatrixReadOnly(getComputedStyle(B).transform), k = Math.floor(-m.m41 / pas); if (k !== vu) { vu = k; Son.bip(620, 0.03, 'square', 0.035); } if (performance.now() - t0 > 6400) clearInterval(tic); }, 30);
-  setTimeout(() => { Roue.tourne = false; C.classList.add('gagne'); const g = $('ro-gain'); g.innerHTML = donnerLot(L, S); g.classList.remove('pop'); void g.offsetWidth; g.classList.add('pop'); Son.arrive(); if (S || L.gros) Son.go(); $('m-pieces').textContent = nb(Sauve.pieces); majRoue(); }, 6450); }
+  setTimeout(() => { Roue.tourne = false; C.classList.add('gagne'); const g = $('ro-gain'); g.innerHTML = donnerLot(L, S); g.classList.remove('pop'); void g.offsetWidth; g.classList.add('pop'); Son.arrive(); if (S || L.gros) Son.go(); $('m-pieces').textContent = nb(Sauve.pieces); majRoue(); if (E.gratuit) setTimeout(proposerEncore, 2200);      /* après le tirage gratuit, le temps de voir son lot : on propose de retirer avec une pub */ }, 6450); }
 function regarderPubs(n, apres) { const P = $('ro-pub'); let k = 1, t = ROUE.pubS; P.classList.remove('cache'); const aff = () => { $('ro-pub-n').textContent = 'Pub ' + k + ' / ' + n; $('ro-pub-t').textContent = t; }; aff();
   Roue.pubT = setInterval(() => { if (--t <= 0) { if (++k > n) { clearInterval(Roue.pubT); Roue.pubT = null; P.classList.add('cache'); apres(); return; } t = ROUE.pubS; } aff(); }, 1000); }
 $('ro-tourner').addEventListener('click', () => { if (Roue.tourne || Roue.pubT) return; Son.init(); Son.tic(); const E = etatRoue(); if (E.gratuit) lancerRoue(); else regarderPubs(E.pubs, lancerRoue); });
@@ -7610,9 +7613,13 @@ function decouvrirRoue(force) { const cle = (Sauve.roue && Sauve.roue.t0) || 1;
     try { const T = SKINS.filter(S => !S.pass && !S.base).sort((a, b) => (b.rang || 0) - (a.rang || 0))[0], C = COUTEAUX.filter(c => !c.pass && !c.base).sort((a, b) => (b.rang || 0) - (a.rang || 0))[0];
       if (T) h += '<div class="dc-lot"><img class="t" alt="" src="' + photoSkin(T) + '"><b>Tenues</b></div>'; if (C) h += '<div class="dc-lot"><img alt="" src="' + photoSkin(C) + '"><b>Couteaux</b></div>'; } catch (e) {}
     $('dc-lots').innerHTML = h; }
-  $('lob-decouvre').classList.remove('cache'); }
+  dcTextes(false); $('lob-decouvre').classList.remove('cache'); }
+// La même fenêtre sert deux fois : pour annoncer le tirage gratuit, puis, juste après ce tirage gratuit, pour dire qu'on peut retirer tout de suite en regardant une pub (demande du user, 2026-12-27).
+function dcTextes(encore) { const D = $('lob-decouvre'); D.classList.toggle('encore', !!encore); $('dc-gratuit').textContent = encore ? 'Bonus' : 'Gratuit'; D.querySelector('h3').textContent = encore ? 'Encore un tirage ?' : 'Tirage du jour';
+  $('dc-texte').innerHTML = encore ? 'Regarde <b>une pub</b> et retire !' : 'Un cadeau <b>gratuit</b> chaque jour !'; $('dc-oui').textContent = encore ? 'Regarder une pub' : 'Ouvrir mon cadeau'; if (!$('dc-dessin').innerHTML) $('dc-dessin').innerHTML = $('br-roue').innerHTML; }
+function proposerEncore() { if ($('lob-roue').classList.contains('cache') || Roue.tourne || Roue.pubT || etatRoue().gratuit) return; if (!$('dc-lots').innerHTML) { const v = Sauve.vuRoue; decouvrirRoue(true); Sauve.vuRoue = v; } dcTextes(true); const C = $('dc-carte'); C.style.animation = 'none'; void C.offsetWidth; C.style.animation = ''; $('lob-decouvre').classList.remove('cache'); Son.arrive(); }
 $('dc-non').addEventListener('click', () => { Son.init(); Son.tic(); $('lob-decouvre').classList.add('cache'); });
-$('dc-oui').addEventListener('click', () => { $('lob-decouvre').classList.add('cache'); $('b-roue').click(); });
+$('dc-oui').addEventListener('click', () => { const encore = $('lob-decouvre').classList.contains('encore'); $('lob-decouvre').classList.add('cache'); if (encore) $('ro-tourner').click(); else $('b-roue').click(); });      /* encore : lance la pub puis le tirage, comme le bouton du tirage */
 setTimeout(() => { if (G.phase === 'menu' && !G.tirage && !G.recherche) decouvrirRoue(); }, 900);
 $('b-roue').addEventListener('click', () => { Son.init(); Son.tic(); $('lob-roue').classList.remove('cache'); if (!Roue.tourne) { $('ro-gain').innerHTML = ''; poserBande(14, -1); const B = $('ro-bande'); B.style.transform = 'translateX(' + (-(B.scrollWidth - $('ro-fenetre').clientWidth) / 2).toFixed(0) + 'px)'; } majRoue(); });
 $('ro-fermer').addEventListener('click', () => { if (Roue.pubT) return; Son.tic(); $('lob-roue').classList.add('cache'); majRoue(); });
