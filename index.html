@@ -7599,14 +7599,18 @@ function lancerRoue() { const L = ROUE.lots[tirerLot()], d = L.t ? objetsRoue(L,
 function regarderPubs(n, apres) { const P = $('ro-pub'); let k = 1, t = ROUE.pubS; P.classList.remove('cache'); const aff = () => { $('ro-pub-n').textContent = 'Pub ' + k + ' / ' + n; $('ro-pub-t').textContent = t; }; aff();
   Roue.pubT = setInterval(() => { if (--t <= 0) { if (++k > n) { clearInterval(Roue.pubT); Roue.pubT = null; P.classList.add('cache'); apres(); return; } t = ROUE.pubS; } aff(); }, 1000); }
 $('ro-tourner').addEventListener('click', () => { if (Roue.tourne || Roue.pubT) return; Son.init(); Son.tic(); const E = etatRoue(); if (E.gratuit) lancerRoue(); else regarderPubs(E.pubs, lancerRoue); });
-// Première ouverture du jeu : on présente le tirage du jour dans une fenêtre, une seule fois (Sauve.vuRoue). Pas pendant les essais (#test).
-function decouvrirRoue(force) { if (/[?&]popup=1/.test(location.search)) force = true;      /* le téléphone de test du user (telephone.html) ajoute ?popup=1 pour la revoir à chaque ouverture ; les joueurs, eux, ne la voient qu'une fois */
-  if (!force && (Sauve.vuRoue || location.hash === '#test')) return; $('dc-dessin').innerHTML = $('br-roue').innerHTML;
+// À l'ouverture du jeu : s'il y a un tirage gratuit à prendre, une fenêtre le présente, UNE fois par tirage (demande du user, 2026-12-27). Fermée sans tirer : elle ne revient pas, il faut toucher « Tirage du jour ». Après un tirage, elle reviendra à l'ouverture du jeu quand le suivant sera prêt (24 h).
+// Sauve.vuRoue retient pour quel tirage elle a déjà été montrée (l'heure du dernier tirage fait, ou 1 si aucun). Pas pendant les essais (#test).
+function decouvrirRoue(force) { const cle = (Sauve.roue && Sauve.roue.t0) || 1;
+  if (/[?&]popup=1/.test(location.search)) force = true;      /* le téléphone de test du user (telephone.html) ajoute ?popup=1 pour la revoir à chaque ouverture */
+  if (!force && (location.hash === '#test' || !etatRoue().gratuit || Sauve.vuRoue === cle)) return;
+  Sauve.vuRoue = cle; sauver();
+  $('dc-dessin').innerHTML = $('br-roue').innerHTML;
   { let h = '<div class="dc-lot"><svg viewBox="0 0 78 58"><g stroke="#1b2235" stroke-width="3"><ellipse cx="39" cy="44" rx="20" ry="8" fill="#e09a12"/><ellipse cx="39" cy="38" rx="20" ry="8" fill="#ffc531"/><ellipse cx="39" cy="31" rx="20" ry="8" fill="#e09a12"/><ellipse cx="39" cy="25" rx="20" ry="8" fill="#ffd23f"/><ellipse cx="39" cy="18" rx="20" ry="8" fill="#ffe27a"/></g></svg><b>10 000</b></div>';      /* trois exemples de lots : des pièces, une tenue, un couteau */
     try { const T = SKINS.filter(S => !S.pass && !S.base).sort((a, b) => (b.rang || 0) - (a.rang || 0))[0], C = COUTEAUX.filter(c => !c.pass && !c.base).sort((a, b) => (b.rang || 0) - (a.rang || 0))[0];
       if (T) h += '<div class="dc-lot"><img class="t" alt="" src="' + photoSkin(T) + '"><b>Tenues</b></div>'; if (C) h += '<div class="dc-lot"><img alt="" src="' + photoSkin(C) + '"><b>Couteaux</b></div>'; } catch (e) {}
     $('dc-lots').innerHTML = h; }
-  $('lob-decouvre').classList.remove('cache'); Sauve.vuRoue = 1; sauver(); }
+  $('lob-decouvre').classList.remove('cache'); }
 $('dc-non').addEventListener('click', () => { Son.init(); Son.tic(); $('lob-decouvre').classList.add('cache'); });
 $('dc-oui').addEventListener('click', () => { $('lob-decouvre').classList.add('cache'); $('b-roue').click(); });
 setTimeout(() => { if (G.phase === 'menu' && !G.tirage && !G.recherche) decouvrirRoue(); }, 900);
