@@ -702,6 +702,8 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 .case b{display:block;padding:5px 4px 6px;font-weight:400;white-space:nowrap}
 .case.carte{width:210px}
 .case.joueur{width:98px}
+.case.joueur .ph{display:block;aspect-ratio:98/92;overflow:hidden;background:#dff1ff}
+.case.joueur .ph img{aspect-ratio:auto;height:100%;object-fit:contain;background:none;transform:scale(1.9);transform-origin:50% 13%}
 .case.arme{width:140px}
 .case.elu{transform:scale(1.08);box-shadow:0 0 0 5px var(--soleil);z-index:1;position:relative}
 #flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,45,70,0) 38%,rgba(255,45,70,.85) 100%)}
@@ -2674,6 +2676,7 @@ function palette(b) {
   return b.palette = P;
 }
 function matBras(couleur) { const S = skinDe(Sauve.skin); return S ? (S.manche ? mat(S.manche) : S.mat(couleur)) : mat(couleur); }      // les bras du joueur vus à la première personne portent sa tenue
+function skinP(n) { if (!n) return Sauve.skin; const M = G.skinsP || (G.skinsP = {}); return n in M ? M[n] : (M[n] = skinBot(n)); }      /* la tenue du joueur n pour cette partie : tirée une fois (au tirage au sort), la même sur sa vignette, en coureur et en sniper */
 function skinBot(n) { { const A = amisJeu(); if (n >= 1 && n <= A.length) return A[n - 1].skin || ''; } const L = SKINS.filter(S => !S.pass); return n > 0 && Math.random() < 0.1 ? L[Math.floor(Math.random() * L.length)].id : ''; }      // un robot sur dix porte une tenue (demande du user, 2026-12-26), tirée au hasard à chaque partie
 function skinDe(id) { return id ? SKINS.find(s => s.id === id) : null; }
 // le contour des accessoires d'une tenue : fin, et repoussé un peu derrière sa pièce, pour ne dessiner que la silhouette (pas de gros traits noirs entre deux pièces qui se touchent)
@@ -3624,7 +3627,7 @@ function construireMonde(ci) {
   for (let y = T.sol - 7; y > T.sol - 75; y -= 13) forme(monde, new THREE.CylinderGeometry(3.3 + (T.sol - 1 - y) * 0.0133, 3.36 + (T.sol - 1 - y) * 0.0133, 4.5, 16), 0xff4257, T.bx, y, T.bz);
   if (!c.helico) { forme(monde, new THREE.CylinderGeometry(0.09, 0.09, 6, 6), 0xffffff, T.mx, T.sol + 3, T.mz); boite(monde, 1.9, 1.1, 0.06, 0xff4257, T.mx + 1, T.sol + 5.4, T.mz); forme(monde, geoBoule, 0xffd23f, T.mx, T.sol + 6.1, T.mz, 0.2); }
   tourHaut = new THREE.Group(); tourHaut.position.set(T.x, T.sol, T.z); monde.add(tourHaut);
-  tireur = bonhomme(G.couleurSniper || 0x23262e, false, G.couleurSniper === COULEURS[0][1] ? Sauve.skin : skinBot(99));
+  { const ks = COULEURS.findIndex(c => c[1] === G.couleurSniper); tireur = bonhomme(G.couleurSniper || 0x23262e, false, ks < 0 ? '' : skinP(ks)); }      /* le sniper porte la tenue de celui qui le joue */
   fusil = new THREE.Group(); fusil.position.set(0.16, 1.34, 0.12); tireur.g.add(fusil);
   { const mf = new THREE.Mesh(modeleArme('sniper').geo, matArmeTenue()); mf.scale.setScalar(1.42); mf.position.set(0, -0.06, 0); mf.castShadow = true; fusil.add(mf); }      // le fusil du sniper, même langage que le Battle Royale (origine poignée, +Z bouche)
   flamme = new THREE.Mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshBasicMaterial({ color: 0xfff3a0 })); flamme.position.set(0, 0, 2.05); flamme.visible = false; fusil.add(flamme);
@@ -4936,7 +4939,7 @@ function demarrer(role, ci, auto, numSniper, numArme) {
   Object.assign(G, { phase: auto ? 'decompte' : 'cine', cineT: 0, tirage: false, role, t: 0, temps: G.duree, decompte: CONFIG.decompte, finT: 0, touches: 0, gagnant: null, nomSniper: nomDe(ns),
     spec: null, podium: null, contact: new Float32Array(NC * NC), pafs: 0, spectateur: false, echelle: 1, auto: !!auto, gain: 0, joueur: null, dernierTic: 4, coinces: 0, chutes: 0 });
   G.coureurs = Array.from({ length: NP }, (_, n) => ({ nom: nomRoyale(n), couleur: couleurRoyale(n), n })).filter(c => !lesS.includes(c.n)).map(({ nom, couleur, n }, i) => {
-    const b = bonhomme(couleur, true, n === 0 ? Sauve.skin : skinBot(n), n === 0 ? Sauve.couteau : ''); monde.add(b.g);
+    const b = bonhomme(couleur, true, skinP(n), n === 0 ? Sauve.couteau : ''); monde.add(b.g);
     const sp = G.spawns[i];
     const r = {
       i, nom, couleur, b, g: b.g, etat: 'course', joueur: role === 'runner' && n === 0, gros: 1, style: 1 + (n + ci) % 4,
@@ -4970,7 +4973,7 @@ function demarrer(role, ci, auto, numSniper, numArme) {
     G.snipers.push(S2);
     if (!G.sim) { monde.updateMatrixWorld(true); for (let i = 0; i < 30; i++) poserTireur(Math.atan2(vers.x, vers.z), 0.25, 0, false, 0.03, b, S2.fusil, S2.flamme); }      // il prend la pose tout de suite
   }
-  tireur.g.visible = role !== 'sniper';
+  tireur.g.visible = role !== 'sniper' || (!auto && !G.helico);      /* quand c'est moi le sniper : on me voit pendant la présentation, puis je passe en vue du fusil */
   entree.x = entree.z = 0; entree.sprint = false; entree.sautT = 0; manetteId = null;
   camSaute = true;
   if (!G.sim) { $('score').textContent = '0' + (G.helico ? ' touché' : ' éjecté') + ' sur ' + G.coureurs.length; $('c-etq').textContent = ''; $('cine').classList.add('seul'); $('c-nom').textContent = carteDe(ci).nom;      /* demande du user (2026-12-27) : au départ, seulement le nom de la carte, aucun autre texte */ majEcrans(); construirePastilles(); }
@@ -6721,7 +6724,7 @@ function miseAJour(dt) {
   } else if (G.phase === 'attente') { G.finT -= dt; if (G.finT <= 0) terminer(); }
 }
 
-function finCine() { if (G.phase !== 'cine') return; G.phase = 'decompte'; camSaute = true; majEcrans(); }
+function finCine() { if (G.phase !== 'cine') return; if (tireur && G.role === 'sniper' && !G.helico) tireur.g.visible = false; G.phase = 'decompte'; camSaute = true; majEcrans(); }
 
 // Battle Royale, le joueur vient de mourir : son classement par-dessus la partie qui continue, vue sur son tueur
 function resultatMort() {
@@ -7014,6 +7017,10 @@ function majCamera(dt) {
     pointSur(dist, _a); pointSur(Math.min(G.longueur, dist + 24), _b);
     camCible.set(_a.x + 10, _a.y + 9 + 6 * Math.sin(u * Math.PI), _a.z + 14); camRegard.set(_b.x, _b.y + 1.2, _b.z);
     cadrerOmbre(_a.x, _a.y, _a.z - 12, 55);
+    if (tireur) { let q = borne((u - 0.6) / 0.24, 0, 1); q = q * q * (3 - 2 * q);      /* la fin du survol : on vient se poser devant le sniper, à son poste */
+      if (q > 0) { tireur.g.getWorldPosition(_c); pointSur(Math.max(0, G.longueur - 20), _b); let fx = _b.x - _c.x, fz = _b.z - _c.z; const d = Math.hypot(fx, fz) || 1, ech = tireur.g.scale.y; fx /= d; fz /= d;
+        const px = _c.x + (fx * 4.3 - fz * 1.8) * ech, py = _c.y + 1.9 * ech, pz = _c.z + (fz * 4.3 + fx * 1.8) * ech;
+        camCible.set(camCible.x + (px - camCible.x) * q, camCible.y + (py - camCible.y) * q, camCible.z + (pz - camCible.z) * q); camRegard.set(camRegard.x + (_c.x - camRegard.x) * q, camRegard.y + (_c.y + 1.15 * ech - camRegard.y) * q, camRegard.z + (_c.z - camRegard.z) * q); if (q > 0.5) cadrerOmbre(_c.x, _c.y, _c.z, 30); } }
     }
     const k = camSaute ? 1 : 1 - Math.exp(-3 * dt); camSaute = false;
     champ += (champVoulu - champ) * Math.min(1, dt * 8); camera.fov = champ; camera.near = champ < 30 ? 2 : 0.1; camera.updateProjectionMatrix();
@@ -7319,6 +7326,7 @@ function vignetteCarte(i) {
   return '<div class="case carte">' + (IMAGES[i] ? '<img alt="" src="' + IMAGES[i] + '">' : '') + '<b>' + CONFIG.cartes[i].nom + '</b></div>';
 }
 function vignetteJoueur(i) {
+  { const sk = skinDe(skinP(i)), ph = sk ? photoSkin(sk, COULEURS[i][1]) : ''; if (ph) return '<div class="case joueur"><i class="ph"><img alt="" src="' + ph + '"></i><b>' + nomDe(i) + '</b></div>'; }      /* un joueur qui porte une tenue : sa photo, habillé, son pseudo dessous */
   const c = '#' + COULEURS[i][1].toString(16).padStart(6, '0');
   return '<div class="case joueur"><svg viewBox="0 0 98 92"><rect width="98" height="92" fill="#dff1ff"/>'
     + '<path d="M49 62 V96 M49 72 L31 79 L22 92 M49 72 L67 79 L76 92" stroke="#1c2236" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M49 62 V96 M49 72 L31 79 L22 92 M49 72 L67 79 L76 92" stroke="' + c + '" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="22" cy="91" r="6.5" fill="' + c + '" stroke="#1c2236" stroke-width="3"/><circle cx="76" cy="91" r="6.5" fill="' + c + '" stroke="#1c2236" stroke-width="3"/>'
@@ -7695,8 +7703,8 @@ if (Srv.on) { srvCompte(); setInterval(() => { if (document.hidden) return; cons
 // la photo d'une tenue : le bonhomme habillé, rendu à part sur un fond clair
 const photosSkin = {}, RANGS = ['', 'Rare', 'Épique', 'Légendaire'];
 let renduPhoto = null;
-function photoSkin(S) {      // l'article en entier sur fond transparent (la carte met sa couleur derrière) : le bonhomme habillé, ou le couteau en gros plan ; rendu à part, relâché quand toutes les photos sont faites
-  if (photosSkin[S.id]) return photosSkin[S.id];
+function photoSkin(S, coul) {      // l'article en entier sur fond transparent (la carte met sa couleur derrière) : le bonhomme habillé, ou le couteau en gros plan ; rendu à part, relâché quand toutes les photos sont faites
+  const cle = coul ? S.id + ':' + coul : S.id; if (photosSkin[cle]) return photosSkin[cle];
   try {
     if (!renduPhoto) { renduPhoto = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); renduPhoto.setPixelRatio(1); renduPhoto.setClearColor(0, 0); renduPhoto.outputEncoding = rendu.outputEncoding; renduPhoto.toneMapping = rendu.toneMapping; }
     const L = 360, sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, L / 500, 0.1, 50); renduPhoto.setSize(L, 500, false);
@@ -7705,12 +7713,12 @@ function photoSkin(S) {      // l'article en entier sur fond transparent (la car
     else if (S.dn) { const b = bonhomme(COULEURS[0][1], false, ''), o = _O; sc.add(b.g); b.g.rotation.y = 0.3;      // une danse : le bonhomme de base figé en plein mouvement
       o.danse = S.base ? '' : S.id; o.r = null; o.mode = 'danse'; o.t = S.tp; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = 0; o.aimY = undefined; o.regP = 0;
       for (let i = 0; i < 40; i++) animer(b, o, 0.05); }
-    else { const b = S.kit ? bonhomme(COULEURS[0][1], true, S.skin.id, S.lame.id) : bonhomme(COULEURS[0][1], false, S.base ? '' : S.id), o = _O; sc.add(b.g);      // un kit : le bonhomme habillé qui brandit son couteau
+    else { const b = S.kit ? bonhomme(COULEURS[0][1], true, S.skin.id, S.lame.id) : bonhomme(coul || COULEURS[0][1], false, S.base ? '' : S.id), o = _O; sc.add(b.g);      // un kit : le bonhomme habillé qui brandit son couteau
       b.g.rotation.y = POSES_BOUTIQUE ? (POSES[S.kit ? S.skin.id : S.id] || POSE0).ry || 0.35 : 0.35; o.r = null; o.mode = 'sol'; o.t = 1.3; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = 0; o.aimY = undefined; o.regP = 0;
       const pid = S.kit ? S.skin.id : S.id; for (let i = 0; i < 40; i++) { if (POSES_BOUTIQUE) poseFiere(b, o, pid); animer(b, o, 0.05); } if (POSES_BOUTIQUE) poseTete(b, pid); }
     cadrer(cam, sc);
     renduPhoto.render(sc, cam);
-    return photosSkin[S.id] = renduPhoto.domElement.toDataURL('image/png');
+    return photosSkin[cle] = renduPhoto.domElement.toDataURL('image/png');
   } catch (e) { return ''; }
 }
 function socleCouteau(id, taille) {      // un couteau présenté seul : penché, centré sur l'axe autour duquel on le fait tourner
@@ -7984,6 +7992,7 @@ $('mq-non').addEventListener('click', () => { Son.tic(); $('lob-manque').classLi
 $('b-boutique-fermer').addEventListener('click', () => { Vue.ouvert = false; $('bq-vue').classList.add('cache'); $('lob-boutique').classList.add('cache'); });
 $('b-regles-fermer').addEventListener('click', () => $('lob-regles').classList.add('cache'));
 function retourMenu() {
+  G.skinsP = {};
   if (Net.partie) { const P = Net.partie, j = Rr.J[0]; if (!P.fini && j && j.vivant) { netDire({ e: 'part', id: P.id }); netDire({ e: 'part', id: P.id }); } Net.partie = null; }
   if (G.mode === 'foule' && monde) monde.visible = false;
   if (G.mode === 'rr' || G.mode === 'im' || G.mode === 'foule') G.mode = Sauve.mode === 'royale' || Sauve.mode === 'bombe' || Sauve.mode === 'plateau' ? 'royale' : 'sniper';
