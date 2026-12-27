@@ -3272,7 +3272,7 @@ function construireMonde(ci) {
         forme(g, geoBoule, 0x23262e, 0, 0.4, 0, 0.44, 0.38, 0.74).castShadow = true; forme(g, geoBoule, 0xffffff, 0, 0.33, 0.06, 0.38, 0.3, 0.62);
         forme(g, geoBoule, 0xff9a1f, 0, 0.46, 0.74, 0.12, 0.08, 0.2); for (const c2 of [-1, 1]) { forme(g, geoBoule, 0xffffff, c2 * 0.17, 0.62, 0.5, 0.09); forme(g, geoBoule, 0x23262e, c2 * 0.5, 0.36, 0, 0.14, 0.06, 0.34); forme(g, geoBoule, 0xff9a1f, c2 * 0.2, 0.2, -0.72, 0.13, 0.05, 0.18); }
         g.rotation.y = Math.atan2(d.x * sens, d.z * sens); monde.add(g);
-        G.traverses.push({ ox: q.x, oz: q.z, fx: f.x, fz: f.z, rx: d.x, rz: d.z, y: cur.y, l: rnd(-W / 2, W / 2), v: sens * rnd(4.2, 5.6), demi: W / 2 + 3, W, R: 0.6, m: g, x: q.x, z: q.z });
+        G.traverses.push({ ox: q.x, oz: q.z, fx: f.x, fz: f.z, rx: d.x, rz: d.z, y: cur.y, l: 0, v: 0, sens, vit: rnd(4.2, 5.6), a: W / 2 - 1.6, rad: 1.1, u: rnd(0, 40), tx: d.x, tz: d.z, W, R: 0.6, m: g, x: q.x, z: q.z });      // il tourne en boucle sur la piste (un aller, un demi-tour, un retour) : il ne tombe plus jamais dans le vide
       }
       for (let i = 0; i < (o.pendules || 0); i++) porte('pendule', len * (i + 1) / (o.pendules + 1));
       for (let i = 0; i < (o.gants || 0); i++) porte('gant', len * (i + 1) / (o.gants + 1), { cote: i % 2 ? 1 : -1, ph: i * 0.8 });
@@ -5745,9 +5745,15 @@ function majEpreuves(dt) {
   }
   for (const T2 of G.tapis) T2.barres.forEach((m, i) => { const c = (((G.t * T2.v + i * T2.pas) % T2.course) + T2.course) % T2.course - T2.course / 2; if (T2.enX) m.position.x = T2.cx + c; else m.position.z = T2.cz + c; });
   for (const k of G.traverses) {
-    k.l += k.v * dt; if (Math.abs(k.l) > k.demi) k.l = -Math.sign(k.v) * k.demi;
-    k.x = k.ox + k.rx * k.l; k.z = k.oz + k.rz * k.l; const dessus = Math.abs(k.l) < k.W / 2 + 0.4;
-    k.m.position.set(k.x, dessus ? k.y : k.y - (Math.abs(k.l) - k.W / 2 - 0.4) * 2.2, k.z); k.m.rotation.z = Math.sin(G.t * 9 + k.ox) * 0.12;
+    // le pingouin fait le tour d'un ovale posé sur la piste : deux traversées reliées par deux demi-tours, sans jamais quitter le sol
+    const A = k.a, R = k.rad, P = 4 * A + 2 * Math.PI * R; k.u = (((k.u + k.sens * k.vit * dt) % P) + P) % P; let u = k.u, l, sv, tl, ts;
+    if (u < 2 * A) { l = -A + u; sv = -R; tl = 1; ts = 0; }
+    else if ((u -= 2 * A) < Math.PI * R) { const th = u / R; l = A + R * Math.sin(th); sv = -R * Math.cos(th); tl = Math.cos(th); ts = Math.sin(th); }
+    else if ((u -= Math.PI * R) < 2 * A) { l = A - u; sv = R; tl = -1; ts = 0; }
+    else { const th = (u - 2 * A) / R; l = -A - R * Math.sin(th); sv = R * Math.cos(th); tl = -Math.cos(th); ts = -Math.sin(th); }
+    tl *= k.sens; ts *= k.sens; k.l = l; k.v = tl * k.vit; k.tx = k.rx * tl + k.fx * ts; k.tz = k.rz * tl + k.fz * ts;
+    k.x = k.ox + k.rx * l + k.fx * sv; k.z = k.oz + k.rz * l + k.fz * sv;
+    k.m.position.set(k.x, k.y, k.z); k.m.rotation.y = Math.atan2(k.tx, k.tz); k.m.rotation.z = Math.sin(G.t * 9 + k.ox) * 0.12;
   }
   for (const p of G.portes) {
     const on = etatPorte(p, G.t), u = ((G.t + p.ph) % p.per + p.per) % p.per;
@@ -5995,7 +6001,7 @@ function majCoureur(r, dt) {
   // pingouins : ils fauchent sur le côté (on peut sauter par-dessus)
   if (r.immun <= 0) for (const k of G.traverses) {
     if (Math.abs(k.l) > k.W / 2 || r.y > k.y + 0.8 || r.y < k.y - 0.5 || Math.hypot(r.x - k.x, r.z - k.z) > k.R + 0.42) continue;
-    const sg = k.v > 0 ? 1 : -1; valdinguer(r, k.rx * sg * 6.5, k.rz * sg * 6.5, 5, 0.5, 0xffffff);
+    valdinguer(r, k.tx * 6.5, k.tz * 6.5, 5, 0.5, 0xffffff);      // fauché dans le sens où le pingouin glisse
   }
   // balanciers, gants de boxe et lasers
   if (r.immun <= 0) for (const p of G.portes) {
