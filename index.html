@@ -3433,7 +3433,7 @@ function construireMonde(ci) {
       for (let i = 0; i < (o.pendules || 0); i++) porte('pendule', len * (i + 1) / (o.pendules + 1));
       for (let i = 0; i < (o.gants || 0); i++) porte('gant', len * (i + 1) / (o.gants + 1), { cote: i % 2 ? 1 : -1, ph: i * 0.8 });
       for (let i = 0; i < (o.lasers || 0); i++) porte('laser', len * (i + 1) / (o.lasers + 1), { ph: i * 0.95 });
-      for (let i = 0; i < (o.abris || 0); i++) {
+      for (let i = 0; i < (o.vent ? 0 : o.abris || 0); i++) {      /* pas de mur devant le nuage qui souffle (demande du user, 2026-12-27) */
         const s = len * (i + 1) / (o.abris + 1);
         if (nord) {
           const poser = (l0, l1) => {
