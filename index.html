@@ -4694,7 +4694,7 @@ function blesser(r, d, dir, tueur, genre, tete) {
   if (tueur && tueur.joueur && !G.auto && !G.sim) { if (abs > 0) chiffre(r, abs, true); if (d > 0) chiffre(r, Math.min(d, r.vie), tete ? 'tete' : false); if (tete) { Son.bip(1760, 0.16, 'triangle', 0.16); Son.bip(2637, 0.24, 'sine', 0.12); Son.bip(3520, 0.1, 'sine', 0.05); }      /* dans la tête : un petit « ding » clair */ }
   r.vie -= d;
   if (tueur) { r.agresseur = tueur; r.tAgr = 5; }
-  if (genre !== 'tempete' && !G.sim) { if (entend(r.x, r.z)) miettes(r.x, r.y + 1.3, r.z, abs ? 0x5cc8ff : 0xff4257, 3); if (r.joueur && !G.auto) { G.tDegat = 0.18; Son.bip(180, 0.1, 'square', 0.1, 90); if (tueur) { G.douDe = tueur; G.tDou = 1.3; } } else if (tueur && tueur.joueur && !G.auto) Son.bip(900, 0.05, 'square', 0.06); }
+  if (genre !== 'tempete' && !G.sim) { if (entend(r.x, r.z)) miettes(r.x, r.y + 1.3, r.z, abs ? 0x5cc8ff : SANG ? 0xa80000 : 0xff4257, abs || !SANG ? 3 : 9); if (r.joueur && !G.auto) { G.tDegat = 0.18; Son.bip(180, 0.1, 'square', 0.1, 90); if (tueur) { G.douDe = tueur; G.tDou = 1.3; } } else if (tueur && tueur.joueur && !G.auto) Son.bip(900, 0.05, 'square', 0.06); }
   if (r.vie > 0) return;
   if (G.equipe > 1 && !G.bombe && !r.aTerre && unDebout(r.eq, r)) {      // en équipe, tant qu'un coéquipier tient debout : on tombe à quatre pattes, on peut être réanimé (ou achevé)
     G.nTerre = (G.nTerre || 0) + 1;
@@ -6464,6 +6464,40 @@ function majBalles(dt) {
 
 /* ---------- miettes (étoiles et confettis) ---------- */
 const geoMiette = new THREE.OctahedronGeometry(0.15);
+/* ---------- le sang (demande du user, 2026-12-27 : version très gore) ----------
+   SANG = false remet les anciens éclats de couleur, sans sang (utile pour la classification d'âge du magasin d'applications). */
+const SANG = true;
+const GORE = { rouge: [0x6e0000, 0x8c0606, 0x4a0000, 0x7c0202], cerv: [0xe79aa6, 0xd27f8f, 0xc96a7c], os: 0xf3ecd9 };
+// Une balle dans la tête, autour d'une table (Roulette russe, Qui est l'imposteur ?) : giclée de sang, morceaux de cervelle, éclats de crâne et de peau,
+// moignon rouge au cou, flaque qui s'étale sur la table et sang qui gicle encore du cou quelques secondes. Tout reste en place jusqu'à la fin de la partie.
+function goreTete(S, j, rTable) {
+  if (!SANG) return false;
+  if (S.bouts.length > 380) { let n = 130; S.bouts = S.bouts.filter(b => { if (n > 0 && b.sang && b.pose) { n--; S.g.remove(b.m); return false; } return true; }); }      // longue partie : les plus vieilles taches s'en vont
+  const a = j.a, lance = (M, sx, sy, sz, an, vv, vy, sang) => { const m = new THREE.Mesh(geoBoule, mat(M)); m.scale.set(sx, sy, sz); m.rotation.y = rnd(0, 6); m.position.set(j.x + rnd(-0.1, 0.1), 1.52 + rnd(-0.1, 0.12), j.z + rnd(-0.1, 0.1)); S.g.add(m); S.bouts.push({ m, vx: Math.cos(an) * vv, vy, vz: Math.sin(an) * vv, sol: sy, sang, rT: rTable }); };
+  const R = GORE.rouge;
+  for (let n = 0; n < 46; n++) { const t = rnd(0.022, 0.065); lance(R[n % 4], t, t, t, a + rnd(-1.6, 1.6), rnd(0.8, 6.5), rnd(0.4, 7), true); }      // la giclée part derrière lui
+  for (let n = 0; n < 16; n++) { const t = rnd(0.02, 0.05); lance(R[n % 4], t, t, t, a + Math.PI + rnd(-1, 1), rnd(0.4, 3.2), rnd(0.3, 3.5), true); }      // et un peu sur la table
+  for (let n = 0; n < 10; n++) { const t = rnd(0.045, 0.095); lance(GORE.cerv[n % 3], t * rnd(0.8, 1.3), t * 0.7, t, a + rnd(-1.3, 1.3), rnd(0.8, 4.2), rnd(1, 5.5), false); }      // la cervelle
+  for (let n = 0; n < 7; n++) { const t = rnd(0.05, 0.1); lance(GORE.os, t, t * 0.3, t * 0.75, a + rnd(-1.5, 1.5), rnd(1, 5), rnd(1.5, 6), false); }      // les éclats de crâne
+  for (let n = 0; n < 5; n++) { const t = rnd(0.07, 0.12); lance(j.couleur, t, t * 0.3, t * 0.8, a + rnd(-1.5, 1.5), rnd(1, 4.5), rnd(1.5, 5.5), false); }      // ce qui reste de la tête
+  // le moignon du cou
+  const T = j.b.tete, mg = new THREE.Mesh(geoBoule, mat(R[2])); mg.scale.set(0.13, 0.07, 0.13); mg.position.copy(T.position); mg.position.y -= 0.24; T.parent.add(mg); S.bouts.push({ m: mg, pose: true });
+  // la flaque qui s'étale sur la table, sous lui
+  const d = rTable - 0.42, fl = new THREE.Mesh(new THREE.CircleGeometry(1, 22), mat(R[0])); fl.rotation.x = -Math.PI / 2; fl.position.set(Math.cos(a) * d, 0.958, Math.sin(a) * d); fl.scale.set(0.01, 0.01, 1); S.g.add(fl); S.bouts.push({ m: fl, fl: 0.001, max: Math.min(rnd(0.36, 0.5), rTable * 0.38) });
+  // le cou gicle encore par à-coups vers le milieu de la table
+  S.bouts.push({ jet: 2.8, S, a, rT: rTable, x: Math.cos(a) * (rTable - 0.1), y: 1.1, z: Math.sin(a) * (rTable - 0.1) });
+  if (typeof Son !== 'undefined') { Son.bruit(0.22, 0.5); setTimeout(() => Son.bruit(0.1, 0.35), 260); }
+  return true;
+}
+function goreBout(b, dt) {      // ce qui ne vole pas : la flaque grandit, le cou gicle. Renvoie vrai quand le bout est traité.
+  if (b.fl) { b.fl = Math.min(1, b.fl + dt * 0.22); const k = b.max * (0.12 + 0.88 * Math.sqrt(b.fl)); b.m.scale.set(k, k * 0.82, 1); return true; }
+  if (b.jet !== undefined) {
+    if (b.jet > 0) { b.jet -= dt; if (Math.sin(b.jet * 13) > 0.1 && Math.random() < dt * 55) { const t = rnd(0.018, 0.045), an = b.a + Math.PI + rnd(-0.4, 0.4), vv = rnd(0.8, 3.4) * Math.min(1, b.jet / 1.2 + 0.25), m = new THREE.Mesh(geoBoule, mat(GORE.rouge[Math.floor(rnd(0, 4))])); m.scale.setScalar(t); m.position.set(b.x, b.y, b.z); b.S.g.add(m); b.S.bouts.push({ m, vx: Math.cos(an) * vv, vy: rnd(0.6, 2.6), vz: Math.sin(an) * vv, sol: t, sang: true, rT: b.rT }); } }
+    return true;
+  }
+  return false;
+}
+function goreTache(b) { const m = b.m, t = b.sol, k = rnd(2.2, 4); m.position.y += 0.006 - t; m.scale.set(t * k, t * 0.1, t * k * rnd(0.6, 1.2)); }      // la goutte s'écrase en tache
 function miettes(x, y, z, couleur, n, calme) {
   if (G.sim) return;
   for (let i = 0; i < n; i++) {
@@ -6479,14 +6513,19 @@ function eclater(r, dx, dz) {
   if (G.sim) return;
   G.morceaux = (G.morceaux || []).filter(p => p.m.parent === monde);
   const e = 1.14 * (r.gros || 1), M0 = mat(r.couleur), P = r.b && r.b.dos ? palette(r.b) : null, kR = G.mode === 'royale' ? 0.5 : 1;      // en Battle Royale les morceaux retombent près de l'endroit où on est tombé : on les voit rester par terre
-  const un = (geo, h, R, M) => {
+  const un = (geo, h, R, M, k = 1) => { const e0 = e; { const e = e0 * k;
     const m = new THREE.Mesh(geo, M || M0); m.castShadow = true; m.scale.setScalar(e); m.position.set(r.x + rnd(-0.25, 0.25) * e, r.y + h * e, r.z + rnd(-0.25, 0.25) * e); m.rotation.set(rnd(0, 6), rnd(0, 6), rnd(0, 6)); monde.add(m);
-    const f = rnd(3, 9); G.morceaux.push({ m, R: R * e, e, vie: rnd(3.2, 4.2) + (G.mode === 'royale' ? 2.5 : 0), v: new THREE.Vector3((dx * f + rnd(-4.5, 4.5)) * kR, rnd(4, 10) * (kR < 1 ? 0.8 : 1), (dz * f + rnd(-4.5, 4.5)) * kR), w: new THREE.Vector3(rnd(-9, 9), rnd(-9, 9), rnd(-9, 9)) });
+    const f = rnd(3, 9); G.morceaux.push({ m, R: R * e, e, vie: rnd(3.2, 4.2) + (G.mode === 'royale' ? 2.5 : 0), v: new THREE.Vector3((dx * f + rnd(-4.5, 4.5)) * kR, rnd(4, 10) * (kR < 1 ? 0.8 : 1), (dz * f + rnd(-4.5, 4.5)) * kR), w: new THREE.Vector3(rnd(-9, 9), rnd(-9, 9), rnd(-9, 9)) }); }
   };
   un(geoMorc.tete, 1.75, 0.3, P && P[0]); un(geoMorc.torse, 1.15, 0.16, P && P[1]);
   for (let i = 0; i < 4; i++) un(geoMorc.membre, rnd(1, 1.5), 0.09, P && P[2 + i % 2]);
   for (let i = 0; i < 4; i++) un(geoMorc.membre, rnd(0.2, 0.8), 0.09, P && P[4 + i % 2]);
-  if (P) for (let i = 6; i < P.length && i < 16; i++) un(geoMorc.bout, rnd(0.8, 1.9), 0.1, P[i]);      // une tenue : en plus, un morceau par couleur d'accessoire (chapeau, nœud, cape, chaussures)
+  if (P) for (let i = 6; i < P.length && i < 16; i++) un(geoMorc.bout, rnd(0.8, 1.9), 0.1, P[i]);
+  if (SANG && !G.plateau) {      /* du sang et de la chair avec les morceaux (pas en Plateforme : on y tombe, on n'y est pas touché) */
+    for (let i = 0; i < 12; i++) un(geoMorc.bout, rnd(0.7, 1.8), 0.05, mat(GORE.rouge[i % 4]), rnd(0.35, 0.75));
+    for (let i = 0; i < 4; i++) un(geoMorc.bout, rnd(1.5, 1.9), 0.05, mat(GORE.cerv[i % 3]), rnd(0.4, 0.6));
+    miettes(r.x, r.y + 1.3 * e, r.z, 0xa80000, 26); miettes(r.x, r.y + 0.9 * e, r.z, 0x6e0000, 12);
+  }      // une tenue : en plus, un morceau par couleur d'accessoire (chapeau, nœud, cape, chaussures)
 }
 function majMorceaux(dt) {
   if (!G.morceaux) return;
@@ -8565,7 +8604,7 @@ function demarrerRoulette() {
   { const n8 = rrPlaces() === 8; RR_ANG = n8 ? RR_ANG8 : RR_ANG4; RR_COIN = n8 ? -Math.PI / 8 : -Math.PI / 4; RR_COIN_R = n8 ? 2.45 : 1.62; }
   retourMenu(); Net.partie = Net.suiv; Net.suiv = null; construireRoulette(); if (Rr.hemi && soleil.intensity > 0) { Rr.iHemi = Rr.hemi.intensity; Rr.iSoleil = soleil.intensity; }
   G.mode = 'rr'; G.phase = 'rr'; G.spectateur = false; G.finMoi = false; G.xpFait = 0;
-  for (const b of Rr.bouts) Rr.g.remove(b.m); Rr.bouts = [];
+  for (const b of Rr.bouts) if (b.m) (b.m.parent || Rr.g).remove(b.m); Rr.bouts = [];
   Rr.J.forEach((j, i) => { j.nom = nomDe(i); j.siege = i; j.humain = j.moi; j.vivant = true; j.tombe = 0; j.b.g.rotation.set(0, j.ry, 0); j.b.g.position.set(j.x, -RR_BAS, j.z); j.b.tete.visible = !j.moi; j.b.g.visible = true; j.bouche.visible = false; j.danse = false; j.lg.visible = true; j.b.jG.mesh.visible = j.b.jD.mesh.visible = false; });
   { const P = Net.partie, N = Rr.J.length; if (P) { Rr.piles = null; Rr.file = []; }
     for (let g = 0; g < N; g++) { const j = Rr.J[P ? (g - P.moi + N) % N : g]; if (P) { j.siege = g; j.nom = P.sieges[g].nom; j.humain = P.sieges[g].h; } j.niv = 0.4 + rrH() * 0.38; j.vit = 0.65 + rrH() * 0.95; } }
@@ -8638,7 +8677,7 @@ function rrTirer() {
   j.mD.set(O.x + j.x + cx * 0.215 + cz * 0.26, O.y + 1.39, O.z + j.z + cz * 0.215 - cx * 0.26); j.mG.set(O.x + j.x + cx * 0.215 - cz * 0.26, O.y + 1.39, O.z + j.z + cz * 0.215 + cx * 0.26);
   for (let n = 0; n < 4; n++) rrPoser(j, 0.05);
   const PJ = j.b.dos ? palette(j.b) : null;      // (habillé : les éclats prennent les couleurs de la tenue)
-  for (let n = 0; n < 16; n++) { const m = new THREE.Mesh(geoBoule, PJ ? PJ[n % PJ.length] : mat(n % 4 === 3 ? 0xffffff : j.couleur)); m.scale.setScalar(rnd(0.07, 0.15)); m.position.copy(p); Rr.g.add(m); const an = j.a + rnd(-1.45, 1.45), vv = rnd(1.2, 4.2); Rr.bouts.push({ m, vx: Math.cos(an) * vv, vy: rnd(1.5, 6), vz: Math.sin(an) * vv, sol: m.scale.x }); }
+  if (!goreTete(Rr, j, 1.3)) for (let n = 0; n < 16; n++) { const m = new THREE.Mesh(geoBoule, PJ ? PJ[n % PJ.length] : mat(n % 4 === 3 ? 0xffffff : j.couleur)); m.scale.setScalar(rnd(0.07, 0.15)); m.position.copy(p); Rr.g.add(m); const an = j.a + rnd(-1.45, 1.45), vv = rnd(1.2, 4.2); Rr.bouts.push({ m, vx: Math.cos(an) * vv, vy: rnd(1.5, 6), vz: Math.sin(an) * vv, sol: m.scale.x }); }
   $('rr-info').textContent = 'PAN ! ' + (j.moi ? 'Tu es éliminé.' : j.nom + ' est éliminé.'); Son.boum(false); Son.bruit(0.3, 0.6); Son.bip(150, 0.2, 'sawtooth', 0.25, 40);
   // nous : on reste dans nos yeux. Éclair blanc, la tête part et retombe sur la table, la vue se couche, rougit et s'assombrit, les oreilles sifflent
   if (j.moi) { Rr.tMort = 0; Rr.carte = false; Rr.phMort = 0; G.secoue = 0.4; $('rr-sang').classList.add('vu'); Son.bip(3300, 4.5, 'sine', 0.05); Son.bip(3345, 4.5, 'sine', 0.03); Son.bip(48, 1.2, 'sine', 0.4, 30); setTimeout(() => { Son.bruit(0.12, 0.4); Son.bip(80, 0.18, 'sine', 0.4, 45); }, 480); const f = $('flash'); if (f) { f.classList.remove('vu'); void f.offsetWidth; f.classList.add('vu'); } }
@@ -8841,7 +8880,7 @@ function majRoulette(dt) {
     }
   }
   // les morceaux retombent (sur la table ou par terre) et restent là
-  for (const b of Rr.bouts) { if (b.pose) continue; b.vy -= 16 * dt; b.m.position.x += b.vx * dt; b.m.position.y += b.vy * dt; b.m.position.z += b.vz * dt; const bas = Math.hypot(b.m.position.x, b.m.position.z) < 1.3 ? 0.95 + b.sol : b.sol; if (b.vy < 0 && b.m.position.y < bas) { b.m.position.y = bas; b.pose = true; } }
+  for (const b of Rr.bouts) { if (b.pose || goreBout(b, dt)) continue; b.vy -= 16 * dt; b.m.position.x += b.vx * dt; b.m.position.y += b.vy * dt; b.m.position.z += b.vz * dt; const bas = Math.hypot(b.m.position.x, b.m.position.z) < 1.3 ? 0.95 + b.sol : b.sol; if (b.vy < 0 && b.m.position.y < bas) { b.m.position.y = bas; b.pose = true; if (b.sang) goreTache(b); } }
   // les noms au-dessus des têtes (pas le nôtre tant qu'on est dans nos yeux) ; celui qui hurle a son cri à la place
   const W = innerWidth, H = innerHeight, els = $('rr-noms').children, cine = et === 'cine1' || et === 'cine2';
   for (let i = 0; i < els.length; i++) {
@@ -9034,7 +9073,7 @@ function imEclater() {
   j.mD.set(O.x + j.x + cx * 0.215 + cz * 0.26, O.y + 1.39, O.z + j.z + cz * 0.215 - cx * 0.26); j.mG.set(O.x + j.x + cx * 0.215 - cz * 0.26, O.y + 1.39, O.z + j.z + cz * 0.215 + cx * 0.26);
   for (let n = 0; n < 4; n++) imPoser(j, 0.05);
   const PJ = j.b.dos ? palette(j.b) : null;      // (habillé : les éclats prennent les couleurs de la tenue)
-  for (let n = 0; n < 18; n++) { const m = new THREE.Mesh(geoBoule, PJ ? PJ[n % PJ.length] : mat(n % 4 === 3 ? 0xffffff : j.couleur)); m.scale.setScalar(rnd(0.07, 0.15)); m.position.copy(p); Im.g.add(m); const an = j.a + rnd(-1.3, 1.3), vv = rnd(1.5, 4.6); Im.bouts.push({ m, vx: Math.cos(an) * vv, vy: rnd(1.5, 6), vz: Math.sin(an) * vv, sol: m.scale.x }); }
+  if (!goreTete(Im, j, IM_TABLE - 0.05)) for (let n = 0; n < 18; n++) { const m = new THREE.Mesh(geoBoule, PJ ? PJ[n % PJ.length] : mat(n % 4 === 3 ? 0xffffff : j.couleur)); m.scale.setScalar(rnd(0.07, 0.15)); m.position.copy(p); Im.g.add(m); const an = j.a + rnd(-1.3, 1.3), vv = rnd(1.5, 4.6); Im.bouts.push({ m, vx: Math.cos(an) * vv, vy: rnd(1.5, 6), vz: Math.sin(an) * vv, sol: m.scale.x }); }
   $('im').classList.add('cine'); imInfo('RATATATA ! ' + (j.moi ? 'Tu es éliminé.' : j.nom + ' est éliminé.')); imNoms();
   if (j.moi) { const f = $('flash'); if (f) { f.classList.remove('vu'); void f.offsetWidth; f.classList.add('vu'); } }
 }
@@ -9119,7 +9158,7 @@ function majImposteur(dt) {
     imPoser(q, dt); const crie = hurle && q === vise, ye = crie ? 1.5 : q === vise ? 1.3 : 1; for (const y of q.yeux) y.scale.set(ye, ye * (y.userData.ky || 1), ye);
     q.bouche.visible = crie; if (crie) { q.bouche.scale.set(1 + Math.sin(G.t * 23) * 0.1, 1 + Math.sin(G.t * 31) * 0.12, 1); q.b.tete.rotation.z += Math.sin(G.t * 37) * 0.2; q.b.tete.rotation.y = Math.sin(G.t * 29) * 0.28; }
   }
-  for (const b of Im.bouts) { if (b.pose) continue; b.vy -= 16 * dt; b.m.position.x += b.vx * dt; b.m.position.y += b.vy * dt; b.m.position.z += b.vz * dt; const bas = Math.hypot(b.m.position.x, b.m.position.z) < IM_TABLE - 0.05 ? 0.95 + b.sol : b.sol; if (b.vy < 0 && b.m.position.y < bas) { b.m.position.y = bas; b.pose = true; } }
+  for (const b of Im.bouts) { if (b.pose || goreBout(b, dt)) continue; b.vy -= 16 * dt; b.m.position.x += b.vx * dt; b.m.position.y += b.vy * dt; b.m.position.z += b.vz * dt; const bas = Math.hypot(b.m.position.x, b.m.position.z) < IM_TABLE - 0.05 ? 0.95 + b.sol : b.sol; if (b.vy < 0 && b.m.position.y < bas) { b.m.position.y = bas; b.pose = true; if (b.sang) goreTache(b); } }
 }
 function camImposteur(dt) {
   const O = Im.g.position, portrait = camera.aspect < 1, et = Im.etat;
