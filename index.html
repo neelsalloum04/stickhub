@@ -265,6 +265,9 @@ div#lob-boutique{flex-direction:column;align-items:stretch;justify-content:flex-
 /* le bouton Amis, sous les pièces, et son cadre */
 #b-amis{position:absolute;right:0;top:calc(100% + 9px);display:flex;align-items:center;gap:7px;padding:5px 9px 5px 8px;border:3px solid var(--encre);border-radius:16px;background:#1b2235e6;box-shadow:0 4px 0 var(--encre);color:#fff;font:400 17px/1 var(--titre);cursor:pointer}
 #b-amis:active{transform:translateY(2px);box-shadow:0 2px 0 var(--encre)}
+#b-musique{position:absolute;right:0;top:calc(100% + 58px);padding:7px 10px;border:3px solid var(--encre);border-radius:16px;background:#1b2235e6;box-shadow:0 4px 0 var(--encre);color:#fff;font:400 15px/1 var(--titre);cursor:pointer;white-space:nowrap}
+#b-musique:active{transform:translateY(2px);box-shadow:0 2px 0 var(--encre)}
+#b-musique.non{color:#9aa3b8}
 #b-amis svg{width:24px;height:24px;display:block}
 #ba-nb{font:800 13px/1 var(--texte);font-style:normal;display:flex;align-items:center;gap:5px;background:#0f1424;border-radius:10px;padding:4px 8px 4px 7px}
 #ba-nb::before{content:"";width:9px;height:9px;border-radius:50%;background:#3ddc6a;box-shadow:0 0 6px #3ddc6a}
@@ -770,6 +773,7 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
     <button class="btn" id="b-inventaire"><svg viewBox="0 0 32 32"><path d="M11 9V7a5 5 0 0 1 10 0v2" fill="none" stroke="#1b2235" stroke-width="3" stroke-linecap="round"/><rect x="6" y="8" width="20" height="21" rx="7" fill="#fff" stroke="#1b2235" stroke-width="3"/><rect x="10" y="17" width="12" height="8" rx="2.5" fill="#22c07a" stroke="#1b2235" stroke-width="2.4"/></svg><span>Inventaire</span></button>
     <div id="lob-xp"><b id="lx-niv">1</b><div><span id="lx-txt">Niveau 1</span><div id="lx-barre"><u id="lx-plein"></u></div></div></div>
     <div class="pieces"><span class="piece"></span><span id="m-pieces">0</span><button class="plus-pieces" aria-label="Acheter des pièces">+</button></div>
+    <button id="b-musique">Musique : oui</button>
     <button id="b-amis" aria-label="Amis"><svg viewBox="0 0 32 32"><circle cx="21.5" cy="11" r="4.6" fill="#cfd6e6" stroke="#1b2235" stroke-width="2.4"/><path d="M14 27c0-6 3.4-9 7.5-9s7.5 3 7.5 9z" fill="#cfd6e6" stroke="#1b2235" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="11.5" r="5.4" fill="#fff" stroke="#1b2235" stroke-width="2.6"/><path d="M3 28c0-7 4-10.5 9-10.5S21 21 21 28z" fill="#fff" stroke="#1b2235" stroke-width="2.6" stroke-linejoin="round"/></svg><span>Amis</span><i id="ba-nb">0</i><u id="ba-dem" class="cache">1</u></button>
     <div id="lob-butin" class="cache"></div>
   </div>
@@ -1438,7 +1442,7 @@ const Musique = {
   maj() {
     const c = Son.ctx; if (!c || G.sim || c.state !== 'running') return;
     if (G.phase !== 'rr' && (Son.criG || Son.tenG)) { Son.criStop(); Son.tensionStop(); }
-    const veut = G.phase === 'rr' ? (Rr.tension || Rr.etat === 'tir' ? null : Rr.etat === 'fin' ? 'victoire' : 'mafia') : G.mode === 'royale' && G.phase !== 'menu' && !G.podium ? (G.plateau && (G.phase === 'jeu' || G.phase === 'decompte') ? 'plateau' : null) : G.phase === 'jeu' ? (carteDe(G.carte).musique || carteDe(G.carte).theme) : G.phase === 'attente' ? null : (G.podium && (G.phase === 'podium' || G.phase === 'fin')) ? 'victoire' : 'menu';
+    const veut = Sauve.sansMusique ? null : G.phase === 'rr' ? (Rr.tension || Rr.etat === 'tir' ? null : Rr.etat === 'fin' ? 'victoire' : 'mafia') : G.mode === 'royale' && G.phase !== 'menu' && !G.podium ? (G.plateau && (G.phase === 'jeu' || G.phase === 'decompte') ? 'plateau' : null) : G.phase === 'jeu' ? (carteDe(G.carte).musique || carteDe(G.carte).theme) : G.phase === 'attente' ? null : (G.podium && (G.phase === 'podium' || G.phase === 'fin')) ? 'victoire' : 'menu';
     if (veut !== this.piste) this.changer(veut);
     if (!this.piste) return;
     const M = MORCEAUX[this.piste], d = M.d;
@@ -3031,14 +3035,14 @@ const HELI_CARTES = { 99: CARTE_HELICO, 98: CARTE_HELICO2,
     ['plat', 12], ['plat', 24, { abris: 2 }], ['plat', 20, { verglas: 1, pingouins: 2 }], ['ilots', 2], ['plat', 22, { abris: 2 }], ['plat', 22, { verglas: 1, pingouins: 3 }], ['plat', 20, { abris: 2 }],
     ['ilots', 3], ['plat', 18, { abris: 1, verglas: 1 }], ['plat', 22, { abris: 2 }], ['plat', 20, { verglas: 1, pingouins: 3 }], ['plat', 22, { abris: 2 }], ['fin']] },
   96: { nom: 'Le Cratère', theme: 'volcan', largeur: 10, helico: true, duree: 150, special: 'Geysers, boules de feu et crevasses', parcours: [
-    ['plat', 12], ['plat', 24, { abris: 2 }], ['plat', 22, { geysers: 3 }], ['trou', 2.6], ['plat', 22, { abris: 2 }], ['plat', 22, { meteores: 2, abris: 1 }], ['plat', 22, { geysers: 2, abris: 1 }],
-    ['trou', 2.8], ['plat', 22, { abris: 2 }], ['plat', 22, { meteores: 3 }], ['plat', 22, { abris: 2, geysers: 2 }], ['trou', 2.6], ['plat', 24, { abris: 2 }], ['fin']] },
+    ['plat', 12], ['plat', 24, { abris: 2 }], ['plat', 22, { geysers: 3 }], ['trou', 2.6], ['plat', 22, { abris: 2 }], ['plat', 22, { meteores: 2, abris: 1 }], ['plat', 20, { geysers: 2 }], ['plat', 20, { abris: 2 }],
+    ['trou', 2.8], ['plat', 22, { abris: 2 }], ['plat', 22, { meteores: 3 }], ['plat', 20, { geysers: 2 }], ['trou', 2.6], ['plat', 24, { abris: 2 }], ['fin']] },
   95: { nom: 'La Canopée', theme: 'jungle', largeur: 9, helico: true, duree: 150, special: 'Ponts de planches et balanciers', parcours: [
-    ['plat', 12], ['plat', 24, { abris: 2 }], ['pont', 14], ['plat', 20, { abris: 1, pendules: 1 }], ['plat', 22, { abris: 2 }], ['pont', 16, { pendules: 1 }], ['plat', 22, { abris: 2 }],
-    ['plat', 18, { pendules: 2 }], ['plat', 22, { abris: 2 }], ['pont', 14], ['plat', 20, { abris: 1, pendules: 1 }], ['plat', 24, { abris: 2 }], ['fin']] },
+    ['plat', 12], ['plat', 24, { abris: 2 }], ['pont', 14], ['plat', 16, { pendules: 1 }], ['plat', 22, { abris: 2 }], ['pont', 16, { pendules: 1 }], ['plat', 22, { abris: 2 }],
+    ['plat', 18, { pendules: 2 }], ['plat', 22, { abris: 2 }], ['pont', 14], ['plat', 16, { pendules: 1 }], ['plat', 24, { abris: 2 }], ['fin']] },
   94: { nom: 'La Grande Parade', theme: 'foire', largeur: 10, helico: true, duree: 150, special: 'Tapis roulants, gants de boxe et trampolines', parcours: [
-    ['plat', 12], ['plat', 24, { abris: 2 }], ['tapis', 12, 'recul'], ['plat', 22, { abris: 2 }], ['plat', 20, { gants: 2, abris: 1 }], ['tremplin', 4.5], ['plat', 22, { abris: 2 }],
-    ['tapis', 16, 'cotes'], ['plat', 22, { abris: 2 }], ['plat', 20, { balayeur: 1, abris: 1 }], ['plat', 20, { gants: 3 }], ['plat', 24, { abris: 2 }], ['fin']] },
+    ['plat', 12], ['plat', 24, { abris: 2 }], ['tapis', 12, 'recul'], ['plat', 22, { abris: 2 }], ['plat', 18, { gants: 2 }], ['tremplin', 4.5], ['plat', 22, { abris: 2 }],
+    ['tapis', 16, 'cotes'], ['plat', 22, { abris: 2 }], ['plat', 18, { balayeur: 1 }], ['plat', 22, { abris: 2 }], ['plat', 20, { gants: 3 }], ['plat', 24, { abris: 2 }], ['fin']] },
   93: { nom: 'La Confiserie', theme: 'bonbons', largeur: 10, helico: true, duree: 150, special: 'Caramel qui colle, trampolines et abris qui bougent', parcours: [
     ['plat', 12], ['plat', 24, { abris: 2, mobiles: 0.6 }], ['plat', 18, { colle: 3 }], ['tremplin', 4.5], ['plat', 22, { abris: 2 }], ['plat', 18, { colle: 3, abris: 1 }], ['plat', 22, { abris: 2, mobiles: 0.6 }],
     ['tremplin', 4.5], ['plat', 8], ['tremplin', 4.5], ['plat', 22, { abris: 2 }], ['plat', 18, { colle: 4 }], ['plat', 24, { abris: 2, mobiles: 0.5 }], ['fin']] },
@@ -3046,8 +3050,9 @@ const HELI_CARTES = { 99: CARTE_HELICO, 98: CARTE_HELICO2,
     ['plat', 12], ['plat', 24, { abris: 2 }], ['ilots', 3], ['plat', 22, { abris: 2 }], ['plat', 20, { vent: 1, abris: 1 }], ['trou', 2.6], ['plat', 7], ['trou', 2.6], ['plat', 22, { abris: 2 }],
     ['ilots', 2], ['plat', 20, { vent: -1, abris: 1 }], ['plat', 22, { abris: 2 }], ['ilots', 3], ['plat', 24, { abris: 2 }], ['fin']] },      // (pas de nuages fragiles ici : à dix coureurs plus rapides, les robots y tombaient en boucle)
   91: { nom: 'Le Défilé', theme: 'canyon', largeur: 9, helico: true, duree: 150, special: 'Rochers qui roulent et colonnes à sauter', parcours: [
-    ['plat', 12], ['plat', 24, { abris: 2 }], ['plat', 24, { rochers: 3, abris: 1 }], ['piliers', 3], ['plat', 22, { abris: 2 }], ['plat', 24, { rochers: 4 }], ['plat', 22, { abris: 2 }],
-    ['piliers', 4], ['plat', 22, { abris: 2 }], ['plat', 24, { rochers: 3, abris: 1 }], ['trou', 2.6], ['plat', 24, { abris: 2 }], ['fin']] } };
+    ['plat', 12], ['plat', 24, { abris: 2 }], ['plat', 24, { rochers: 3 }], ['piliers', 3], ['plat', 22, { abris: 2 }], ['plat', 24, { rochers: 4 }], ['plat', 22, { abris: 2 }],
+    ['piliers', 4], ['plat', 22, { abris: 2 }], ['plat', 24, { rochers: 3 }], ['trou', 2.6], ['plat', 24, { abris: 2 }], ['fin']] } };
+// (règle : jamais d'obstacle qui bouge, tourniquet, balancier, gant, rocher, geyser, dans le même tronçon qu'un abri : il passait à travers)
 const HELI_IDS = Object.keys(HELI_CARTES).map(Number).sort((a, b) => b - a), heliBase = c => /^base/.test(c.theme);      // (heliBase : les deux cartes de la base militaire, qui ont leurs marquages et leurs mesas)
 const carteDe = ci => HELI_CARTES[ci] || CONFIG.cartes[ci];
 function vignetteHeli(i) { const ci = HELI_IDS[i]; if (IMAGES[ci]) return '<div class="case carte"><img alt="" src="' + IMAGES[ci] + '"><b>' + carteDe(ci).nom + '</b></div>';      // la vraie photo de la carte ; le dessin ne sert que si la photo a échoué
@@ -6473,7 +6478,8 @@ function lancerPodium(gagnant, nom) {
     const gagne = q.r === gagnant; let x, z;
     if (gagne) { x = P.x; z = P.z + 3.5; } else { const rang = k % 2, col = k >> 1; x = P.x + (col - 2) * 1.7 + rang * 0.85 - 0.42; z = P.z - 0.6 - rang * 1.9; k++; }
     q.x = x; q.z = z; q.gagne = gagne; q.g.visible = true; q.g.rotation.set(0, 0, 0);
-    if (q.r) { q.g.scale.setScalar(1.14); q.g.position.set(x, P.y, z); q.r.main = null; } else { q.g.position.set(x - T.x, 0, z - T.z); fusil.visible = false; }
+    if (q.r) { q.g.scale.setScalar(1.14); q.g.position.set(x, P.y, z); q.r.main = null; } else if (enHelico()) { monde.add(q.g); q.g.position.set(x, P.y, z); q.g.scale.setScalar(1.14); if (fusil) fusil.visible = false; }      // Hélicoptère vs Runner : le pilote descend de son hélicoptère pour danser ou applaudir (sa tour est cachée)
+    else { q.g.position.set(x - T.x, 0, z - T.z); fusil.visible = false; }
     if (q.b.couteau) q.b.couteau.visible = gagne;
     // (plus de couronne sur la tête du vainqueur, demande du joueur : il danse, c'est tout)
     q.b.bG.ok = q.b.bD.ok = false; P.places.push(q);
@@ -7291,6 +7297,8 @@ $('am-corps').addEventListener('click', e => { const b = e.target.closest('butto
   sauver(); majAmis(); });
 document.addEventListener('pointerdown', e => { const c = $('lob-amis'); if (!c.classList.contains('cache') && !c.contains(e.target) && !e.target.closest('#b-amis') && !e.target.closest('.lob-plus')) fermerAmis(); });
 majBoutonAmis(); setInterval(() => { majBoutonAmis(); }, 30000);
+// le réglage de la musique (demande du user) : on coupe la musique seule, les bruits du jeu restent
+{ const b = $('b-musique'), maj = () => { b.textContent = 'Musique : ' + (Sauve.sansMusique ? 'non' : 'oui'); b.classList.toggle('non', !!Sauve.sansMusique); }; maj(); b.addEventListener('click', () => { Son.init(); Sauve.sansMusique = !Sauve.sansMusique; sauver(); maj(); Son.tic(); }); }
 if (Srv.on) { srvCompte(); setInterval(() => { if (!document.hidden) { if (Sauve.srv && Srv.etat !== 'sans') srvPouls(); else srvCompte(); } }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) srvPouls(); }); }
 // la photo d'une tenue : le bonhomme habillé, rendu à part sur un fond clair
 const photosSkin = {}, RANGS = ['', 'Rare', 'Épique', 'Légendaire'];
