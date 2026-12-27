@@ -772,6 +772,29 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 /* petits téléphones à l'horizontale : tout l'accueil est réduit pour que rien ne se chevauche */
 @media (orientation:landscape) and (max-width:780px){#menu{zoom:.78}}
 @media (orientation:landscape) and (max-width:600px){#menu{zoom:.66}}
+/* accueil sur téléphone couché (demande du user, 2026-12-27) : boutons plus petits, carte du mode plus étroite, pour laisser respirer le personnage et le décor (pas sur les tout petits écrans, où l'interface est déjà réduite : les boutons deviendraient trop petits pour le doigt) */
+@media (max-height:460px) and (min-width:760px){
+#menu #b-boutique,#menu #b-inventaire{min-height:38px;font-size:15px;padding:3px 10px 3px 7px;border-radius:14px;gap:5px}
+#menu #b-boutique svg,#menu #b-inventaire svg{width:21px;height:21px}
+#menu #b-inventaire{margin-left:6px}
+#menu #b-musique{width:38px;min-height:38px;border-radius:14px}
+#menu #b-musique svg{width:22px;height:22px}
+#menu #lob-xp{max-width:200px;padding:3px 10px 3px 4px;border-radius:22px;gap:6px}
+#menu #lob-haut .pieces{font-size:17px;padding:3px 10px 3px 4px;gap:6px}
+#menu #lob-haut .pieces>.piece{width:19px;height:19px}
+#menu #b-amis{font-size:14px;padding:3px 7px;border-radius:13px}
+#menu #lob-bas .lob-carte{flex-basis:262px;padding:6px 8px;gap:4px;border-radius:15px}
+#menu #lob-mode-img{height:68px;bottom:calc(100% + 9px);border-radius:15px}
+#menu #lob-mode-nom{font-size:18px}
+#menu #lob-bas #b-jouer{min-height:42px;font-size:23px}
+#menu #lob-bas .groupe .btn{min-height:32px;font-size:13px;padding:3px 8px}
+#menu #lob-bas .groupe{gap:6px}
+#menu #lob-bas #b-pass{min-height:40px;font-size:17px;padding:3px 10px 3px 7px}
+#menu #lob-bas #b-pass svg{width:24px;height:24px}
+#menu #lob-bas #b-pass small{font-size:11px}
+#menu #lob-bas #b-roue{min-height:40px;font-size:15px;padding:3px 11px 3px 7px;gap:6px}
+#menu #lob-bas #b-roue svg{width:24px;height:24px}
+}
 </style>
 </head>
 <body>
