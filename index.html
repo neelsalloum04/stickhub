@@ -694,14 +694,14 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 /* fin de manche : pas de panneau, le titre en grand tout en haut, on voit la scène (danse, applaudissements), deux petits boutons discrets en bas à droite */
 #fin{background:none;align-items:stretch;justify-content:stretch;padding:0;pointer-events:none}
 #fin .panneau{background:none;border:0;box-shadow:none;border-radius:0;width:100%;max-height:none;align-items:center;gap:6px;overflow:visible;padding:max(14px,env(safe-area-inset-top)) 16px 0;text-align:center;color:#fff}
-#fin h2{font-size:clamp(44px,11vw,96px);line-height:1;margin:0;color:var(--soleil);-webkit-text-stroke:2px var(--encre);text-shadow:0 5px 0 var(--encre)}
+#fin h2{font-size:clamp(34px,7vw,72px);line-height:1;margin:0;color:var(--soleil);-webkit-text-stroke:2px var(--encre);text-shadow:0 5px 0 var(--encre)}
 #fin .gain{font-size:26px;-webkit-text-stroke:1px var(--encre);text-shadow:0 2px 0 var(--encre)}
 #fin p{font-weight:700;text-shadow:0 1px 0 var(--encre),0 0 6px rgba(0,0,0,.55)}
 #fin .pastilles{display:none}
 #fin .gain{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 26px)}
 #fin p{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));max-width:52vw;text-align:left;font-size:14px}
-#fin .groupe{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;pointer-events:auto}
-#fin .groupe .btn{font-size:15px;min-height:38px;padding:6px 14px;border-width:2px;border-radius:12px;box-shadow:0 3px 0 var(--encre);background:var(--soleil);color:var(--encre);flex:none;width:auto}
+#fin .groupe{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;margin-top:8px;pointer-events:auto}
+#fin .groupe .btn{font-size:17px;min-height:42px;padding:6px 18px;border-width:2px;border-radius:12px;box-shadow:0 3px 0 var(--encre);background:var(--soleil);color:var(--encre);flex:none;width:auto}
 #fin .groupe #b-retour{background:var(--encre);color:#fff;border-color:#fff}
 @media (max-height:430px){
   .panneau{padding:12px 16px;gap:8px}
@@ -6445,13 +6445,14 @@ function terminer() {
     if (g) { if (g.joueur) { titre = 'Hélicoptère détruit !'; detail = 'Tu as appuyé sur le bouton le premier.'; } else if (moiSniper) { titre = 'Abattu !'; detail = g.nom + ' a appuyé sur le bouton. Tu avais touché ' + G.touches + ' coureurs sur ' + N + '.'; } else { titre = G.joueur && G.joueur.etat === 'mort' ? 'Touché !' : 'Trop lent !'; detail = g.nom + ' a fait exploser l\'hélicoptère avant toi. Un seul coureur gagne.'; } }
     else if (sniperGagne) { if (moiSniper) { titre = 'Carton plein !'; detail = 'Tu as touché les ' + N + ' coureurs.'; } else { titre = 'L\'hélicoptère gagne'; detail = G.nomSniper + ' a touché les ' + N + ' coureurs.'; } }
     else { titre = 'Temps écoulé'; detail = 'Personne n\'a atteint le bouton et l\'hélicoptère n\'a pas touché tout le monde : personne ne gagne.'; } }
+  if ((g || sniperGagne) && !G.bombe) { const moi = g ? !!(g.joueur || (royale && G.equipe > 1 && G.joueur && g.eq === G.joueur.eq)) : moiSniper; titre = moi ? 'Tu as gagné !' : (g ? g.nom : G.nomSniper) + ' a gagné'; }      // à la fin de tous les jeux : qui a gagné, et les boutons juste dessous (demande du user)
   G.gain = gain;
   if (G.sim || G.auto) return;
   $('fin').classList.remove('mort'); Sauve.pieces += gain; Butin.pieces += gain; sauver();
   const xpG = G.xpFait || gagnerXP(gain > 0, G.plateau ? 'plateau' : royale ? 'royale' : enHelico() ? 'helico' : 'sniper'); G.xpFait = xpG;
   $('f-titre').textContent = titre; $('f-gain').textContent = '+' + (gain + PIECES_PARTIE); $('f-detail').textContent = detail + ' (+' + xpG + ' XP)';
   $('f-pastilles').innerHTML = $('pastilles').innerHTML;
-  if (g || sniperGagne) lancerPodium(g, g ? g.nom : G.nomSniper + (enHelico() ? ' (l\'hélicoptère)' : ' (le sniper)'));
+  if (g || sniperGagne) { lancerPodium(g, g ? g.nom : G.nomSniper + (enHelico() ? ' (l\'hélicoptère)' : ' (le sniper)')); G.phase = 'fin'; }      // la danse du vainqueur continue derrière, mais le résultat et les boutons Rejouer / Retour au menu sont là tout de suite : personne n'attend
   majEcrans();
 }
 
