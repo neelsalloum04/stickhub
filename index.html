@@ -8786,7 +8786,7 @@ function rrFin() {
   $('rr-tour').textContent = g.moi ? 'Tu es le dernier en vie !' : g.nom + ' est le dernier en vie'; $('rr-q').textContent = ''; $('rr-rep').innerHTML = ''; $('rr-info').textContent = '';
   if (g.moi) { Rr.gain = CONFIG_RR.gain; Sauve.pieces += Rr.gain; Butin.pieces += Rr.gain; sauver(); if ($('m-pieces')) $('m-pieces').textContent = nb(Sauve.pieces); Son.arrive(); Son.go(); }
   $('rr-titre').textContent = g.moi ? 'Tu as gagné la partie !' : g.nom + ' a gagné la partie !'; $('rr-titre').classList.toggle('perdu', !g.moi); $('rr').classList.add('fini');
-  $('rr-fin-t').textContent = g.moi ? 'Tu as gagné !' : 'Perdu'; if (g.moi) $('rr-fin-d').innerHTML = '<span class="fin-or">+' + (Rr.gain + (G.sim ? 0 : PIECES_PARTIE)) + ' pièces</span>' + (G.sim ? '' : '<span class="fin-xp">+' + gagnerXP(true, 'roulette') + ' XP</span>'); else $('rr-fin-d').innerHTML = G.sim ? '' : '<span class="fin-or">+' + PIECES_PARTIE + ' pièces</span><span class="fin-xp">+' + gagnerXP(false, 'roulette') + ' XP</span>'; $('rr-fin').classList.remove('cache');
+  $('rr-fin-t').textContent = g.moi ? '' : 'Perdu';      /* gagné : c'est déjà écrit en haut de l'écran, pas deux fois (demande du user) */ if (g.moi) $('rr-fin-d').innerHTML = '<span class="fin-or">+' + (Rr.gain + (G.sim ? 0 : PIECES_PARTIE)) + ' pièces</span>' + (G.sim ? '' : '<span class="fin-xp">+' + gagnerXP(true, 'roulette') + ' XP</span>'); else $('rr-fin-d').innerHTML = G.sim ? '' : '<span class="fin-or">+' + PIECES_PARTIE + ' pièces</span><span class="fin-xp">+' + gagnerXP(false, 'roulette') + ' XP</span>'; $('rr-fin').classList.remove('cache');
 }
 function rrSuivant() {      // après une bonne réponse ou un « clic » : au joueur suivant autour de la table
   if (Rr.J.filter(j => j.vivant).length <= 1) return rrFin();
@@ -9210,7 +9210,7 @@ function imFin(civils) {
   $('im').classList.remove('cine'); $('im').classList.add('fini'); $('im-rep').innerHTML = ''; $('im-saisie').classList.add('cache'); imInfo(''); imNoms();
   if (gagne) { Im.gain = CONFIG_IM.gain; Sauve.pieces += Im.gain; Butin.pieces += Im.gain; sauver(); if ($('m-pieces')) $('m-pieces').textContent = nb(Sauve.pieces); Son.arrive(); Son.go(); }
   $('im-titre').textContent = gagne ? 'Tu as gagné !' : civils ? 'Les innocents ont gagné' : imp.nom + ' a gagné'; $('im-titre').classList.toggle('perdu', !gagne);
-  $('im-fin-t').textContent = gagne ? 'Tu as gagné !' : 'Perdu';
+  $('im-fin-t').textContent = gagne ? '' : 'Perdu';
   if (gagne) $('im-fin-d').innerHTML = '<span class="fin-or">+' + (Im.gain + (G.sim ? 0 : PIECES_PARTIE)) + ' pièces</span>' + (G.sim ? '' : '<span class="fin-xp">+' + gagnerXP(true, 'imposteur') + ' XP</span>');
   else $('im-fin-d').innerHTML = G.sim ? '' : '<span class="fin-or">+' + PIECES_PARTIE + ' pièces</span><span class="fin-xp">+' + gagnerXP(false, 'imposteur') + ' XP</span>';
   $('im-fin').classList.remove('cache');
