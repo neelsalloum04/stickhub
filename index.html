@@ -801,6 +801,19 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 .cm-pied span{font-size:clamp(10.5px,8.2cqw,13.5px)}
 .cm-nb{font-size:clamp(10px,8.5cqw,14px);white-space:nowrap;left:clamp(5px,5cqw,10px);top:clamp(5px,5cqw,10px);padding:3px clamp(6px,5cqw,10px) 1px}
 @media (max-height:460px){#cm-liste{gap:10px;padding:6px 14px 16px}.cm-carte{border-width:3px;border-radius:18px;box-shadow:0 5px 0 var(--encre)}.cm-carte.choisi{box-shadow:0 0 0 4px var(--soleil),0 5px 0 4px var(--encre)}.cm-pied{padding:30px 6px 7px;gap:3px;border-bottom-width:6px}.cm-img{bottom:60px}}
+/* Stick Pass sur téléphone couché (demande du user, 2026-12-27 : les cartes « Exclusif », plus hautes, étaient coupées et la phrase du bas sortait de l'écran) : en-tête et bouton plus bas, cartes calées sur la hauteur qui reste */
+@media (max-height:460px){
+#ps-haut{padding:6px 14px 0;gap:10px;flex-wrap:nowrap}
+#ps-haut h2{font-size:27px;-webkit-text-stroke-width:5px;white-space:nowrap}
+#ps-niv{font-size:15px;min-width:110px}#ps-niv span{font-size:11px}#ps-barre{height:13px;border-width:3px}
+#ps-fermer{min-height:36px;font-size:15px;padding:3px 13px}
+#ps-liste{padding-top:8px}
+.ps-carte{height:calc(100vh - 172px)}
+.ps-carte.rare{height:calc(100vh - 146px)}
+#ps-bas{padding:0 14px 6px}
+#ps-btn{min-height:40px;font-size:18px;padding:4px 22px}
+#ps-info{font-size:11.5px;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 </style>
 </head>
 <body>
