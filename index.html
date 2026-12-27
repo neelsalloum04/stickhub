@@ -7197,7 +7197,7 @@ function choisirMode(m) {
     $('regle').innerHTML = '<b>' + PLATEAU.joueurs + ' joueurs</b> sur une grande plateforme ronde, au-dessus du vide. Chacun a son couteau, et plein d\'objets traînent par terre : des <b>répulsives</b> à lancer qui repoussent tout le monde autour (boing, sans explosion), des <b>boosts</b> à poser par terre qui envoient valser le premier qui marche dessus, et l\'<b>éjecteur</b>, un pistolet à un seul coup qui envoie sa cible très loin. Ici rien ne blesse, tout <b>pousse</b>. Éjecte les autres dans le vide. Toutes les <b>' + PLATEAU.pas + ' secondes</b>, le bord de la plateforme tombe. Le dernier debout gagne <b>' + PLATEAU.gain + ' pièces</b>.';
     $('aide-menu').textContent = '(Pouce gauche pour avancer, pouce droit pour regarder. Passe sur un objet pour le prendre. En bas, touche Éjecteur, Boost ou Répulsive pour le prendre en main, puis le bouton de tir en bas à droite : l\'éjecteur tire sur celui que tu vises, le boost se pose à tes pieds, la répulsive part où tu regardes. Quand le bord clignote en rouge, rentre vite vers le centre. Les autres joueurs sont des robots.)'; return; }
   if (Sauve.mode === 'imposteur') { $('m-sniper').classList.remove('choisi'); $('m-royale').classList.remove('choisi'); $('m-roulette').classList.remove('choisi'); $('m-helico').classList.remove('choisi'); $('lob-mode-nom').textContent = 'Qui est l\'imposteur ?'; $('lob-mode-img').innerHTML = IMG_MODE.imposteur || ''; $('lob-modes').classList.add('cache'); majFormat();
-    $('regle').innerHTML = '<b>Cinq joueurs</b> autour d\'une table, une <b>mitraillette</b> au milieu. Tout le monde reçoit le même mot, sauf un : l\'<b>imposteur</b>, qui a un mot voisin et ne le sait pas. La mitraillette désigne qui commence, puis chacun dit <b>un mot</b> en rapport avec le sien. Ensuite tout le monde <b>vote</b> : le plus voté est éliminé. Si c\'est l\'imposteur, les autres gagnent <b>' + CONFIG_IM.gain + ' pièces</b>. S\'il ne reste que deux joueurs, c\'est l\'imposteur qui gagne.';
+    $('regle').innerHTML = '<b>Cinq joueurs</b> autour d\'une table, une <b>mitraillette</b> au milieu. Tout le monde reçoit le même mot, sauf un : l\'<b>imposteur</b>, qui a un mot voisin et ne le sait pas. La mitraillette désigne qui commence, puis chacun dit <b>un mot</b> en rapport avec le sien. Ensuite tout le monde <b>vote</b> : le plus voté est éliminé (en cas d\'égalité, personne ne l\'est et on refait une manche). Si c\'est l\'imposteur, les autres gagnent <b>' + CONFIG_IM.gain + ' pièces</b>. S\'il ne reste que deux joueurs, c\'est l\'imposteur qui gagne.';
     $('aide-menu').textContent = '(C\'est toi qui écris ton mot, rien n\'est proposé. Ne dis jamais ton mot secret. Les autres joueurs sont des robots.)'; return; }
   $('m-helico').classList.toggle('choisi', Sauve.mode === 'helico');
   if (Sauve.mode === 'helico') { $('m-sniper').classList.remove('choisi'); $('m-royale').classList.remove('choisi'); $('m-roulette').classList.remove('choisi'); $('lob-mode-nom').textContent = 'Hélicoptère vs Runner'; $('lob-mode-img').innerHTML = IMG_MODE.helico; $('lob-modes').classList.add('cache'); majFormat();
@@ -8919,8 +8919,8 @@ function imMonVote(i) { const moi = Im.J[0]; if (Im.etat !== 'vote' || !moi.viva
 function imCompter() {
   for (const j of Im.J) j.voix = 0; for (const j of imVivants()) if (j.vote >= 0) Im.J[j.vote].voix++;
   let max = 0; for (const j of Im.J) max = Math.max(max, j.voix); const T = Im.J.filter(j => j.vivant && j.voix === max), g = T[Math.floor(Math.random() * T.length)];
-  Im.cible = Im.J.indexOf(g); Im.egal = T.length > 1; imEtat('compte'); $('im-rep').innerHTML = ''; imNoms(true);
-  imHaut('Résultat du vote', Im.egal ? 'Égalité : la mitraillette choisit.' : (g.moi ? 'Tu as' : g.nom + ' a') + ' le plus de votes.'); imInfo(''); Son.bip(330, 0.3, 'sine', 0.1);
+  Im.egal = T.length > 1; Im.cible = Im.egal ? -1 : Im.J.indexOf(g); imEtat('compte'); $('im-rep').innerHTML = ''; imNoms(true);
+  imHaut('Résultat du vote', Im.egal ? 'Égalité : personne n\'est éliminé.' : (g.moi ? 'Tu as' : g.nom + ' a') + ' le plus de votes.'); imInfo(''); Son.bip(330, 0.3, 'sine', 0.1);
 }
 function imTirer() { imEtat('tir'); Im.coupe = true; Im.nTir = 0; Im.tTir = 0; Son.tensionStop(); }      // la rafale part ; la tête éclate un instant après (imEclater), le temps de la voir de dos
 function imEclater() {
@@ -8972,7 +8972,8 @@ function majImposteur(dt) {
     if (moi.vivant && !Im.auto) { $('im-temps').firstChild.style.width = Math.max(0, 100 - t / CONFIG_IM.tempsVote * 100) + '%'; if (t >= CONFIG_IM.tempsVote) imCompter(); }      // (pas de vote à temps : le mien ne compte pas)
     else if (t > 2.2) imCompter();
   } else if (et === 'compte') {
-    if (t > 2.6) { imEtat('vise'); Son.bip(200, 1.1, 'sawtooth', 0.06, 420); imHaut('', ''); $('im').classList.add('cine'); imInfo((Im.J[Im.cible].moi ? 'Elle se tourne vers toi...' : 'Elle se tourne vers ' + Im.J[Im.cible].nom + '...')); }
+    if (Im.egal) { if (t > 3.2) imTourner(); }
+    else if (t > 2.6) { imEtat('vise'); Son.bip(200, 1.1, 'sawtooth', 0.06, 420); imHaut('', ''); $('im').classList.add('cine'); imInfo((Im.J[Im.cible].moi ? 'Elle se tourne vers toi...' : 'Elle se tourne vers ' + Im.J[Im.cible].nom + '...')); }
   } else if (et === 'vise') {      // la cinématique du tir : elle pivote vers lui, puis on passe dans son viseur. Lui, il hurle
     const c = Im.J[Im.cible]; yawBut = -c.a; leve = 0.06;
     une('viseur', t > IM_TIR.tourne, () => { Im.coupe = true; Im.yaw = -c.a; Son.tension(IM_TIR.hurle); Son.cri(IM_TIR.hurle, c.moi ? 0.2 : 0.14); Son.bip(1700, 0.02, 'square', 0.1); Son.bruit(0.05, 0.2); $('im-info').classList.add('cri'); imInfo('AAAAH !'); });
