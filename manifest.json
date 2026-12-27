@@ -1,0 +1,1 @@
+{ "name": "StickHub", "short_name": "StickHub", "start_url": ".", "display": "fullscreen", "orientation": "landscape", "background_color": "#1b2235", "theme_color": "#1b2235", "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }] }
