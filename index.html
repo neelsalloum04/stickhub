@@ -706,9 +706,21 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
   #temps{font-size:30px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#tourne{display:none;position:fixed;inset:0;z-index:99999;background:#1b2235;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;touch-action:none}
+#tourne h2{margin:0;font-family:'Luckiest Guy','Baloo 2',system-ui,sans-serif;font-weight:400;font-size:34px;letter-spacing:1px;color:#ffd23f;-webkit-text-stroke:0}
+#tourne p{margin:0;font-family:'Baloo 2',system-ui,sans-serif;font-weight:600;font-size:18px;opacity:.8}
+#tourne-tel{width:74px;height:128px;border:7px solid #fff;border-radius:18px;margin-bottom:26px;position:relative;animation:tourne-tel 2.2s ease-in-out infinite}
+#tourne-tel i{position:absolute;left:50%;bottom:7px;width:22px;height:5px;margin-left:-11px;border-radius:3px;background:#fff}
+@keyframes tourne-tel{0%,20%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (orientation:portrait) and (pointer:coarse){#tourne{display:flex}}
+/* petits téléphones à l'horizontale : tout l'accueil est réduit pour que rien ne se chevauche */
+@media (orientation:landscape) and (max-width:780px){#menu{zoom:.78}}
+@media (orientation:landscape) and (max-width:600px){#menu{zoom:.66}}
 </style>
 </head>
 <body>
+<!-- Le jeu se joue à l'horizontale, obligatoirement : sur un téléphone tenu debout, cet écran recouvre tout tant qu'on ne l'a pas tourné -->
+<div id="tourne"><div id="tourne-tel"><i></i></div><h2>Tourne ton téléphone</h2><p>(Le jeu se joue à l'horizontale.)</p></div>
 <canvas id="c"></canvas>
 
 <div id="hud" class="cache">
@@ -6556,11 +6568,11 @@ function majLobby(dt, Z) {
     { const P = placeSalon(A.place); if (P[0] !== A.x || P[1] !== A.z) { A.x = P[0]; A.z = P[1]; A.y = Lobby.sol(A.x, A.z); A.b.g.position.set(A.x, A.y + 0.12, A.z); } }
     A.age += dt; A.b.g.scale.setScalar(1.05 * Math.min(1, 0.2 + A.age * 4)); A.b.g.rotation.y = (A.x < 0 ? 0.35 : -0.35) + Math.sin(G.t * 0.6 + A.place * 2) * 0.2;
     const q = A.o; q.mode = A.age < 3 || Lobby.danseT > 0 ? 'danse' : 'sol'; q.t = G.t + A.place * 0.7; q.solY = L.y + A.y + 0.12; animer(A.b, q, dt);
-    const v = Lobby.v.set(L.x + A.x, L.y + A.y + 2.42, L.z + A.z).project(camera); const ex = (v.x + 1) / 2 * innerWidth, ey = (1 - v.y) / 2 * innerHeight; A.el.style.transform = 'translate(-50%,-50%) translate(' + ex.toFixed(1) + 'px,' + ey.toFixed(1) + 'px)';
+    const v = Lobby.v.set(L.x + A.x, L.y + A.y + 2.42, L.z + A.z).project(camera); const ex = (v.x + 1) / 2 * innerWidth / ZM, ey = (1 - v.y) / 2 * innerHeight / ZM; A.el.style.transform = 'translate(-50%,-50%) translate(' + ex.toFixed(1) + 'px,' + ey.toFixed(1) + 'px)';
     { const p = Lobby.v.set(L.x + A.x, L.y + A.y, L.z + A.z).project(camera), h = Math.max(30, (1 - p.y) / 2 * innerHeight - ey - 10), z = A.zone.style; z.transform = 'translate(' + (ex - h * 0.2).toFixed(1) + 'px,' + (ey + 10).toFixed(1) + 'px)'; z.width = (h * 0.4).toFixed(0) + 'px'; z.height = h.toFixed(0) + 'px'; }
     if (Lobby.choisi === A.nom && G.t > Lobby.choisiT) { Lobby.choisi = ''; A.el.classList.remove('excl'); A.el.textContent = A.nom; } }
   // les étiquettes posées sur l'image : le pseudo au-dessus du bonhomme, un « + » sur chaque place libre
-  const W = innerWidth, H = innerHeight, els = $('lob-places').children;
+  const W = innerWidth / ZM, H = innerHeight / ZM, els = $('lob-places').children;      // (ZM : réduction de l'accueil sur petit téléphone)
   for (let i = 0; i < 4; i++) { const v = Lobby.v.set(L.x + Lobby.x[i], L.y + Lobby.y[i] + (i ? 1.25 : 2.75), L.z).project(camera), e = els[i]; e.style.transform = 'translate(-50%,-50%) translate(' + ((v.x + 1) / 2 * W).toFixed(1) + 'px,' + ((1 - v.y) / 2 * H).toFixed(1) + 'px)'; }
   { const e0 = els[0], nv = $('lob-niv'), v = Lobby.v.set(L.x + Lobby.x[0], L.y + Lobby.y[0] + 2.75, L.z).project(camera), x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; nv.style.transform = 'translate(' + (x - e0.offsetWidth / 2 + 6).toFixed(1) + 'px,' + (y - 12).toFixed(1) + 'px)';
     const p = Lobby.v.set(L.x + Lobby.x[0], L.y + Lobby.y[0], L.z).project(camera), yp = (1 - p.y) / 2 * H, h = Math.max(40, yp - y - 18), m = $('lob-moi'); m.style.transform = 'translate(' + (x - h * 0.3).toFixed(1) + 'px,' + (y + 18).toFixed(1) + 'px)'; m.style.width = (h * 0.6).toFixed(0) + 'px'; m.style.height = h.toFixed(0) + 'px'; }
@@ -8751,6 +8763,13 @@ function image(maintenant) {
 }
 
 photographierCartes();
+/* ---------- toujours à l'horizontale (demande du user) : sur téléphone, au premier toucher on passe en plein écran et on verrouille le paysage. Les navigateurs qui refusent (iPhone) gardent l'écran « Tourne ton téléphone ». ---------- */
+var ZM = 1; { const m = () => { ZM = +getComputedStyle($('menu')).zoom || 1; }; m(); addEventListener('resize', m); }      // réduction de l'accueil (zoom CSS) : les étiquettes posées sur l'image en tiennent compte
+{ const tactile = matchMedia('(pointer:coarse)').matches; let essais = 0;
+  const paysage = () => { if (!tactile || essais > 2 && !matchMedia('(orientation:portrait)').matches) return; essais++;
+    try { const el = document.documentElement, v = () => { try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+      if (document.fullscreenElement) v(); else { const p = (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); if (p && p.then) p.then(v, () => {}); } } catch (e) {} };
+  addEventListener('pointerup', paysage, true); }
 construireMonde(Math.floor(Math.random() * CONFIG.cartes.length));
 majEcrans();
 requestAnimationFrame(image);
