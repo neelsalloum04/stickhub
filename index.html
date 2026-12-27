@@ -853,6 +853,16 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 #bq-vue.r3 #bq-vue-rang{color:#fff}#bq-vue.r3 #bq-vue-rang::before,#bq-vue.r3 #bq-vue-rang::after{background:#fff}
 .bq-case>.bq-rang{-webkit-text-stroke-width:3px;line-height:1.15;padding-top:8px}
 @media (max-height:460px){#bq-vue #bq-vue-rang{-webkit-text-stroke-width:2.5px;padding:6px 14px 3px;margin-bottom:6px}#bq-vue #bq-vue-nom{-webkit-text-stroke-width:5px}#bq-liste .bq-case>.bq-rang{-webkit-text-stroke-width:2.5px;padding-top:6px}}
+/* écran de fin (demande du user, 2026-12-27) : Rejouer et Retour au menu en bas à droite ; sous le titre, une pastille montre les pièces et l'XP gagnées */
+#fin .groupe{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));margin:0;flex-direction:column;align-items:stretch;gap:8px}
+#fin .groupe .btn{font-size:19px;min-height:46px;padding:6px 22px;justify-content:center;text-align:center}
+#fin .gain{position:static;display:flex;align-items:center;gap:20px;margin-top:4px;padding:6px 20px 4px;border:3px solid var(--encre);border-radius:999px;background:#10142fd9;box-shadow:0 4px 0 var(--encre);font:400 27px/1 var(--titre);-webkit-text-stroke:0;text-shadow:none}
+#fin .gain .f-lot{display:flex;align-items:center;gap:8px;color:var(--soleil)}
+#fin .gain .f-lxp{color:#7fe3ff}#fin .gain .f-lxp svg{width:27px;height:27px}
+#fin .gain .f-lxp:has(#f-xp:empty){display:none}
+#fin .gain .piece{width:24px;height:24px}
+#fin p{max-width:calc(100vw - 260px)}
+@media (max-height:460px){#fin .gain{font-size:22px;gap:16px;padding:5px 16px 3px}#fin .gain .piece{width:20px;height:20px}#fin .gain .f-lxp svg{width:22px;height:22px}#fin .groupe .btn{font-size:17px;min-height:40px}}
 </style>
 </head>
 <body>
@@ -1025,7 +1035,7 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 <div class="ecran cache" id="fin">
   <div class="panneau">
     <h2 id="f-titre">Gagné !</h2>
-    <div class="gain"><span class="piece"></span><span id="f-gain">+50</span></div>
+    <div class="gain"><span class="f-lot"><span class="piece"></span><span id="f-gain">+50</span></span><span class="f-lot f-lxp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5l4.1 8.6 9.4 1.3-6.8 6.6 1.6 9.4L16 24l-8.3 4.4 1.6-9.4-6.8-6.6 9.4-1.3z" fill="#7fe3ff" stroke="#1b2235" stroke-width="2.6" stroke-linejoin="round"/></svg><span id="f-xp"></span></span></div>
     <p id="f-detail"></p>
     <div class="pastilles" id="f-pastilles" style="justify-content:flex-start"></div>
     <div class="groupe">
@@ -6565,7 +6575,7 @@ function resultatMort() {
     majEcrans(); return;
   }
   $('f-titre').textContent = 'Top ' + j.rang; $('f-gain').textContent = '+' + PIECES_PARTIE;
-  $('f-detail').textContent = 'Tu finis ' + j.rang + 'e sur ' + N + '.' + causeFin(j) + ' ' + n + ' kill' + (n > 1 ? 's' : '') + '.' + (G.xpFait ? ' (+' + G.xpFait + ' XP)' : '');
+  $('f-detail').textContent = 'Tu finis ' + j.rang + 'e sur ' + N + '.' + causeFin(j) + ' ' + n + ' kill' + (n > 1 ? 's' : '') + '.'; $('f-xp').textContent = G.xpFait ? '+' + G.xpFait + ' XP' : '';
   $('f-pastilles').innerHTML = ''; $('fin').classList.add('mort'); majEcrans();
 }
 // en équipe, après la mort du joueur : on suit ses coéquipiers jusqu'au bout, puis on affiche le vrai classement de l'équipe
@@ -6605,7 +6615,7 @@ function terminer() {
   if (G.sim || G.auto) return;
   $('fin').classList.remove('mort'); Sauve.pieces += gain; Butin.pieces += gain; sauver();
   const xpG = G.xpFait || gagnerXP(gain > 0, G.plateau ? 'plateau' : royale ? 'royale' : enHelico() ? 'helico' : 'sniper'); G.xpFait = xpG;
-  $('f-titre').textContent = titre; $('f-gain').textContent = '+' + (gain + PIECES_PARTIE); $('f-detail').textContent = detail + ' (+' + xpG + ' XP)';
+  $('f-titre').textContent = titre; $('f-gain').textContent = '+' + (gain + PIECES_PARTIE); $('f-detail').textContent = detail; $('f-xp').textContent = '+' + xpG + ' XP';
   $('f-pastilles').innerHTML = $('pastilles').innerHTML;
   if (g || sniperGagne) { lancerPodium(g, g ? g.nom : G.nomSniper + (enHelico() ? ' (l\'hélicoptère)' : ' (le sniper)')); G.phase = 'fin'; }      // la danse du vainqueur continue derrière, mais le résultat et les boutons Rejouer / Retour au menu sont là tout de suite : personne n'attend
   majEcrans();
