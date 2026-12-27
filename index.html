@@ -742,7 +742,7 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 #fin .gain{font:400 34px var(--titre);display:flex;align-items:center;gap:8px}
 #fin .gain .piece{width:28px;height:28px}
 #fin p{margin:0}
-#fin.mort .gain{display:none}
+
 /* fin de manche : pas de panneau, le titre en grand tout en haut, on voit la scène (danse, applaudissements), deux petits boutons discrets en bas à droite */
 #fin{background:none;align-items:stretch;justify-content:stretch;padding:0;pointer-events:none}
 #fin .panneau{background:none;border:0;box-shadow:none;border-radius:0;width:100%;max-height:none;align-items:center;gap:6px;overflow:visible;padding:max(14px,env(safe-area-inset-top)) 16px 0;text-align:center;color:#fff}
@@ -863,7 +863,8 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 #fin .gain .piece{width:24px;height:24px}
 #fin p{max-width:calc(100vw - 260px)}
 @media (max-height:460px){#fin .gain{font-size:22px;gap:16px;padding:5px 16px 3px}#fin .gain .piece{width:20px;height:20px}#fin .gain .f-lxp svg{width:22px;height:22px}#fin .groupe .btn{font-size:17px;min-height:40px}}
-.fin-or,.fin-xp{display:inline-block;font:400 24px/1.2 var(--titre);color:var(--soleil);margin:0 10px}.fin-xp{color:#7fe3ff}
+#rr-fin-d:has(.fin-or),#im-fin-d:has(.fin-or){display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 10px 5px;border:3px solid var(--encre);border-radius:14px;background:#10142f;white-space:nowrap;box-sizing:border-box;max-width:100%}
+#rr-fin .fin-or,#im-fin .fin-or,#rr-fin .fin-xp,#im-fin .fin-xp{font:400 21px/1.1 var(--titre);color:var(--soleil);margin:0;opacity:1}#rr-fin .fin-xp,#im-fin .fin-xp{color:#7fe3ff}
 </style>
 </head>
 <body>
@@ -6567,16 +6568,17 @@ function finCine() { if (G.phase !== 'cine') return; G.phase = 'decompte'; camSa
 // Battle Royale, le joueur vient de mourir : son classement par-dessus la partie qui continue, vue sur son tueur
 function resultatMort() {
   const j = G.joueur, N = G.coureurs.length, n = j.elimines; G.finMoi = true; G.spectateur = true; G.gain = 0; if (!G.sim && !G.auto && !G.xpFait) G.xpFait = gagnerXP(false);      // mort en cours de partie : les 50 XP de la partie tout de suite
+  $('f-xp').textContent = G.xpFait ? '+' + G.xpFait + ' XP' : '';
   const t = j.tueur && j.tueur !== j && j.tueur.etat === 'course' ? j.tueur : null; G.spec = t;
   if (G.equipe > 1) {      // en équipe : tant qu'un coéquipier est en vie, la partie n'est pas finie pour nous (on le regarde jouer)
     const ami = G.coureurs.find(r => r.eq === j.eq && r.etat === 'course'), kills = ' ' + n + ' kill' + (n > 1 ? 's' : '') + '.';
     $('f-pastilles').innerHTML = ''; $('fin').classList.add('mort'); $('f-gain').textContent = '+' + PIECES_PARTIE;
     if (ami) { G.spec = ami; G.attEq = true; $('f-titre').textContent = 'Éliminé'; $('f-detail').textContent = 'Ton équipe joue encore (tu regardes ' + ami.nom + ').' + kills; }
-    else { const rg = equipesEnVie() + 1; j.rangEq = rg; $('f-titre').textContent = 'Top ' + rg; $('f-detail').textContent = 'Ton équipe finit ' + rg + 'e sur ' + Math.ceil(N / G.equipe) + ' équipes.' + kills; }
+    else { const rg = equipesEnVie() + 1; j.rangEq = rg; $('f-titre').textContent = 'Top ' + rg; $('f-detail').textContent = ''; }
     majEcrans(); return;
   }
   $('f-titre').textContent = 'Top ' + j.rang; $('f-gain').textContent = '+' + PIECES_PARTIE;
-  $('f-detail').textContent = 'Tu finis ' + j.rang + 'e sur ' + N + '.' + causeFin(j) + ' ' + n + ' kill' + (n > 1 ? 's' : '') + '.'; $('f-xp').textContent = G.xpFait ? '+' + G.xpFait + ' XP' : '';
+  $('f-detail').textContent = ''; $('f-xp').textContent = G.xpFait ? '+' + G.xpFait + ' XP' : '';
   $('f-pastilles').innerHTML = ''; $('fin').classList.add('mort'); majEcrans();
 }
 // en équipe, après la mort du joueur : on suit ses coéquipiers jusqu'au bout, puis on affiche le vrai classement de l'équipe
@@ -6612,7 +6614,8 @@ function terminer() {
     else if (sniperGagne) { if (moiSniper) { titre = 'Carton plein !'; detail = 'Tu as touché les ' + N + ' coureurs.'; } else { titre = 'L\'hélicoptère gagne'; detail = G.nomSniper + ' a touché les ' + N + ' coureurs.'; } }
     else { titre = 'Temps écoulé'; detail = 'Personne n\'a atteint le bouton et l\'hélicoptère n\'a pas touché tout le monde : personne ne gagne.'; } }
   if ((g || sniperGagne) && !G.bombe) { const moi = g ? !!(g.joueur || (royale && G.equipe > 1 && G.joueur && g.eq === G.joueur.eq)) : moiSniper; titre = moi ? 'Tu as gagné !' : (g ? g.nom : G.nomSniper) + ' a gagné'; }      // à la fin de tous les jeux : qui a gagné, et les boutons juste dessous (demande du user)
-  if (gain > 0 || titre === 'Tu as gagné !') { titre = 'Tu as gagné !'; detail = ''; }      /* demande du user (2026-12-27) : quand on gagne, dans tous les jeux, seulement « Tu as gagné ! », les pièces et l'XP, aucune phrase */
+  if (gain > 0 || titre === 'Tu as gagné !') titre = 'Tu as gagné !';
+  detail = '';      /* gagné ou perdu : seulement le titre, les pièces et l'XP (demande du user, 2026-12-27) */      /* demande du user (2026-12-27) : quand on gagne, dans tous les jeux, seulement « Tu as gagné ! », les pièces et l'XP, aucune phrase */
   G.gain = gain;
   if (G.sim || G.auto) return;
   $('fin').classList.remove('mort'); Sauve.pieces += gain; Butin.pieces += gain; sauver();
@@ -8614,7 +8617,7 @@ function rrFin() {
   $('rr-tour').textContent = g.moi ? 'Tu es le dernier en vie !' : g.nom + ' est le dernier en vie'; $('rr-q').textContent = ''; $('rr-rep').innerHTML = ''; $('rr-info').textContent = '';
   if (g.moi) { Rr.gain = CONFIG_RR.gain; Sauve.pieces += Rr.gain; Butin.pieces += Rr.gain; sauver(); if ($('m-pieces')) $('m-pieces').textContent = nb(Sauve.pieces); Son.arrive(); Son.go(); }
   $('rr-titre').textContent = g.moi ? 'Tu as gagné la partie !' : g.nom + ' a gagné la partie !'; $('rr-titre').classList.toggle('perdu', !g.moi); $('rr').classList.add('fini');
-  $('rr-fin-t').textContent = g.moi ? 'Tu as gagné !' : 'Perdu'; if (g.moi) $('rr-fin-d').innerHTML = '<span class="fin-or">+' + (Rr.gain + (G.sim ? 0 : PIECES_PARTIE)) + ' pièces</span>' + (G.sim ? '' : '<span class="fin-xp">+' + gagnerXP(true, 'roulette') + ' XP</span>'); else $('rr-fin-d').textContent = '(Tu feras mieux la prochaine fois.)' + (G.sim ? '' : ' (+' + PIECES_PARTIE + ' pièces)' + ' (+' + gagnerXP(false, 'roulette') + ' XP)'); $('rr-fin').classList.remove('cache');
+  $('rr-fin-t').textContent = g.moi ? 'Tu as gagné !' : 'Perdu'; if (g.moi) $('rr-fin-d').innerHTML = '<span class="fin-or">+' + (Rr.gain + (G.sim ? 0 : PIECES_PARTIE)) + ' pièces</span>' + (G.sim ? '' : '<span class="fin-xp">+' + gagnerXP(true, 'roulette') + ' XP</span>'); else $('rr-fin-d').innerHTML = G.sim ? '' : '<span class="fin-or">+' + PIECES_PARTIE + ' pièces</span><span class="fin-xp">+' + gagnerXP(false, 'roulette') + ' XP</span>'; $('rr-fin').classList.remove('cache');
 }
 function rrSuivant() {      // après une bonne réponse ou un « clic » : au joueur suivant autour de la table
   if (Rr.J.filter(j => j.vivant).length <= 1) return rrFin();
@@ -9040,7 +9043,7 @@ function imFin(civils) {
   $('im-titre').textContent = gagne ? 'Tu as gagné !' : civils ? 'Les innocents ont gagné' : imp.nom + ' a gagné'; $('im-titre').classList.toggle('perdu', !gagne);
   $('im-fin-t').textContent = gagne ? 'Tu as gagné !' : 'Perdu';
   if (gagne) $('im-fin-d').innerHTML = '<span class="fin-or">+' + (Im.gain + (G.sim ? 0 : PIECES_PARTIE)) + ' pièces</span>' + (G.sim ? '' : '<span class="fin-xp">+' + gagnerXP(true, 'imposteur') + ' XP</span>');
-  else $('im-fin-d').innerHTML = (moiImp ? 'L\'imposteur, c\'était <b>toi</b>.' : 'L\'imposteur, c\'était <b>' + imTxt(imp.nom) + '</b>.') + '<br>Son mot : <b>' + imTxt(Im.motI) + '</b><br>Le mot des autres : <b>' + imTxt(Im.mot) + '</b>' + (G.sim ? '' : '<br>(' + (gagne ? '' : '+' + PIECES_PARTIE + ' pièces, ') + '+' + gagnerXP(gagne, 'imposteur') + ' XP)');
+  else $('im-fin-d').innerHTML = G.sim ? '' : '<span class="fin-or">+' + PIECES_PARTIE + ' pièces</span><span class="fin-xp">+' + gagnerXP(false, 'imposteur') + ' XP</span>';
   $('im-fin').classList.remove('cache');
 }
 // les étiquettes au-dessus des têtes : le nom, les mots déjà dits, et les votes reçus quand on les compte
