@@ -863,6 +863,7 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 #fin .gain .piece{width:24px;height:24px}
 #fin p{max-width:calc(100vw - 260px)}
 @media (max-height:460px){#fin .gain{font-size:22px;gap:16px;padding:5px 16px 3px}#fin .gain .piece{width:20px;height:20px}#fin .gain .f-lxp svg{width:22px;height:22px}#fin .groupe .btn{font-size:17px;min-height:40px}}
+.fin-or,.fin-xp{display:inline-block;font:400 24px/1.2 var(--titre);color:var(--soleil);margin:0 10px}.fin-xp{color:#7fe3ff}
 </style>
 </head>
 <body>
@@ -6611,6 +6612,7 @@ function terminer() {
     else if (sniperGagne) { if (moiSniper) { titre = 'Carton plein !'; detail = 'Tu as touché les ' + N + ' coureurs.'; } else { titre = 'L\'hélicoptère gagne'; detail = G.nomSniper + ' a touché les ' + N + ' coureurs.'; } }
     else { titre = 'Temps écoulé'; detail = 'Personne n\'a atteint le bouton et l\'hélicoptère n\'a pas touché tout le monde : personne ne gagne.'; } }
   if ((g || sniperGagne) && !G.bombe) { const moi = g ? !!(g.joueur || (royale && G.equipe > 1 && G.joueur && g.eq === G.joueur.eq)) : moiSniper; titre = moi ? 'Tu as gagné !' : (g ? g.nom : G.nomSniper) + ' a gagné'; }      // à la fin de tous les jeux : qui a gagné, et les boutons juste dessous (demande du user)
+  if (gain > 0 || titre === 'Tu as gagné !') { titre = 'Tu as gagné !'; detail = ''; }      /* demande du user (2026-12-27) : quand on gagne, dans tous les jeux, seulement « Tu as gagné ! », les pièces et l'XP, aucune phrase */
   G.gain = gain;
   if (G.sim || G.auto) return;
   $('fin').classList.remove('mort'); Sauve.pieces += gain; Butin.pieces += gain; sauver();
@@ -8612,7 +8614,7 @@ function rrFin() {
   $('rr-tour').textContent = g.moi ? 'Tu es le dernier en vie !' : g.nom + ' est le dernier en vie'; $('rr-q').textContent = ''; $('rr-rep').innerHTML = ''; $('rr-info').textContent = '';
   if (g.moi) { Rr.gain = CONFIG_RR.gain; Sauve.pieces += Rr.gain; Butin.pieces += Rr.gain; sauver(); if ($('m-pieces')) $('m-pieces').textContent = nb(Sauve.pieces); Son.arrive(); Son.go(); }
   $('rr-titre').textContent = g.moi ? 'Tu as gagné la partie !' : g.nom + ' a gagné la partie !'; $('rr-titre').classList.toggle('perdu', !g.moi); $('rr').classList.add('fini');
-  $('rr-fin-t').textContent = g.moi ? '+' + (Rr.gain + (G.sim ? 0 : PIECES_PARTIE)) + ' pièces' : 'Perdu'; $('rr-fin-d').textContent = (g.moi ? '(Tu es le dernier en vie.)' : '(Tu feras mieux la prochaine fois.)') + (G.sim ? '' : (g.moi ? '' : ' (+' + PIECES_PARTIE + ' pièces)') + ' (+' + gagnerXP(g.moi, 'roulette') + ' XP)'); $('rr-fin').classList.remove('cache');
+  $('rr-fin-t').textContent = g.moi ? 'Tu as gagné !' : 'Perdu'; if (g.moi) $('rr-fin-d').innerHTML = '<span class="fin-or">+' + (Rr.gain + (G.sim ? 0 : PIECES_PARTIE)) + ' pièces</span>' + (G.sim ? '' : '<span class="fin-xp">+' + gagnerXP(true, 'roulette') + ' XP</span>'); else $('rr-fin-d').textContent = '(Tu feras mieux la prochaine fois.)' + (G.sim ? '' : ' (+' + PIECES_PARTIE + ' pièces)' + ' (+' + gagnerXP(false, 'roulette') + ' XP)'); $('rr-fin').classList.remove('cache');
 }
 function rrSuivant() {      // après une bonne réponse ou un « clic » : au joueur suivant autour de la table
   if (Rr.J.filter(j => j.vivant).length <= 1) return rrFin();
@@ -9036,8 +9038,9 @@ function imFin(civils) {
   $('im').classList.remove('cine'); $('im').classList.add('fini'); $('im-rep').innerHTML = ''; $('im-saisie').classList.add('cache'); imInfo(''); imNoms();
   if (gagne) { Im.gain = CONFIG_IM.gain; Sauve.pieces += Im.gain; Butin.pieces += Im.gain; sauver(); if ($('m-pieces')) $('m-pieces').textContent = nb(Sauve.pieces); Son.arrive(); Son.go(); }
   $('im-titre').textContent = gagne ? 'Tu as gagné !' : civils ? 'Les innocents ont gagné' : imp.nom + ' a gagné'; $('im-titre').classList.toggle('perdu', !gagne);
-  $('im-fin-t').textContent = gagne ? '+' + (Im.gain + (G.sim ? 0 : PIECES_PARTIE)) + ' pièces' : 'Perdu';
-  $('im-fin-d').innerHTML = (moiImp ? 'L\'imposteur, c\'était <b>toi</b>.' : 'L\'imposteur, c\'était <b>' + imTxt(imp.nom) + '</b>.') + '<br>Son mot : <b>' + imTxt(Im.motI) + '</b><br>Le mot des autres : <b>' + imTxt(Im.mot) + '</b>' + (G.sim ? '' : '<br>(' + (gagne ? '' : '+' + PIECES_PARTIE + ' pièces, ') + '+' + gagnerXP(gagne, 'imposteur') + ' XP)');
+  $('im-fin-t').textContent = gagne ? 'Tu as gagné !' : 'Perdu';
+  if (gagne) $('im-fin-d').innerHTML = '<span class="fin-or">+' + (Im.gain + (G.sim ? 0 : PIECES_PARTIE)) + ' pièces</span>' + (G.sim ? '' : '<span class="fin-xp">+' + gagnerXP(true, 'imposteur') + ' XP</span>');
+  else $('im-fin-d').innerHTML = (moiImp ? 'L\'imposteur, c\'était <b>toi</b>.' : 'L\'imposteur, c\'était <b>' + imTxt(imp.nom) + '</b>.') + '<br>Son mot : <b>' + imTxt(Im.motI) + '</b><br>Le mot des autres : <b>' + imTxt(Im.mot) + '</b>' + (G.sim ? '' : '<br>(' + (gagne ? '' : '+' + PIECES_PARTIE + ' pièces, ') + '+' + gagnerXP(gagne, 'imposteur') + ' XP)');
   $('im-fin').classList.remove('cache');
 }
 // les étiquettes au-dessus des têtes : le nom, les mots déjà dits, et les votes reçus quand on les compte
