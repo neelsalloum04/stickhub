@@ -6217,57 +6217,63 @@ function majCoureur(r, dt) {
 
 // Sniper vs Runner : dès qu'un coureur pose le pied sur le carré du sniper, la cinématique part (demande du user, 2026-12-27)
 function surPlateauSniper(r) { const A = G.arrivee, ex = r.x - A.x, ez = r.z - A.z, av = ex * A.fx + ez * A.fz, co = ex * A.rx + ez * A.rz; return av > -3.1 && av < 6.3 && Math.abs(co) < 4.7 && r.auSol; }
-/* La cinématique de fin (demande du user, 2026-12-27, version très sanglante) : le gagnant fonce sur le sniper, lui attrape la tête, la lui scie au couteau
-   pendant qu'il hurle d'une voix grave, lève la tête coupée à bout de bras, la lâche et shoote dedans. Le sang gicle du début à la fin.
+/* La cinématique de fin (déroulé dicté par le user, 2026-12-27) : 1. un coup de couteau dans le ventre, le sniper se plie en deux et couine « Ah ! Aïe aïe aïe aïe ! » (drôle) ;
+   2. le gagnant retire son couteau, lui attrape la tête et lui scie le cou jusqu'à l'arracher ; 3. le corps sans tête tombe, tout mou ; 4. il lève la tête à bout de bras ;
+   5. il la pose par terre et danse à côté (la tête reste à côté de lui pendant la danse du vainqueur). Pas de coup de pied.
    DECAP : les instants (secondes) de chaque geste. */
-const DECAP = { court: 0.45, saisit: 0.9, coupe: 3.1, leve: 4.3, lache: 4.75, danse: 5.4, fin: 7.6 };
-const _dh = new THREE.Vector3(), _dn = new THREE.Vector3(), _dm = new THREE.Vector3(), _dg = new THREE.Vector3();
+const DECAP = { court: 0.45, plante: 0.6, retire: 1.9, saisit: 2.3, coupe: 4.6, leve: 6.0, pose: 6.5, fin: 8.4 };
+const _dh = new THREE.Vector3(), _dn = new THREE.Vector3(), _dm = new THREE.Vector3(), _dg = new THREE.Vector3(), _dv = new THREE.Vector3();
+function aieAie(n, vol) { for (let k = 0; k < n; k++) setTimeout(() => { if (G.sniper && G.sniper.decap && !G.sniper.decap.tombe) { const f = 430 + Math.random() * 190; Son.bip(f, 0.1, 'sawtooth', vol, f * 1.7); Son.bip(f * 2, 0.08, 'square', vol * 0.35, f * 3.1); } }, k * 150); }      // « aïe aïe aïe » : des petits couinements qui montent
 function majDecap(r, dt) {
   const S = G.sniper, D = S.decap, A = G.arrivee, c = r.coup, ux = c.ux, uz = c.uz, K = DECAP; D.t += dt; const t = D.t;
   const sx = D.sx, sz = D.sz, wx = sx - ux * 0.8, wz = sz - uz * 0.8, cx = -uz, cz = ux, ech = tireur.g.scale.y;
   const une = (cle, quand, fn) => { if (quand && !D[cle]) { D[cle] = 1; fn(); } };
   // le gagnant arrive en courant et se plante devant lui
   const ka = borne(t / K.court, 0, 1); r.x = D.x0 + (wx - D.x0) * ka; r.z = D.z0 + (wz - D.z0) * ka; r.y = A.y; r.g.position.set(r.x, r.y, r.z); r.g.rotation.set(0, Math.atan2(ux, uz), 0);
-  if (!D.tombe) { tireur.tete.getWorldPosition(_dh); _dn.set(_dh.x, _dh.y - 0.27 * ech, _dh.z); }      // sa tête et son cou
+  if (!D.tombe) {      // le sniper se plie en deux dès le coup dans le ventre, et tremble
+    const pli = borne((t - K.plante) / 0.25, 0, 1) * (0.62 - 0.2 * borne((t - K.retire) / 0.4, 0, 1)); tireur.g.rotation.x = pli + (t > K.plante ? Math.sin(t * 26) * 0.03 : 0); tireur.g.rotation.z = t > K.saisit ? Math.sin(t * 37) * 0.06 : 0;
+    tireur.g.updateMatrixWorld(true); tireur.tete.getWorldPosition(_dh); _dn.set(_dh.x, _dh.y - 0.27 * ech, _dh.z); _dv.set(sx - ux * 0.16 * ech, A.y + 1.02 * ech, sz - uz * 0.16 * ech);      // sa tête, son cou, son ventre
+  }
   r.main = r.mainG = null;
-  if (t >= K.court && t < K.saisit) { r.mainG = _dg.set(_dh.x, _dh.y + 0.16 * ech, _dh.z); r.main = _dm.set(_dn.x + cx * 0.42, _dn.y + 0.3, _dn.z + cz * 0.42); }      // une main sur la tête, le couteau levé
-  else if (t >= K.saisit && t < K.coupe) {      // il scie : le couteau va et vient dans le cou, le sniper hurle et se débat, le sang gicle
+  if (t >= K.court && t < K.plante) r.main = _dm.set(r.x - ux * 0.25 + cx * 0.2, A.y + 1.25, r.z - uz * 0.25 + cz * 0.2);      // il arme son bras
+  else if (t >= K.plante && t < K.retire) {      // le couteau dans le ventre
+    r.main = _dm.copy(_dv);
+    une('plante', true, () => { Son.coupe(); Son.bruit(0.2, 0.35); G.secoue = 0.25; giclerSang(_dv.x, _dv.y, _dv.z, 18, -ux, -uz, 4, 18); miettes(_dv.x, _dv.y, _dv.z, 0x8c0606, 16); Son.cri(0.35, 0.2); setTimeout(() => aieAie(7, 0.13), 380); msg('AH ! AÏE AÏE AÏE AÏE AÏE !', 1500, true); });
+    D.tS -= dt; if (D.tS <= 0) { D.tS = 0.16; giclerSang(_dv.x, _dv.y, _dv.z, 1, -ux, -uz, 1.5, 16); }
+  }
+  else if (t >= K.retire && t < K.saisit) {      // il retire son couteau et lui attrape la tête
+    une('retire', true, () => { Son.bruit(0.12, 0.25); giclerSang(_dv.x, _dv.y, _dv.z, 14, -ux, -uz, 5, 18); miettes(_dv.x, _dv.y, _dv.z, 0x8c0606, 10); });
+    r.mainG = _dg.set(_dh.x, _dh.y + 0.16 * ech, _dh.z); r.main = _dm.set(_dn.x + cx * 0.42, _dn.y + 0.3, _dn.z + cz * 0.42);
+  }
+  else if (t >= K.saisit && t < K.coupe) {      // il scie : le couteau va et vient dans le cou, le sniper couine et se débat, le sang gicle de plus en plus
     const q = (t - K.saisit) / (K.coupe - K.saisit), va = Math.sin(t * 15) * 0.24;
     r.mainG = _dg.set(_dh.x, _dh.y + 0.16 * ech, _dh.z); r.main = _dm.set(_dn.x + cx * va - ux * 0.05, _dn.y + 0.02, _dn.z + cz * va - uz * 0.05);
-    une('cri', true, () => { Son.cri(K.coupe - K.saisit, 0.24, 0.46); msg('AAAAARGH !', 1900, true); });
-    tireur.g.rotation.z = Math.sin(t * 37) * 0.07; tireur.tete.rotation.z = q * 0.55; tireur.tete.rotation.x = Math.sin(t * 31) * 0.12;
+    une('cri', true, () => { Son.cri(K.coupe - K.saisit, 0.2, 0.5); aieAie(14, 0.1); msg('AÏE AÏE AÏE AÏE AÏE AÏE AÏE !', 2100, true); });
+    tireur.tete.rotation.z = q * 0.55; tireur.tete.rotation.x = Math.sin(t * 31) * 0.12;
     D.tS -= dt; if (D.tS <= 0) { D.tS = 0.085; giclerSang(_dn.x, _dn.y, _dn.z, 2 + Math.floor(q * 4), cx * (va > 0 ? 1 : -1), cz * (va > 0 ? 1 : -1), 3 + q * 4, 16); miettes(_dn.x, _dn.y, _dn.z, 0x8c0606, 2 + Math.floor(q * 3), 0.8); }
     D.tB -= dt; if (D.tB <= 0) { D.tB = 0.13; Son.bruit(0.06, 0.16); Son.bip(95 + Math.random() * 30, 0.07, 'sawtooth', 0.12, 60); }
   }
-  // la tête se détache
+  // la tête est arrachée
   une('tranche', t >= K.coupe, () => {
-    const T = tireur.tete, m = T.clone(); T.getWorldPosition(m.position); T.getWorldQuaternion(m.quaternion); m.scale.setScalar(ech * T.scale.y); monde.add(m); D.tete = m; T.visible = false; D.tombe = 0.001;
+    const T = tireur.tete, m = T.clone(); T.getWorldPosition(m.position); T.getWorldQuaternion(m.quaternion); m.scale.setScalar(ech * T.scale.y); monde.add(m); D.tete = m; T.visible = false; D.tombe = 0.001; D.pli = tireur.g.rotation.x;
     const mg = new THREE.Mesh(geoBoule, mat(GORE.rouge[2])); mg.scale.set(0.14, 0.07, 0.14); mg.position.copy(T.position); mg.position.y -= 0.24; T.parent.add(mg); D.moignon = mg;
     Son.criStop(); Son.coupe(); Son.bruit(0.3, 0.5); Son.bip(70, 0.3, 'sine', 0.4, 40); G.secoue = 0.35;
     giclerSang(_dn.x, _dn.y, _dn.z, 44, -ux, -uz, 5, 18); miettes(_dn.x, _dn.y, _dn.z, 0x8c0606, 30); miettes(_dn.x, _dn.y, _dn.z, 0x5a0000, 14);
     msg(r.joueur ? 'Sniper décapité !' : G.role === 'sniper' ? 'Décapité !' : r.nom + ' décapite le sniper !', 2400, true);
   });
-  if (D.tombe) {      // le corps sans tête s'effondre en arrière et le cou crache encore
-    D.tombe = Math.min(1, D.tombe + dt / 0.6); tireur.g.rotation.z = 0; tireur.g.rotation.x = -D.tombe * D.tombe * Math.PI / 2;
-    if (t < K.coupe + 2.6) { D.tS -= dt; if (D.tS <= 0) { D.tS = 0.06; D.moignon.getWorldPosition(_dn); giclerSang(_dn.x, _dn.y + 0.1, _dn.z, 2, ux, uz, 2.5 * (1 - D.tombe * 0.5), 16); } }
-    une('flaque', D.tombe >= 1, () => { D.moignon.getWorldPosition(_dn); flaqueSang(_dn.x, A.y, _dn.z, 1.5); Son.bruit(0.12, 0.3); });
+  if (D.tombe) {      // le corps sans tête s'affaisse, tout mou : il vacille, part en arrière, rebondit un peu et ne bouge plus. Le cou crache encore.
+    D.tombe = Math.min(1, D.tombe + dt / 1.1); const k = D.tombe, ch = k < 0.25 ? 0 : (k - 0.25) / 0.75, reb = ch >= 1 ? 0 : Math.sin(Math.min(1, ch * 1.25) * Math.PI) * 0;
+    tireur.g.rotation.z = Math.sin(k * 9) * 0.12 * (1 - k); tireur.g.rotation.x = D.pli * (1 - Math.min(1, k * 4)) - ch * ch * (Math.PI / 2) + (k > 0.82 ? Math.sin((k - 0.82) / 0.18 * Math.PI) * 0.1 : 0) + reb;
+    if (t < K.coupe + 2.8) { D.tS -= dt; if (D.tS <= 0) { D.tS = 0.06; D.moignon.getWorldPosition(_dn); giclerSang(_dn.x, _dn.y + 0.1, _dn.z, 2, ux, uz, 2.5 * (1 - k * 0.5), 16); } }
+    une('flaque', k >= 1, () => { D.moignon.getWorldPosition(_dn); flaqueSang(_dn.x, A.y, _dn.z, 1.5); Son.bruit(0.14, 0.3); Son.bip(75, 0.15, 'sine', 0.3, 45); });
   }
-  if (D.tete && !D.shoot) {
-    const M = D.tete, hx = r.x + ux * 0.25 + cx * 0.3, hz = r.z + uz * 0.25 + cz * 0.3;
-    if (t < K.leve) { const q = borne((t - K.coupe) / 0.5, 0, 1), y = _dh.y + (A.y + 2.6 - _dh.y) * q; r.mainG = _dg.set(_dh.x + (hx - _dh.x) * q, y + 0.3 * ech, _dh.z + (hz - _dh.z) * q); M.position.set(_dg.x, y, _dg.z); M.rotation.y += dt * 2.2;      // il la brandit
+  if (D.tete) {
+    const M = D.tete, e = M.scale.x, hx = r.x + ux * 0.25 + cx * 0.3, hz = r.z + uz * 0.25 + cz * 0.3, px = r.x + cx * 1.0, pz = r.z + cz * 1.0, haut = A.y + 2.6;
+    if (t < K.leve) { const q = borne((t - K.coupe) / 0.5, 0, 1), y = _dh.y + (haut - _dh.y) * q; r.mainG = _dg.set(_dh.x + (hx - _dh.x) * q, y + 0.3 * ech, _dh.z + (hz - _dh.z) * q); M.position.set(_dg.x, y, _dg.z); M.rotation.y += dt * 2.2;      // il la brandit
       D.tG -= dt; if (D.tG <= 0) { D.tG = 0.1; giclerSang(M.position.x, M.position.y - 0.25, M.position.z, 1, 0, 0, 0, 16); } }
-    else if (t < K.lache) { const q = (t - K.leve) / (K.lache - K.leve), px = r.x + ux * 0.6, pz = r.z + uz * 0.6; M.position.set(hx + (px - hx) * q, A.y + 2.6 - (2.6 - 0.42) * q * q, hz + (pz - hz) * q); M.rotation.x += dt * 9; r.g.rotation.x = -0.3 * q; }      // il la lâche et arme son pied
-    else {      // le shoot
-      D.shoot = true; G.morceaux = G.morceaux || []; const e = M.scale.x;
-      G.morceaux.push({ m: M, R: 0.3 * e, e, vie: 12, tete: true, v: new THREE.Vector3(ux * 15 + rnd(-2, 2), 9.5, uz * 15 + rnd(-2, 2)), w: new THREE.Vector3(rnd(-14, 14), rnd(-14, 14), rnd(-14, 14)) });
-      giclerSang(M.position.x, M.position.y, M.position.z, 34, ux, uz, 9, 18); miettes(M.position.x, M.position.y, M.position.z, 0x8c0606, 26);
-      Son.boum(false); Son.bruit(0.25, 0.4); Son.bip(60, 0.25, 'sine', 0.5, 35); G.secoue = 0.5; D.trace = 1.3;
-    }
-  }
-  if (D.shoot) {
-    const q = borne((t - K.lache) / 0.45, 0, 1); r.g.rotation.x = t < K.danse ? 0.35 * Math.sin(q * Math.PI) : 0;      // le corps part en avant avec le coup de pied
-    if (D.trace > 0) { D.trace -= dt; D.tG -= dt; if (D.tG <= 0) { D.tG = 0.05; const P = D.tete.position; giclerSang(P.x, P.y, P.z, 1, 0, 0, 0, 16); } }      // la tête laisse une traînée en volant
-    if (t >= K.danse) { r.g.position.set(r.x, r.y + Math.abs(Math.sin(G.t * 9)) * 0.4, r.z); r.g.rotation.y += dt * 2.5; }
+    else if (t < K.pose) { const q = (t - K.leve) / (K.pose - K.leve), y = haut + (A.y + 0.3 * e - haut) * q * q; M.position.set(hx + (px - hx) * q, y, hz + (pz - hz) * q); r.mainG = _dg.set(M.position.x, y + 0.3 * ech, M.position.z); }      // il la pose par terre, à côté de lui
+    else { une('posee', true, () => { M.position.set(px, A.y + 0.3 * e, pz); M.rotation.set(0.25, Math.atan2(-cx, -cz) + 0.5, 0.2); Son.bruit(0.1, 0.25); flaqueSang(px, A.y, pz, 0.55); giclerSang(px, A.y + 0.3, pz, 8, 0, 0, 0, 18); });
+      r.g.position.set(r.x, r.y + Math.abs(Math.sin(G.t * 9)) * 0.4, r.z); r.g.rotation.y += dt * 2.5; }      // et il danse à côté
   }
 }
 // le premier coureur qui touche le sniper le découpe : il gagne, la manche s'arrête
@@ -6779,7 +6785,7 @@ function lancerPodium(gagnant, nom) {
     const gagne = q.r === gagnant; let x, z;
     if (gagne) { x = P.x; z = P.z + 3.5; } else { const rang = k % 2, col = k >> 1; x = P.x + (col - 2) * 1.7 + rang * 0.85 - 0.42; z = P.z - 0.6 - rang * 1.9; k++; }
     q.x = x; q.z = z; q.gagne = gagne; q.g.visible = true; q.g.rotation.set(0, 0, 0);
-    if (q.r) { q.g.scale.setScalar(1.14); q.g.position.set(x, P.y, z); q.r.main = null; } else if (enHelico()) { monde.add(q.g); q.g.position.set(x, P.y, z); q.g.scale.setScalar(1.14); if (fusil) fusil.visible = false; }      // Hélicoptère vs Runner : le pilote descend de son hélicoptère pour danser ou applaudir (sa tour est cachée)
+    if (q.r) { q.g.scale.setScalar(1.14); q.g.position.set(x, P.y, z); q.r.main = null; q.r.mainG = null; if (gagne && G.sniper && G.sniper.decap && G.sniper.decap.tete) { const M = G.sniper.decap.tete, e = M.scale.x; M.position.set(x + 1.15, P.y + 0.3 * e, z + 0.25); M.rotation.set(0.25, 0.6, 0.2); flaqueSang(x + 1.15, P.y, z + 0.25, 0.6); } } else if (enHelico()) { monde.add(q.g); q.g.position.set(x, P.y, z); q.g.scale.setScalar(1.14); if (fusil) fusil.visible = false; }      // Hélicoptère vs Runner : le pilote descend de son hélicoptère pour danser ou applaudir (sa tour est cachée)
     else { q.g.position.set(x - T.x, 0, z - T.z); fusil.visible = false; }
     if (q.b.couteau) q.b.couteau.visible = gagne;
     // (plus de couronne sur la tête du vainqueur, demande du joueur : il danse, c'est tout)
@@ -7123,7 +7129,7 @@ function majDecor(dt) {
     arme.rotation.set(0.02 + S.recul * 0.1 - S.balY, 0.05 + S.balX, -culasse * 0.24);
     flammeArme.visible = S.flash > 0; flammeArme.rotation.z += 1.1;
   }
-  if (S.decap) { const o = _O; o.mode = S.decap.t > DECAP.saisit && !S.decap.tombe ? 'mort' : 'retard'; o.t = G.t; o.phase = 0; o.vx = o.vy = o.vz = 0; o.vit = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; if (tireur.g.visible) animer(tireur, o, dt); }      /* décapité : il se débat, puis son corps reste par terre */
+  if (S.decap) { const o = _O; o.mode = S.decap.t > DECAP.plante && !S.decap.tombe ? 'mort' : 'retard'; o.t = G.t; o.phase = 0; o.vx = o.vy = o.vz = 0; o.vit = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; if (tireur.g.visible) animer(tireur, o, dt); }      /* décapité : il se débat, puis son corps reste par terre */
   else if (G.podium) { /* le podium s'occupe du sniper */ } else if (S.vol) {
     // découpé : le sniper est éjecté de sa tour à son tour
     S.vol.y -= 20 * dt; const p = tireur.g.position; p.x += S.vol.x * dt; p.y += S.vol.y * dt; p.z += S.vol.z * dt;
