@@ -3021,7 +3021,7 @@ function arche(th, p, fx, fz, y, W, txt, fond) {
    (un mur et un toit) : dessous, on ne risque rien. Le premier coureur qui atteint le bouton au bout de la piste appuie dessus : l'hélicoptère explose, il gagne.
    L'hélicoptère gagne s'il touche tout le monde avant.
    ===================================================================== */
-const HELICO = { toujoursPilote: true, allure: 1.25, cine: 8.2, gene: 0.45, duree: 120, avance: 34, hauteur: 15, hauteurFin: 10, recul: 11, gain: 50 };      // avance : mètres devant le coureur de tête ; recul : mètres derrière le bouton, à la fin
+const HELICO = { toujoursPilote: true, allure: 1.25, cine: 8.2, gene: 0.45, duree: 120, avance: 34, hauteur: 19, hauteurFin: 12, recul: 11, gain: 50 };      // avance : mètres devant le coureur de tête ; recul : mètres derrière le bouton, à la fin
 const CARTE_HELI = 99, CARTE_HELICO = { nom: 'La Piste', theme: 'base', musique: 'canyon', largeur: 10, helico: true, special: 'Ligne droite et abris anti-missiles', parcours: [
   ['plat', 12], ['plat', 26, { abris: 2 }], ['plat', 22, { abris: 1 }], ['plat', 26, { abris: 2 }], ['plat', 20, { abris: 1 }], ['plat', 26, { abris: 2 }],
   ['plat', 22, { abris: 1 }], ['plat', 26, { abris: 2 }], ['plat', 20, { abris: 1 }], ['plat', 24, { abris: 2 }], ['fin']] };
@@ -3044,8 +3044,8 @@ const HELI_CARTES = { 99: CARTE_HELICO, 98: CARTE_HELICO2,
     ['plat', 12], ['plat', 24, { abris: 2 }], ['tapis', 12, 'recul'], ['plat', 22, { abris: 2 }], ['plat', 18, { gants: 2 }], ['tremplin', 4.5], ['plat', 22, { abris: 2 }],
     ['tapis', 16, 'cotes'], ['plat', 22, { abris: 2 }], ['plat', 18, { balayeur: 1 }], ['plat', 22, { abris: 2 }], ['plat', 20, { gants: 3 }], ['plat', 24, { abris: 2 }], ['fin']] },
   93: { nom: 'La Confiserie', theme: 'bonbons', largeur: 10, helico: true, duree: 150, special: 'Caramel qui colle, trampolines et abris qui bougent', parcours: [
-    ['plat', 12], ['plat', 24, { abris: 2, mobiles: 0.6 }], ['plat', 18, { colle: 3 }], ['tremplin', 4.5], ['plat', 22, { abris: 2 }], ['plat', 18, { colle: 3, abris: 1 }], ['plat', 22, { abris: 2, mobiles: 0.6 }],
-    ['tremplin', 4.5], ['plat', 8], ['tremplin', 4.5], ['plat', 22, { abris: 2 }], ['plat', 18, { colle: 4 }], ['plat', 24, { abris: 2, mobiles: 0.5 }], ['fin']] },
+    ['plat', 12], ['plat', 24, { abris: 2, mobiles: 0.6 }], ['plat', 16, { colle: 2 }], ['tremplin', 4.5], ['plat', 22, { abris: 2 }], ['plat', 14, { colle: 1 }], ['plat', 22, { abris: 2, mobiles: 0.6 }],
+    ['tremplin', 4.5], ['plat', 8], ['tremplin', 4.5], ['plat', 22, { abris: 2 }], ['plat', 16, { colle: 2 }], ['plat', 24, { abris: 2, mobiles: 0.5 }], ['fin']] },      // (peu de caramel, et jamais sous un abri : demande du user)
   92: { nom: 'L\'Archipel', theme: 'ciel', largeur: 9, helico: true, duree: 150, special: 'Îlots à sauter et coups de vent', parcours: [
     ['plat', 12], ['plat', 24, { abris: 2 }], ['ilots', 3], ['plat', 22, { abris: 2 }], ['plat', 20, { vent: 1, abris: 1 }], ['trou', 2.6], ['plat', 7], ['trou', 2.6], ['plat', 22, { abris: 2 }],
     ['ilots', 2], ['plat', 20, { vent: -1, abris: 1 }], ['plat', 22, { abris: 2 }], ['ilots', 3], ['plat', 24, { abris: 2 }], ['fin']] },      // (pas de nuages fragiles ici : à dix coureurs plus rapides, les robots y tombaient en boucle)
@@ -3061,7 +3061,7 @@ function vignetteHeli(i) { const ci = HELI_IDS[i]; if (IMAGES[ci]) return '<div 
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 92"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + h + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs><rect width="132" height="92" fill="url(#g)"/><g fill="#fff" opacity=".85"><ellipse cx="24" cy="22" rx="14" ry="5"/><ellipse cx="108" cy="34" rx="12" ry="4"/></g><path d="M36 92 L60 30 L72 30 L96 92 Z" fill="#596275" stroke="' + bord + '" stroke-width="3" stroke-linejoin="round"/>' + ab + '<g stroke="#1b2235" stroke-width="2" transform="translate(4 14)"><ellipse cx="94" cy="16" rx="11" ry="6" fill="#4a5a7a"/><rect x="74" y="14" width="12" height="3" fill="#4a5a7a"/><rect x="80" y="7" width="30" height="2.4" rx="1.2" fill="#23252e"/></g></svg>';
   return '<div class="case carte"><img alt="" src="data:image/svg+xml,' + encodeURIComponent(svg) + '"><b>' + c.nom + '</b></div>'; }
 const carteHeliHasard = () => HELI_IDS[Math.floor(Math.random() * HELI_IDS.length)];
-const MISSILE = { id: 'missile', nom: 'Missiles', cadence: 2.0, chargeur: 1, rechargement: 2.0, vitesse: 44, dispersion: 0, champs: [24], lunette: false, viseeRobot: 1.15, son: 'pouf', balle: [0.34, 1.5, 0xff4257], bouche: -1.2, recul: 1.3, souffle: 3.0, fumee: true };
+const MISSILE = { id: 'missile', nom: 'Missiles', cadence: 2.0, chargeur: 1, rechargement: 2.0, vitesse: 34, grav: 7, dispersion: 0, champs: [24], lunette: false, viseeRobot: 1.15, son: 'pouf', balle: [0.34, 1.5, 0xff4257], bouche: -1.2, recul: 1.3, souffle: 3.0, fumee: true };
 const He = { g: null, p: new THREE.Vector3(0, 15, -34), mort: false, t: 0, bouton: null, neuf: true, anim: [], debris: [], plan: -1, capC: 0, piq: 0 };
 const modeHelico = () => Sauve.mode === 'helico';
 function enHelico() { return !!G.helico && G.mode === 'sniper'; }
@@ -5403,7 +5403,7 @@ function solPareil(r, x, z) { const q = solSous(x, z, r.y + 0.3); return !!q && 
 function cerveau(r, dt) {
   const a = r.ia, R = CONFIG.robotCoureur, cmd = r.cmd, N = G.noeuds;
   cmd.x = cmd.z = 0; cmd.sprint = false; cmd.saut = false;
-  let n = N[a.n]; if (!n) return;
+  let n = N[a.n]; if (!n) { const A = G.arrivee, dx = A.x - r.x, dz = A.z - r.z, h = Math.hypot(dx, dz) || 1; cmd.x = dx / h; cmd.z = dz / h; cmd.sprint = true; return; }      // passé le dernier repère : droit sur le bouton (ils restaient plantés à 2 m, sans appuyer)
   const presse = G.temps < (G.longueur - r.prog) / CONFIG.coureur.vitesse + R.margeTemps;
   a.tN += dt; a.alerteCd -= dt; a.balCd -= dt;
   if (a.tN > 11) { G.coinces++; if (G.journal) G.journal.push('coince ' + a.n + ' ' + n.morceau + ' ' + n.type + ' ' + a.etat + (r.bloque > 0 ? ' bloque' : '') + ' y' + Math.round(r.y - n.y)); a.tN = 0; a.etat = 'va'; r.x = n.x; r.z = n.z; r.y = n.y + 0.3; r.vx = r.vz = r.vy = 0; }
@@ -6272,8 +6272,8 @@ function majUnSniper(S, dt) {
   const vu = visible(r, S);
   if (vu) { S.tenue += dt; S.cacheT = 0; } else { S.tenue = 0; S.cacheT += dt; }
   const gene = G.gene || 1;
-  if (S.recharge <= 0 && S.tenue >= B.tempsVisee * W.viseeRobot * gene && S.vise.distanceTo(_a) < (W.souffle ? W.souffle * 0.8 : W.auto ? 2.4 : 1.7) && !(W.portee && dist > W.portee)) {
-    _b.copy(S.vise); _b.x += gauss() * B.erreur * gene * dist; _b.y += gauss() * B.erreur * gene * dist * 0.6; _b.z += gauss() * B.erreur * gene * dist * 0.5;
+  if (S.recharge <= 0 && S.tenue >= B.tempsVisee * W.viseeRobot * gene && (W.grav || S.vise.distanceTo(_a) < (W.souffle ? W.souffle * 0.8 : W.auto ? 2.4 : 1.7)) && !(W.portee && dist > W.portee)) {
+    _b.copy(W.souffle ? _a : S.vise); _b.x += gauss() * B.erreur * gene * dist;      // (missile : il tire sur le point calculé, pas sur sa visée qui traîne derrière un coureur rapide. Sinon il ne tirait presque jamais) _b.y += gauss() * B.erreur * gene * dist * 0.6; _b.z += gauss() * B.erreur * gene * dist * 0.5;
     tirer(_b.sub(S.pos), S); S.tenue = B.tempsVisee * W.viseeRobot * gene * (W.auto ? 1 : 0.75); S.anticipe = rnd(B.anticipation[0], B.anticipation[1]);
   }
 }
@@ -6284,7 +6284,7 @@ function majBalles(dt) {
   for (const b of G.balles) {
     if (!b.vivante) continue;
     const W = b.W;
-    if (W.grav) { b.vel.y -= W.grav * dt; b.d.copy(b.vel).normalize(); b.m.rotation.x += 9 * dt; }
+    if (W.grav) { b.vel.y -= W.grav * dt; b.d.copy(b.vel).normalize(); if (W.id === 'missile') b.m.quaternion.setFromUnitVectors(_axeZ, b.d); else b.m.rotation.x += 9 * dt; }      // (un missile garde le nez dans le sens de sa chute, il ne tournoie pas)
     _a.copy(b.p); _b.copy(b.p).addScaledVector(b.vel, dt);
     let tMin = 2, quoi = null, qui = null;
     const tm = premierBloc(_a, _b); if (tm !== null) { tMin = tm; quoi = 'mur'; }
