@@ -2977,7 +2977,7 @@ function poserTireur(lacet, bas, recul, feu, dt, t = tireur, fusil = fusilTour()
 /* =====================================================================
    CONSTRUCTION D'UNE CARTE
    ===================================================================== */
-let tireur = null, tourHaut = null, fusil = null, flamme = null, laser = null, pointLaser = null, cielM = null, soleilM = null, nuages = null;
+let tireur = null, tourHaut = null, fusil = null, flamme = null, laser = null, pointLaser = null, cercleVise = null, cielM = null, soleilM = null, nuages = null;
 
 function habiller(B, th) {
   const w = B.x1 - B.x0, h = B.y1 - B.y0, d = B.z1 - B.z0, cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2, cy = (B.y0 + B.y1) / 2;
@@ -3023,7 +3023,7 @@ function arche(th, p, fx, fz, y, W, txt, fond) {
    (un mur et un toit) : dessous, on ne risque rien. Le premier coureur qui atteint le bouton au bout de la piste appuie dessus : l'hélicoptère explose, il gagne.
    L'hélicoptère gagne s'il touche tout le monde avant.
    ===================================================================== */
-const HELICO = { toujoursPilote: false, toujoursCoureur: true, erreurBot: 2.2, allure: 1.25, cine: 8.2, gene: 0.45, duree: 120, avance: 42, hauteur: 27, hauteurFin: 17, recul: 14, gain: 50 };      // avance : mètres devant le coureur de tête ; recul : mètres derrière le bouton, à la fin ; erreurBot : le pilote robot tire dès que son missile est rechargé (même cadence que le joueur, jamais plus vite), en échange il vise un peu moins juste
+const HELICO = { toujoursPilote: false, toujoursCoureur: true, erreurBot: 2.8, suiviBot: 8, allure: 1.25, cine: 8.2, gene: 0.45, duree: 120, avance: 42, hauteur: 27, hauteurFin: 17, recul: 14, gain: 50 };      // avance : mètres devant le coureur de tête ; recul : mètres derrière le bouton, à la fin ; erreurBot : le pilote robot tire dès que son missile est rechargé (même cadence que le joueur, jamais plus vite), en échange il vise un peu moins juste
 const CARTE_HELI = 99, CARTE_HELICO = { nom: 'La Piste', theme: 'base', musique: 'canyon', largeur: 10, helico: true, special: 'Ligne droite et abris anti-missiles', parcours: [
   ['plat', 12], ['plat', 26, { abris: 2 }], ['plat', 22, { abris: 1 }], ['plat', 26, { abris: 2 }], ['plat', 20, { abris: 1 }], ['plat', 26, { abris: 2 }],
   ['plat', 22, { abris: 1 }], ['plat', 26, { abris: 2 }], ['plat', 20, { abris: 1 }], ['plat', 24, { abris: 2 }], ['fin']] };
@@ -3475,6 +3475,10 @@ function construireMonde(ci) {
   laser.frustumCulled = false; monde.add(laser);
   pointLaser = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff2030 })); monde.add(pointLaser);
   laser.visible = pointLaser.visible = false;
+  // Hélicoptère vs Runner : pas de laser, mais un petit cercle rouge posé à l'endroit exact où tomberait un missile tiré maintenant
+  cercleVise = new THREE.Group(); { const mt = new THREE.MeshBasicMaterial({ color: 0xff2030, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false });
+    const an = new THREE.Mesh(new THREE.RingGeometry(0.72, 0.95, 28), mt), pt = new THREE.Mesh(new THREE.CircleGeometry(0.16, 14), mt); an.rotation.x = pt.rotation.x = -Math.PI / 2; cercleVise.add(an, pt); }
+  cercleVise.visible = false; monde.add(cercleVise);
   if (c.helico) construireHeli(); else He.g = null;
   decor(c, th);
 }
@@ -6259,14 +6263,16 @@ function majUnSniper(S, dt) {
   }
   const r = S.cible, dist = Math.hypot(r.x - S.pos.x, r.z - S.pos.z, S.pos.y - r.y - 1.2), vol = dist / W.vitesse;
   _a.set(r.x + r.vx * vol * S.anticipe, r.y + (W.souffle ? 0.3 : 1.2) + r.vyVis * vol * S.anticipe + 0.5 * (W.grav || 0) * vol * vol, r.z + r.vz * vol * S.anticipe);
-  S.vise.lerp(_a, 1 - Math.exp(-B.suivi * dt));
+  const rafale = G.helico && W.id === 'missile'; if (rafale) { if (!S.err) S.err = new THREE.Vector3(); _a.set(r.x, r.y + 1.3, r.z).add(S.err); }      // (il vise le coureur lui-même : le missile tombe un peu avant, donc devant le coureur qui court vers l'hélicoptère. C'est ce réglage qui touche, mesuré)      // pilote robot : son erreur de visée est dans le point qu'il suit, et il tire pile dans l'axe de sa visée, là où est le cercle rouge
+  S.vise.lerp(_a, 1 - Math.exp(-B.suivi * (rafale ? HELICO.suiviBot : 1) * dt));
   S.dir.copy(S.vise).sub(S.pos).normalize();
   const vu = visible(r, S);
   if (vu) { S.tenue += dt; S.cacheT = 0; } else { S.tenue = 0; S.cacheT += dt; }
-  const rafale = G.helico && W.id === 'missile', gene = (G.gene || 1) * (rafale ? HELICO.erreurBot : 1);      // le pilote robot tire dès qu'il a rechargé, sans attendre de bien voir sa cible, mais à la même cadence que le joueur (le user a refusé un bot qui tire plus vite : « il cheate »)
+  const gene = (G.gene || 1) * (rafale ? HELICO.erreurBot : 1);      // le pilote robot tire dès qu'il a rechargé, sans attendre de bien voir sa cible, mais à la même cadence que le joueur (le user a refusé un bot qui tire plus vite : « il cheate »)
   if (S.recharge <= 0 && (rafale || S.tenue >= B.tempsVisee * W.viseeRobot * gene) && (W.grav || S.vise.distanceTo(_a) < (W.souffle ? W.souffle * 0.8 : W.auto ? 2.4 : 1.7)) && !(W.portee && dist > W.portee)) {
     _b.copy(W.souffle ? _a : S.vise); _b.x += gauss() * B.erreur * gene * dist; _b.y += gauss() * B.erreur * gene * dist * 0.6; _b.z += gauss() * B.erreur * gene * dist * 0.5;      // (missile : il tire sur le point calculé, pas sur sa visée qui traîne derrière un coureur rapide. Sinon il ne tirait presque jamais)
-    tirer(_b.sub(S.pos), S); S.tenue = B.tempsVisee * W.viseeRobot * gene * (W.auto ? 1 : 0.75); S.anticipe = rnd(B.anticipation[0], B.anticipation[1]);
+    if (rafale) { tirer(S.dir, S); S.err.set(gauss() * B.erreur * gene * dist, 0, gauss() * B.erreur * gene * dist); } else tirer(_b.sub(S.pos), S);
+    S.tenue = B.tempsVisee * W.viseeRobot * gene * (W.auto ? 1 : 0.75); S.anticipe = rnd(B.anticipation[0], B.anticipation[1]);
   }
 }
 
@@ -6818,9 +6824,14 @@ function majDecor(dt) {
   } else poserTireur(Math.atan2(S.dir.x, S.dir.z), -Math.asin(borne(S.dir.y, -1, 1)), S.recul, S.flash > 0, dt);
   if (!G.podium) for (let k = 1; k < G.snipers.length; k++) { const S2 = G.snipers[k]; S2.recul *= Math.exp(-9 * dt); S2.flash -= dt; poserTireur(Math.atan2(S2.dir.x, S2.dir.z), -Math.asin(borne(S2.dir.y, -1, 1)), S2.recul, S2.flash > 0, dt, S2.b, S2.fusil, S2.flamme); }
   const montre = G.role === 'runner' && G.phase === 'jeu' && S.cible && S.cible.etat === 'course' && !S.coupe && !vue;
-  laser.visible = pointLaser.visible = !!montre;
+  laser.visible = pointLaser.visible = !!montre && !G.helico;
+  if (cercleVise) { let vu = false;
+    if (montre && G.helico) { const W = S.arme, h = 1 / 45; _a.copy(S.pos).addScaledVector(S.dir, 1.5); _c.copy(S.dir).multiplyScalar(W.vitesse);      // la même chute que le vrai missile, pas à pas, jusqu'au premier sol ou toit touché
+      for (let i = 0; i < 400 && !vu; i++) { _c.y -= (W.grav || 0) * h; _b.copy(_a).addScaledVector(_c, h); const k = premierBloc(_a, _b); if (k !== null) { _a.lerpVectors(_a, _b, k); vu = true; } else { _a.copy(_b); if (_a.y < G.yBas - 12) break; } }
+      if (vu) cercleVise.position.set(_a.x, _a.y + 0.06, _a.z); }
+    cercleVise.visible = vu; if (vu) cercleVise.scale.setScalar(1 + Math.sin(G.t * 9) * 0.06); }
   let surMoi = false;
-  if (montre) {
+  if (montre && !G.helico) {
     _a.copy(S.pos).addScaledVector(S.dir, S.pos.distanceTo(S.vise));
     const k = premierBloc(S.pos, _a); if (k !== null) _a.lerpVectors(S.pos, _a, k);
     const p = laser.geometry.attributes.position; p.setXYZ(0, S.pos.x, S.pos.y - 0.3, S.pos.z + 1.5); p.setXYZ(1, _a.x, _a.y, _a.z); p.needsUpdate = true;
