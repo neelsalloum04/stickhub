@@ -384,6 +384,15 @@ div#lob-manque{position:absolute;inset:0;z-index:9;display:flex;align-items:cent
 #mq-carte h3{margin:0;font:400 28px var(--titre);color:var(--soleil);-webkit-text-stroke:5px var(--encre);paint-order:stroke fill}
 #mq-dessin svg{height:min(22vh,90px);width:auto;display:block}
 #mq-texte{margin:0;color:#fff;font-size:16px;font-weight:700}#mq-texte b{color:var(--soleil)}
+/* première ouverture du jeu : une fenêtre présente le tirage du jour (demande du user, 2026-12-27) */
+div#lob-decouvre{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:12px;background:#0b0e1acc;pointer-events:auto}
+#dc-carte{width:min(92vw,360px);max-height:96%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 18px 14px;border:4px solid var(--encre);border-radius:24px;background:radial-gradient(circle at 50% 30%,#ff7a7a,#c9252c);box-shadow:0 8px 0 var(--encre);text-align:center;animation:dcpop .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes dcpop{from{transform:scale(.6);opacity:0}}
+#dc-carte h3{margin:0;font:400 30px var(--titre);color:var(--soleil);-webkit-text-stroke:5px var(--encre);paint-order:stroke fill;letter-spacing:.03em}
+#dc-dessin svg{height:min(26vh,104px);width:auto;display:block;animation:lobetoile 2.4s ease-in-out infinite}
+#dc-texte{margin:0;color:#fff;font-size:18px;font-weight:700}#dc-texte b{color:var(--soleil)}#dc-texte small{display:block;margin-top:3px;font-size:13px;font-weight:600;opacity:.9}
+#dc-carte .btn{width:100%;min-height:38px;font-size:16px}#dc-carte #dc-oui{background:#3ddc6a;min-height:50px;font-size:22px}
+@media (max-height:460px){#dc-carte{gap:5px;padding:13px 16px 10px}#dc-carte h3{font-size:25px}#dc-dessin svg{height:76px}#dc-texte{font-size:16px}#dc-carte #dc-oui{min-height:44px;font-size:20px}#dc-carte .btn{min-height:34px}}
 #mq-carte .btn{width:100%;min-height:42px;font-size:17px}#mq-carte #mq-oui{background:#3ddc6a;min-height:52px;font-size:22px}
 #b-roue{flex:none;position:relative;display:flex;flex-wrap:nowrap;align-items:center;white-space:nowrap;margin:0 0 6px auto;min-height:52px;font-size:19px;padding:5px 14px 5px 8px;gap:8px;color:#fff;background:linear-gradient(180deg,#ff6b6b,#e5343a);box-shadow:0 5px 0 var(--encre)}
 #b-roue span:nth-child(2){-webkit-text-stroke:4px var(--encre);paint-order:stroke fill;letter-spacing:.03em}
@@ -968,6 +977,7 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
     <div id="ps-bas"><button class="btn" id="ps-btn"></button><p class="aide" id="ps-info"></p></div>
   </div>
   <div id="lob-manque" class="cache"><div id="mq-carte"><h3>Pas assez de pièces</h3><div id="mq-dessin"></div><p id="mq-texte"></p><button class="btn" id="mq-oui">Acheter des pièces</button><button class="btn" id="mq-non">Plus tard</button></div></div>
+  <div id="lob-decouvre" class="cache"><div id="dc-carte"><h3>Tirage du jour</h3><div id="dc-dessin"></div><p id="dc-texte">Un cadeau <b>gratuit</b> chaque jour !<small>(Pièces, tenues, couteaux, danses, XP.)</small></p><button class="btn" id="dc-oui">Ouvrir mon cadeau</button><button class="btn" id="dc-non">Plus tard</button></div></div>
   <div id="lob-roue" class="cache"><div id="ro-fond"></div>
     <div id="ro-haut"><h2>Tirage du jour</h2><button class="btn" id="ro-fermer">Fermer</button></div>
     <div id="ro-corps">
@@ -7565,6 +7575,11 @@ function lancerRoue() { const L = ROUE.lots[tirerLot()], d = L.t ? objetsRoue(L,
 function regarderPubs(n, apres) { const P = $('ro-pub'); let k = 1, t = ROUE.pubS; P.classList.remove('cache'); const aff = () => { $('ro-pub-n').textContent = 'Pub ' + k + ' / ' + n; $('ro-pub-t').textContent = t; }; aff();
   Roue.pubT = setInterval(() => { if (--t <= 0) { if (++k > n) { clearInterval(Roue.pubT); Roue.pubT = null; P.classList.add('cache'); apres(); return; } t = ROUE.pubS; } aff(); }, 1000); }
 $('ro-tourner').addEventListener('click', () => { if (Roue.tourne || Roue.pubT) return; Son.init(); Son.tic(); const E = etatRoue(); if (E.gratuit) lancerRoue(); else regarderPubs(E.pubs, lancerRoue); });
+// Première ouverture du jeu : on présente le tirage du jour dans une fenêtre, une seule fois (Sauve.vuRoue). Pas pendant les essais (#test).
+function decouvrirRoue(force) { if (!force && (Sauve.vuRoue || location.hash === '#test')) return; $('dc-dessin').innerHTML = $('br-roue').innerHTML; $('lob-decouvre').classList.remove('cache'); Sauve.vuRoue = 1; sauver(); }
+$('dc-non').addEventListener('click', () => { Son.init(); Son.tic(); $('lob-decouvre').classList.add('cache'); });
+$('dc-oui').addEventListener('click', () => { $('lob-decouvre').classList.add('cache'); $('b-roue').click(); });
+setTimeout(() => { if (G.phase === 'menu' && !G.tirage && !G.recherche) decouvrirRoue(); }, 900);
 $('b-roue').addEventListener('click', () => { Son.init(); Son.tic(); $('lob-roue').classList.remove('cache'); if (!Roue.tourne) { $('ro-gain').innerHTML = ''; poserBande(14, -1); const B = $('ro-bande'); B.style.transform = 'translateX(' + (-(B.scrollWidth - $('ro-fenetre').clientWidth) / 2).toFixed(0) + 'px)'; } majRoue(); });
 $('ro-fermer').addEventListener('click', () => { if (Roue.pubT) return; Son.tic(); $('lob-roue').classList.add('cache'); majRoue(); });
 $('br-gratuit').classList.toggle('cache', !etatRoue().gratuit);
