@@ -795,6 +795,12 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 #menu #lob-bas #b-roue{min-height:40px;font-size:15px;padding:3px 11px 3px 7px;gap:6px}
 #menu #lob-bas #b-roue svg{width:24px;height:24px}
 }
+/* cartes des modes : le texte se règle sur la largeur de la carte (demande du user, 2026-12-27 : sur téléphone, six cartes étroites coupaient les titres) */
+.cm-carte{container-type:inline-size}
+.cm-pied b{font-size:clamp(12px,12cqw,30px);-webkit-text-stroke-width:clamp(3px,2cqw,5px);max-width:100%;overflow-wrap:break-word}
+.cm-pied span{font-size:clamp(10.5px,8.2cqw,13.5px)}
+.cm-nb{font-size:clamp(10px,8.5cqw,14px);white-space:nowrap;left:clamp(5px,5cqw,10px);top:clamp(5px,5cqw,10px);padding:3px clamp(6px,5cqw,10px) 1px}
+@media (max-height:460px){#cm-liste{gap:10px;padding:6px 14px 16px}.cm-carte{border-width:3px;border-radius:18px;box-shadow:0 5px 0 var(--encre)}.cm-carte.choisi{box-shadow:0 0 0 4px var(--soleil),0 5px 0 4px var(--encre)}.cm-pied{padding:30px 6px 7px;gap:3px;border-bottom-width:6px}.cm-img{bottom:60px}}
 </style>
 </head>
 <body>
