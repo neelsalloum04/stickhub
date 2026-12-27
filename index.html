@@ -815,10 +815,10 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 #ps-info{font-size:11.5px;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 /* boutique épurée (demande du user, 2026-12-27) : la rareté en onglet de couleur posé au-dessus de chaque carte, et le compte à rebours en une pastille fine (horloge, chiffres jaunes), sans cases */
-.bq-case{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:0;scroll-snap-align:center}
+.bq-case{flex:0 0 auto;display:grid;grid-template-columns:auto;justify-items:stretch;align-content:start;gap:0;scroll-snap-align:center}
 .bq-case:first-child{margin-left:auto}.bq-case:last-child{margin-right:auto}
-.bq-case .bq-carte{margin:0}
-.bq-case>.bq-rang{position:relative;z-index:1;margin-bottom:-4px;padding:5px 18px 6px;border:4px solid var(--encre);border-bottom:0;border-radius:14px 14px 0 0;background:linear-gradient(var(--c1),var(--c2));color:#fff;font-size:15px;letter-spacing:.07em;-webkit-text-stroke:4px var(--encre);paint-order:stroke fill;box-shadow:inset 0 3px 0 #ffffff55}
+.bq-case .bq-carte{margin:0;border-top-left-radius:0;border-top-right-radius:0}
+.bq-case>.bq-rang{position:relative;top:0;left:0;z-index:1;align-self:stretch;text-align:center;margin-bottom:-4px;padding:6px 8px 7px;border:4px solid var(--encre);border-radius:22px 22px 0 0;background:linear-gradient(var(--c1),var(--c2));color:#fff;font-size:15px;letter-spacing:.07em;-webkit-text-stroke:4px var(--encre);paint-order:stroke fill;box-shadow:inset 0 3px 0 #ffffff55}
 .bq-case.r3>.bq-rang{color:#fff}
 .bq-semaine{gap:9px;padding:4px 16px 4px 6px;border-width:3px;border-radius:999px;background:#10142fd9;box-shadow:0 3px 0 var(--encre);margin:2px auto 0}
 .bq-semaine svg{width:26px;height:26px;flex:none}
@@ -832,8 +832,8 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 .bq-semaine{padding:3px 13px 3px 5px;gap:7px}.bq-semaine svg{width:21px;height:21px}.bq-semaine>span:first-of-type{font-size:10.5px}.bq-semaine .cpt{gap:8px}.bq-semaine .cpt b{font-size:17px}.bq-semaine .cpt small{font-size:10px}
 #bq-liste .bq-titre{font-size:18px;margin:2px 18px 0}
 #bq-liste .bq-rangee{padding:4px 16px 14px;gap:12px}
-#bq-liste .bq-case>.bq-rang{font-size:12px;padding:3px 12px 4px;border-width:3px;border-radius:11px 11px 0 0;margin-bottom:-3px;-webkit-text-stroke-width:3px}
-#bq-liste .bq-case .bq-carte{height:max(180px,calc(100vh - 150px));border-width:3px;border-radius:18px;box-shadow:0 6px 0 var(--encre)}
+#bq-liste .bq-case>.bq-rang{font-size:12.5px;padding:4px 6px 5px;border-width:3px;border-radius:18px 18px 0 0;margin-bottom:-3px;-webkit-text-stroke-width:3px}
+#bq-liste .bq-case .bq-carte{height:max(180px,calc(100vh - 150px));border-width:3px;border-radius:0 0 18px 18px;box-shadow:0 6px 0 var(--encre)}
 #bq-liste .bq-pied{padding:4px 7px 7px;gap:3px;border-top-width:3px}#bq-liste .bq-pied b{font-size:16px;overflow:hidden;text-overflow:ellipsis}
 #bq-liste .bq-pied .btn{min-height:32px}#bq-liste .bq-pied .btn.achat{font-size:17px}
 }
