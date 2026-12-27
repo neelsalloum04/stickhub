@@ -7569,7 +7569,7 @@ function majBoutique() {
   const carte = S => { const a = aMoi(S), mis = surMoi(S), prix = prixDe(S), manque = prix - Sauve.pieces, plein = false;      // (plus de remise sur les kits)
     if (Vue.inv) return '<div class="bq-carte r' + S.rang + (mis ? ' mis' : '') + '" data-skin="' + S.id + '">' + imageDe(S) + '<b class="inv-nom">' + S.nom + '</b></div>';      // inventaire : une petite carte, on la touche pour la mettre
     return '<div class="bq-carte r' + S.rang + (S.kit ? ' kit' : '') + '"><span class="bq-rang">' + RANGS[S.rang] + '</span>'
-      + (false ? '<span class="bq-neuf mis">' + (S.fais || S.kit ? 'Équipé' : 'Équipée') + '</span>' : plein ? '<span class="bq-neuf">-' + Math.round(100 - 100 * prix / (S.skin.prix + S.lame.prix)) + ' %</span>' : S.neuf && !a ? '<span class="bq-neuf">Nouveau</span>' : '')
+      + (false ? '<span class="bq-neuf mis">' + (S.fais || S.kit ? 'Équipé' : 'Équipée') + '</span>' : plein ? '<span class="bq-neuf">-' + Math.round(100 - 100 * prix / (S.skin.prix + S.lame.prix)) + ' %</span>' : '')      /* (plus d'étiquette « Nouveau » dans la boutique : demande du user, 2026-12-27) */
       + imageDe(S) + '<div class="bq-pied"><b>' + S.nom + '</b>'
       + (a ? '<span class="bq-achete">✓ Acheté</span>'
         : '<button class="btn achat" data-skin="' + S.id + '"' + '><span class="piece"></span>' + nb(prix) + '</button>') + '</div></div>'; };
