@@ -3023,7 +3023,7 @@ function arche(th, p, fx, fz, y, W, txt, fond) {
    (un mur et un toit) : dessous, on ne risque rien. Le premier coureur qui atteint le bouton au bout de la piste appuie dessus : l'hélicoptère explose, il gagne.
    L'hélicoptère gagne s'il touche tout le monde avant.
    ===================================================================== */
-const HELICO = { toujoursPilote: true, allure: 1.25, cine: 8.2, gene: 0.45, duree: 120, avance: 42, hauteur: 27, hauteurFin: 17, recul: 14, gain: 50 };      // avance : mètres devant le coureur de tête ; recul : mètres derrière le bouton, à la fin
+const HELICO = { toujoursPilote: false, toujoursCoureur: true, cadenceBot: 0.65, erreurBot: 8, allure: 1.25, cine: 8.2, gene: 0.45, duree: 120, avance: 42, hauteur: 27, hauteurFin: 17, recul: 14, gain: 50 };      // avance : mètres devant le coureur de tête ; recul : mètres derrière le bouton, à la fin ; cadenceBot : secondes entre deux missiles du pilote robot (il arrose) ; erreurBot : en échange il vise moins juste
 const CARTE_HELI = 99, CARTE_HELICO = { nom: 'La Piste', theme: 'base', musique: 'canyon', largeur: 10, helico: true, special: 'Ligne droite et abris anti-missiles', parcours: [
   ['plat', 12], ['plat', 26, { abris: 2 }], ['plat', 22, { abris: 1 }], ['plat', 26, { abris: 2 }], ['plat', 20, { abris: 1 }], ['plat', 26, { abris: 2 }],
   ['plat', 22, { abris: 1 }], ['plat', 26, { abris: 2 }], ['plat', 20, { abris: 1 }], ['plat', 24, { abris: 2 }], ['fin']] };
@@ -6263,10 +6263,10 @@ function majUnSniper(S, dt) {
   S.dir.copy(S.vise).sub(S.pos).normalize();
   const vu = visible(r, S);
   if (vu) { S.tenue += dt; S.cacheT = 0; } else { S.tenue = 0; S.cacheT += dt; }
-  const gene = G.gene || 1;
-  if (S.recharge <= 0 && S.tenue >= B.tempsVisee * W.viseeRobot * gene && (W.grav || S.vise.distanceTo(_a) < (W.souffle ? W.souffle * 0.8 : W.auto ? 2.4 : 1.7)) && !(W.portee && dist > W.portee)) {
-    _b.copy(W.souffle ? _a : S.vise); _b.x += gauss() * B.erreur * gene * dist;      // (missile : il tire sur le point calculé, pas sur sa visée qui traîne derrière un coureur rapide. Sinon il ne tirait presque jamais) _b.y += gauss() * B.erreur * gene * dist * 0.6; _b.z += gauss() * B.erreur * gene * dist * 0.5;
-    tirer(_b.sub(S.pos), S); S.tenue = B.tempsVisee * W.viseeRobot * gene * (W.auto ? 1 : 0.75); S.anticipe = rnd(B.anticipation[0], B.anticipation[1]);
+  const rafale = G.helico && W.id === 'missile', gene = (G.gene || 1) * (rafale ? HELICO.erreurBot : 1);      // le pilote robot arrose : il tire sans attendre de bien voir sa cible, très souvent, mais moins juste
+  if (S.recharge <= 0 && (rafale || S.tenue >= B.tempsVisee * W.viseeRobot * gene) && (W.grav || S.vise.distanceTo(_a) < (W.souffle ? W.souffle * 0.8 : W.auto ? 2.4 : 1.7)) && !(W.portee && dist > W.portee)) {
+    _b.copy(W.souffle ? _a : S.vise); _b.x += gauss() * B.erreur * gene * dist; _b.y += gauss() * B.erreur * gene * dist * 0.6; _b.z += gauss() * B.erreur * gene * dist * 0.5;      // (missile : il tire sur le point calculé, pas sur sa visée qui traîne derrière un coureur rapide. Sinon il ne tirait presque jamais)
+    tirer(_b.sub(S.pos), S); if (rafale) S.recharge = S.rechMax = HELICO.cadenceBot; S.tenue = B.tempsVisee * W.viseeRobot * gene * (W.auto ? 1 : 0.75); S.anticipe = rnd(B.anticipation[0], B.anticipation[1]);
   }
 }
 
@@ -7045,7 +7045,7 @@ function lancerPartie() {
   if (Sauve.mode === 'royale') { const va = () => { jetonTirage++; G.tirage = false; demarrerRoyale(0); }; if (direct) va(); else rechercherJoueurs(va, CONFIG.royale.joueurs, CONFIG.royale.recherche); return; }
   if (!direct && !G.trouve) { rechercherJoueurs(() => { G.trouve = true; lancerPartie(); G.trouve = false; }, COULEURS.length, RECHERCHE.classique); return; }      // une seule carte : pas de tirage
   const jeton = ++jetonTirage, carte = Math.floor(Math.random() * CONFIG.cartes.length), royale = Sauve.mode === 'royale';
-  const ns = modeHelico() && HELICO.toujoursPilote || Math.random() < CONFIG.chanceSniper ? 0 : 1 + Math.floor(Math.random() * 10);      // (Hélicoptère vs Runner : pour l'instant le joueur pilote à tous les coups, demande du user)
+  const ns = modeHelico() && HELICO.toujoursCoureur ? 1 + Math.floor(Math.random() * 10) : modeHelico() && HELICO.toujoursPilote || Math.random() < CONFIG.chanceSniper ? 0 : 1 + Math.floor(Math.random() * 10);      // (Hélicoptère vs Runner : pour l'instant le joueur est coureur à tous les coups, demande du user)
   retourMenu(); jetonTirage = jeton; G.tirage = true; G.couleurSniper = COULEURS[ns][1]; majEcrans();
   const apres = (ms, f) => setTimeout(() => { if (jeton === jetonTirage) f(); }, ms);
   if (modeHelico()) {      // Hélicoptère vs Runner : une seule piste et une seule arme, on ne tire au sort que le pilote
