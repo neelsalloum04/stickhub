@@ -8869,8 +8869,8 @@ function demarrerImposteur() {
 }
 function imMonMot(j) { return Im.J.indexOf(j) === Im.imp ? Im.motI : Im.mot; }
 function imMaListe(j) { return Im.J.indexOf(j) === Im.imp ? Im.LI : Im.L; }
-const IM_TIR = { tourne: 1.1, hurle: 2.7, dos: 0.45 };      // la cinématique du tir : secondes pour pivoter vers la cible, puis secondes dans le viseur pendant qu'elle hurle
-const IM_BOT = { doute: 3.6, flair: 1.0, ruse: 0.6 };      // hésitation des robots au vote, poids d'un mot qui colle mal, chance qu'un robot imposteur se fonde dans les mots des autres
+const IM_TIR = { tourne: 1.1, hurle: 2.7, dos: 0.3 };      // la cinématique du tir : secondes pour pivoter vers la cible, secondes dans le viseur pendant qu'elle hurle, court silence vu de dos avant la première balle (qui fait éclater la tête aussitôt)
+const IM_BOT = { temps: [5, 12], doute: 3.6, flair: 1.0, ruse: 0.6 };      // hésitation des robots au vote, poids d'un mot qui colle mal, chance qu'un robot imposteur se fonde dans les mots des autres
 // le mot d'un robot : un indice de sa liste. L'imposteur, lui, écoute : si d'autres ont déjà parlé, il préfère un indice qui va aussi avec leurs mots
 function imMotBot(j) { const L = imLibres(j, 8);
   if (Im.J.indexOf(j) === Im.imp && Object.keys(Im.dits).length) { const C = Im.L.map(imNorme), commun = L.filter(m => C.includes(imNorme(m))); if (commun.length) return commun[0]; if (Im.manche > 1 || Math.random() < IM_BOT.ruse) { const V = melange(Im.L.filter(m => !Im.dits[imNorme(m)])); if (V.length) return V[0]; } }
@@ -8894,7 +8894,7 @@ function imParler() {
   if (j.moi && !Im.auto) {
     imHaut('À toi : dis un mot', 'Un mot qui fait penser à « ' + imMonMot(j) + ' », sans le dire.'); imInfo('(Écris ton mot, puis touche Dire.)');
     $('im-rep').innerHTML = ''; $('im-champ').value = ''; $('im-saisie').classList.remove('cache'); try { $('im-champ').focus({ preventScroll: true }); } catch (e) {}
-  } else { imHaut('Au tour de ' + j.nom, '...'); imInfo('(' + j.nom + ' réfléchit...)'); $('im-rep').innerHTML = ''; $('im-saisie').classList.add('cache'); Im.tBot = rnd(1.4, 3.6) * j.vit * (Im.J[0].vivant ? 1 : 0.55); }
+  } else { imHaut('Au tour de ' + j.nom, '...'); imInfo('(' + j.nom + ' réfléchit...)'); $('im-rep').innerHTML = ''; $('im-saisie').classList.add('cache'); Im.tBot = Math.min(CONFIG_IM.tempsMot - 2, rnd(IM_BOT.temps[0], IM_BOT.temps[1]) * j.vit) * (Im.J[0].vivant ? 1 : 0.6); }      // un robot prend le temps d'une vraie personne : réfléchir, puis taper son mot
 }
 function imDire(mot, rien) {
   const j = Im.J[Im.k]; if (Im.etat !== 'parle' || Im.dit || !j) return;
@@ -8922,7 +8922,7 @@ function imCompter() {
   Im.egal = T.length > 1; Im.cible = Im.egal ? -1 : Im.J.indexOf(g); imEtat('compte'); $('im-rep').innerHTML = ''; imNoms(true);
   imHaut('Résultat du vote', Im.egal ? 'Égalité : personne n\'est éliminé.' : (g.moi ? 'Tu as' : g.nom + ' a') + ' le plus de votes.'); imInfo(''); Son.bip(330, 0.3, 'sine', 0.1);
 }
-function imTirer() { imEtat('tir'); Im.coupe = true; Im.nTir = 0; Im.tTir = 0; Son.tensionStop(); }      // la rafale part ; la tête éclate un instant après (imEclater), le temps de la voir de dos
+function imTirer() { imEtat('tir'); Im.coupe = true; Im.nTir = 0; Im.tTir = IM_TIR.dos; Son.tensionStop(); }      // la rafale part ; la tête éclate un instant après (imEclater), le temps de la voir de dos
 function imEclater() {
   const j = Im.J[Im.cible]; Son.criStop(); $('im-info').classList.remove('cri'); j.bouche.visible = false; j.vivant = false; Im.secoue = 0.5; Son.boum(false);
   const p = Im.v.set(j.x, 1.52, j.z), O = Im.g.position, cx = -Math.cos(j.a), cz = -Math.sin(j.a); j.b.tete.visible = false;
@@ -8965,7 +8965,7 @@ function majImposteur(dt) {
     yawBut = -j.a;
     if (!Im.dit) {
       if (j.moi && !Im.auto) { $('im-temps').firstChild.style.width = Math.max(0, 100 - t / CONFIG_IM.tempsMot * 100) + '%'; if (t >= CONFIG_IM.tempsMot) imDire('', true); }      // (trop tard : tu n'as rien dit, et ça se remarque)
-      else if (t >= Im.tBot) imDire(imMotBot(j));
+      else { une('ecrit', t > Im.tBot * 0.6, () => imInfo('(' + j.nom + ' écrit...)')); if (t >= Im.tBot) imDire(imMotBot(j)); }
     } else if (t > (Im.J[0].vivant ? 1.7 : 1.0)) imParler();
   } else if (et === 'vote') {
     const moi = Im.J[0];
@@ -8979,9 +8979,10 @@ function majImposteur(dt) {
     une('viseur', t > IM_TIR.tourne, () => { Im.coupe = true; Im.yaw = -c.a; Son.tension(IM_TIR.hurle); Son.cri(IM_TIR.hurle, c.moi ? 0.2 : 0.14); Son.bip(1700, 0.02, 'square', 0.1); Son.bruit(0.05, 0.2); $('im-info').classList.add('cri'); imInfo('AAAAH !'); });
     if (t > IM_TIR.tourne + IM_TIR.hurle) imTirer();
   } else if (et === 'tir') {
-    const c = Im.J[Im.cible]; yawBut = -c.a; leve = 0.06; Im.tTir -= dt; une('eclate', t > IM_TIR.dos, imEclater);
-    if (Im.nTir < 12 && Im.tTir <= 0) { Im.nTir++; Im.tTir = 0.075; Son.tir(false); Im.secoue = Math.max(Im.secoue, 0.25); }
-    Im.feu.visible = Im.nTir < 12 || Im.tTir > 0.03 ? Math.floor(t * 30) % 2 === 0 && t < 1.1 : false; Im.feu.rotation.x = t * 40;
+    const c = Im.J[Im.cible]; yawBut = -c.a; leve = 0.06; Im.tTir -= dt;
+    if (Im.nTir < 12 && Im.tTir <= 0) { if (!Im.nTir) imEclater();      // la toute première balle : la tête éclate aussitôt
+      Im.nTir++; Im.tTir = 0.075; Son.tir(false); Im.secoue = Math.max(Im.secoue, 0.25); }
+    Im.feu.visible = Im.nTir > 0 && (Im.nTir < 12 || Im.tTir > 0.03) ? Math.floor(t * 30) % 2 === 0 : false; Im.feu.rotation.x = t * 40;
     if (t > 3.0) { Im.feu.visible = false; Im.coupe = true; imEtat('revele'); const imp = Im.cible === Im.imp; imHaut(c.moi ? 'Tu étais...' : c.nom + ' était...', imp ? 'l\'imposteur !' : 'innocent.'); $('im').classList.remove('cine'); imInfo(imp ? '' : '(L\'imposteur est toujours à la table.)'); if (imp) { Son.arrive(); } else Son.bip(160, 0.5, 'sawtooth', 0.12, 90); }
   } else if (et === 'revele') {
     if (t > 3.0) { if (Im.cible === Im.imp) imFin(true); else if (imVivants().length <= 2) imFin(false); else imTourner(); }
