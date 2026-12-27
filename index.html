@@ -814,6 +814,27 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 #ps-btn{min-height:40px;font-size:18px;padding:4px 22px}
 #ps-info{font-size:11.5px;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+/* boutique épurée (demande du user, 2026-12-27) : la rareté au-dessus de chaque carte, et le compte à rebours en une ligne fine, sans cases */
+.bq-case{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;scroll-snap-align:center}
+.bq-case:first-child{margin-left:auto}.bq-case:last-child{margin-right:auto}
+.bq-case .bq-carte{margin:0}
+.bq-case>.bq-rang{position:static;font-size:14px;padding:4px 12px 2px}
+.bq-semaine{gap:10px;padding:5px 16px 4px;border-width:3px;border-radius:999px;box-shadow:0 3px 0 var(--encre);margin:2px auto 0}
+.bq-semaine>span:first-child{font-size:15px;-webkit-text-stroke-width:3px;white-space:nowrap}
+.bq-semaine .cpt{gap:9px;align-items:baseline}
+.bq-semaine .cpt u{flex-direction:row;align-items:baseline;gap:3px}
+.bq-semaine .cpt b{min-width:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-size:18px}
+.bq-semaine .cpt small{font-size:10px;letter-spacing:.04em;opacity:.75}
+.bq-semaine .cpt i{display:none}
+@media (max-height:460px){
+.bq-semaine{padding:3px 13px 2px}.bq-semaine>span:first-child{font-size:13px}.bq-semaine .cpt b{font-size:15px}.bq-semaine .cpt small{font-size:9px}
+#bq-liste .bq-titre{font-size:18px;margin:2px 18px 0}
+#bq-liste .bq-rangee{padding:4px 16px 14px;gap:12px}
+#bq-liste .bq-case{gap:4px}#bq-liste .bq-case>.bq-rang{font-size:11.5px;padding:3px 9px 1px}
+#bq-liste .bq-case .bq-carte{height:max(180px,calc(100vh - 176px));border-width:3px;border-radius:18px;box-shadow:0 6px 0 var(--encre)}
+#bq-liste .bq-pied{padding:4px 7px 7px;gap:3px;border-top-width:3px}#bq-liste .bq-pied b{font-size:16px;overflow:hidden;text-overflow:ellipsis}
+#bq-liste .bq-pied .btn{min-height:32px}#bq-liste .bq-pied .btn.achat{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -7587,15 +7608,15 @@ function majBoutique() {
   $('bq-pieces').textContent = nb(Sauve.pieces); $('m-pieces').textContent = nb(Sauve.pieces);
   const carte = S => { const a = aMoi(S), mis = surMoi(S), prix = prixDe(S), manque = prix - Sauve.pieces, plein = false;      // (plus de remise sur les kits)
     if (Vue.inv) return '<div class="bq-carte r' + S.rang + (mis ? ' mis' : '') + '" data-skin="' + S.id + '">' + imageDe(S) + '<b class="inv-nom">' + S.nom + '</b></div>';      // inventaire : une petite carte, on la touche pour la mettre
-    return '<div class="bq-carte r' + S.rang + (S.kit ? ' kit' : '') + '"><span class="bq-rang">' + RANGS[S.rang] + '</span>'
+    return '<div class="bq-case r' + S.rang + '"><span class="bq-rang">' + RANGS[S.rang] + '</span><div class="bq-carte r' + S.rang + (S.kit ? ' kit' : '') + '">'      // la rareté est écrite AU-DESSUS de la carte, pas dessus (demande du user, 2026-12-27)
       + (false ? '<span class="bq-neuf mis">' + (S.fais || S.kit ? 'Équipé' : 'Équipée') + '</span>' : plein ? '<span class="bq-neuf">-' + Math.round(100 - 100 * prix / (S.skin.prix + S.lame.prix)) + ' %</span>' : '')      /* (plus d'étiquette « Nouveau » dans la boutique : demande du user, 2026-12-27) */
       + imageDe(S) + '<div class="bq-pied"><b>' + S.nom + '</b>'
       + (a ? '<span class="bq-achete">✓ Acheté</span>'
-        : '<button class="btn achat" data-skin="' + S.id + '"' + '><span class="piece"></span>' + nb(prix) + '</button>') + '</div></div>'; };
+        : '<button class="btn achat" data-skin="' + S.id + '"' + '><span class="piece"></span>' + nb(prix) + '</button>') + '</div></div></div>'; };
   const L = $('bq-liste'), glisse = [...L.querySelectorAll('.bq-rangee')].map(r => r.scrollLeft);      // (on garde où en était chaque rangée)
   const inv = Vue.inv;      // l'inventaire : la même page, avec seulement ce qu'on a, pour choisir une tenue, une arme et une danse
   if (inv) L.innerHTML = htmlInventaire();
-  else L.innerHTML = '<div class="bq-semaine"><span>Nouvelle boutique<br>dans</span><span id="bq-compte" class="cpt">' + resteBoutique() + '</span></div>' + [['Tenues', SKINS], ['Armes', COUTEAUX.filter(C => !C.pays)], ['Danses', DANSES]].map(([t, liste], k) => '<h3 class="bq-titre">' + t + '</h3><div class="bq-rangee">' + rayonSemaine(liste, k).map(carte).join('') + '</div>').join('') + '<h3 class="bq-titre">Pièces</h3><div class="bq-rangee">' + cartesLots() + '</div>';
+  else L.innerHTML = '<div class="bq-semaine"><span>Nouvelle boutique dans</span><span id="bq-compte" class="cpt">' + resteBoutique() + '</span></div>' + [['Tenues', SKINS], ['Armes', COUTEAUX.filter(C => !C.pays)], ['Danses', DANSES]].map(([t, liste], k) => '<h3 class="bq-titre">' + t + '</h3><div class="bq-rangee">' + rayonSemaine(liste, k).map(carte).join('') + '</div>').join('') + '<h3 class="bq-titre">Pièces</h3><div class="bq-rangee">' + cartesLots() + '</div>';
   [...L.querySelectorAll('.bq-rangee')].forEach((r, i) => { r.scrollLeft = glisse[i] || 0; }); veillerDrapeaux();
   if (renduPhoto) { renduPhoto.dispose(); if (renduPhoto.forceContextLoss) renduPhoto.forceContextLoss(); renduPhoto = null; }
 }
