@@ -846,6 +846,12 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 #bq-vue #bq-vue-nom{font:400 clamp(40px,7.2vw,76px)/1 var(--titre);letter-spacing:.02em;color:#fff;-webkit-text-stroke:10px var(--encre);paint-order:stroke fill;filter:drop-shadow(0 6px 0 var(--encre)) drop-shadow(0 0 18px #ffffff80);transform:rotate(-2deg);text-wrap:balance;animation:bqvuepop .5s .06s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes bqvuepop{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
 @media (max-height:460px){#bq-vue #bq-vue-rang{font-size:14px;padding:5px 13px 3px;border-width:3px;-webkit-text-stroke-width:4px;box-shadow:inset 0 2px 0 #ffffff66,0 4px 0 var(--encre);margin-bottom:6px;gap:7px}#bq-vue #bq-vue-rang::before,#bq-vue #bq-vue-rang::after{width:11px;height:11px}#bq-vue #bq-vue-nom{font-size:clamp(24px,4.1vw,34px);-webkit-text-stroke-width:6px;filter:drop-shadow(0 4px 0 var(--encre)) drop-shadow(0 0 12px #ffffff80)}#bq-vue-haut{padding:0 120px;top:calc(max(0px,env(safe-area-inset-top)) + 5px)}}
+/* accents lisibles (demande du user, 2026-12-27) : contours plus fins sur les textes de rareté, plus d'air au-dessus des lettres et entre le ruban et le nom */
+#bq-vue #bq-vue-rang{-webkit-text-stroke-width:3px;letter-spacing:.16em;padding:10px 20px 6px;margin-bottom:16px;line-height:1.15}
+#bq-vue #bq-vue-nom{line-height:1.12;-webkit-text-stroke-width:8px}
+#bq-vue.r3 #bq-vue-rang{color:#fff}#bq-vue.r3 #bq-vue-rang::before,#bq-vue.r3 #bq-vue-rang::after{background:#fff}
+.bq-case>.bq-rang{-webkit-text-stroke-width:3px;line-height:1.15;padding-top:8px}
+@media (max-height:460px){#bq-vue #bq-vue-rang{-webkit-text-stroke-width:2.5px;padding:6px 14px 3px;margin-bottom:6px}#bq-vue #bq-vue-nom{-webkit-text-stroke-width:5px}#bq-liste .bq-case>.bq-rang{-webkit-text-stroke-width:2.5px;padding-top:6px}}
 </style>
 </head>
 <body>
