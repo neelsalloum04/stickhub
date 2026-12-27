@@ -1324,6 +1324,8 @@ function couleurRoyale(n) { return n < COULEURS.length ? COULEURS[n][1] : new TH
    Les amis du salon (Lobby.amis) jouent avec le joueur : ils prennent les premières places des robots (nom et tenue), donc ses coéquipiers en Battle Royale.
    GROUPE_MAX : combien de joueurs du salon un mode accepte, le joueur compris. Au-delà, le bouton Jouer est grisé. */
 const GROUPE_MAX = { sniper: 11, helico: 11, royale: 4, roulette: 8, imposteur: 5, plateau: 16, foule: 6, bombe: 5 }, GROUPE_NOM = { sniper: 'Sniper vs Runner', helico: 'Hélicoptère vs Runner', royale: 'Battle Royale', roulette: 'Roulette russe', imposteur: 'Qui est l\'imposteur ?', plateau: 'Plateforme', foule: 'Dans la foule', bombe: '5vs5' };
+/* (placé ici, tôt : lu au démarrage quand le dernier mode choisi est l'imposteur ; plus bas dans le fichier, le jeu plantait au chargement) */
+const CONFIG_IM = { joueurs: 5, tempsMot: 25, tempsVote: 20, gain: 50 };      // secondes pour dire son mot, pour voter ; pièces des gagnants
 function amisJeu() { return typeof Lobby !== 'undefined' && Lobby.amis && !G.sim ? Lobby.amis : []; }
 function groupeTaille() { return 1 + amisJeu().length; }
 function groupeMax() { return GROUPE_MAX[Sauve.mode] || 16; }
@@ -7609,7 +7611,7 @@ async function srvPouls() { if (!Srv.on || !Sauve.srv) return;
    Les messages passent par le relais en direct de Supabase (une salle par salon, nommée d'après le chef). Rien n'est simulé par le serveur :
    tous les joueurs tirent le même hasard (même graine), donc la même bouteille, les mêmes questions, les mêmes robots, la même balle.
    Seule chose envoyée pendant la partie : la réponse de chaque joueur humain, numérotée par question. */
-const Net = { ws: null, salle: '', ref: 1, pret: false, partie: null, suiv: null, la: {}, attend: false };
+var Net = { ws: null, salle: '', ref: 1, pret: false, partie: null, suiv: null, la: {}, attend: false };      /* « var » exprès : rrPlaces() le consulte au démarrage, avant cette ligne, quand le dernier mode choisi est la Roulette russe (avec « const » le jeu plantait au chargement, écran vide) */
 function netSalle() { const S = Srv.salon; return Srv.on && Sauve.srv && S && S.membres && S.membres.length ? 'realtime:sh-' + String(S.chef).toLowerCase() : ''; }
 function netFermer() { const w = Net.ws; Net.ws = null; Net.pret = false; if (w) try { w.close(); } catch (e) {} }
 function netMaj() { const s = netSalle(); if (s === Net.salle && (!s || Net.ws)) return; netFermer(); Net.salle = s; if (!s || typeof WebSocket === 'undefined') return;
@@ -9021,7 +9023,6 @@ function majRoulette(dt) {
    l'imposteur, qui a un mot voisin et ne le sait pas. La mitraillette désigne qui commence, chacun dit un mot, puis on vote :
    le plus voté prend une rafale. L'imposteur éliminé : les autres gagnent. S'il ne reste que deux joueurs, l'imposteur gagne.
    ===================================================================== */
-const CONFIG_IM = { joueurs: 5, tempsMot: 25, tempsVote: 20, gain: 50 };      // secondes pour dire son mot, pour voter ; pièces des gagnants
 // les paires de mots : le mot de la majorité est tiré au sort dans la paire. Après chaque mot, les indices que les robots peuvent dire
 const IM_MOTS = [
   ['Télévision', 'écran télécommande salon chaînes film série canapé journal', 'Ordinateur', 'écran clavier souris bureau internet travail jeux fichier'],
