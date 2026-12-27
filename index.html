@@ -867,6 +867,7 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 #rr-fin .fin-or,#im-fin .fin-or,#rr-fin .fin-xp,#im-fin .fin-xp{font:400 21px/1.1 var(--titre);color:var(--soleil);margin:0;opacity:1}#rr-fin .fin-xp,#im-fin .fin-xp{color:#7fe3ff}
 /* demande du user (2026-12-27) : plus aucune phrase sous le résultat, dans aucun cas (mort en Battle Royale, équipe éliminée, etc.) : titre, pièces et XP seulement */
 #fin #f-detail{display:none}
+#rr-fin-t:empty,#rr-fin-d:empty,#im-fin-t:empty,#im-fin-d:empty{display:none}
 </style>
 </head>
 <body>
@@ -8727,7 +8728,7 @@ function majRoulette(dt) {
       }
     }
   }
-  if (!Rr.J[0].vivant) { Rr.tMort += dt; const V = $('rr-sang'), ph = Rr.fantome ? 2 : 0; if (ph !== Rr.phMort) { Rr.phMort = ph; V.classList.toggle('noir', ph === 1); V.classList.toggle('vu', ph < 2); V.classList.toggle('fantome', ph === 2); if (ph === 2) Rr.coupe = true; } if (!Rr.carte && Rr.tMort > 3.2 && Rr.etat !== 'cine2' && Rr.etat !== 'tir') { Rr.carte = true; if (Rr.etat !== 'fin') { $('rr-fin-t').textContent = 'Éliminé'; $('rr-fin-d').textContent = '(Tu peux regarder la suite de la partie.)'; $('rr-fin').classList.remove('cache'); } } }
+  if (!Rr.J[0].vivant) { Rr.tMort += dt; const V = $('rr-sang'), ph = Rr.fantome ? 2 : 0; if (ph !== Rr.phMort) { Rr.phMort = ph; V.classList.toggle('noir', ph === 1); V.classList.toggle('vu', ph < 2); V.classList.toggle('fantome', ph === 2); if (ph === 2) Rr.coupe = true; } if (!Rr.carte && Rr.tMort > 3.2 && Rr.etat !== 'cine2' && Rr.etat !== 'tir') { Rr.carte = true; if (Rr.etat !== 'fin') { $('rr-fin-t').textContent = ''; $('rr-fin-d').textContent = '';      /* éliminé en cours de partie : seulement les boutons Rejouer et Retour au menu (demande du user, 2026-12-27) */ $('rr-fin').classList.remove('cache'); } } }
   const et = Rr.etat, vise = et === 'vise' || et === 'tir';
   if (vise !== Rr.tendu) { Rr.tendu = vise; $('rr').classList.toggle('tendu', vise); }      // la question s'efface pendant que le cow-boy vise : on ne voit plus que la scène
   // ---------- les quatre joueurs : assis, les deux mains à plat sur la table, pas tranquilles ----------
