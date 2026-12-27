@@ -208,13 +208,15 @@ h1,h2{font-family:var(--titre);font-weight:400;margin:0;line-height:1;text-wrap:
 #im-noms span.tour b{background:#ffd23f;color:#1b2235}
 #im-noms span.mort b{opacity:.55;text-decoration:line-through}
 #im-noms span.cible b{background:#e8453a;color:#fff}
+#im-bas{z-index:2}
+#im.cine #im-info.cri{font-size:26px;opacity:1}
 #im-fin{max-width:240px}
 #im-fin span b{font-size:15px}
 #im.cine #im-haut{display:none}
 #im-titre{right:250px;padding:0 10px 0 20px}
 #im-fin span{line-height:1.35}
 #rr-noms span.cri{background:#ff3b30;color:#fff;font-size:17px}
-#rr-info.cri{color:#ff3b30;font-size:26px;animation:rrcri .09s infinite}
+#rr-info.cri,#im-info.cri{color:#ff3b30;font-size:26px;animation:rrcri .09s infinite}
 @keyframes rrcri{0%{transform:translate(-3px,1px) rotate(-2deg)}50%{transform:translate(3px,-2px) rotate(2deg)}100%{transform:translate(-2px,2px) rotate(-1deg)}}
 #rr-fin{position:absolute;right:max(10px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);max-width:190px;background:var(--papier);border:3px solid var(--encre);border-radius:18px;box-shadow:0 5px 0 var(--encre);padding:12px 16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;pointer-events:auto}
 #rr-fin b{font-size:26px}
@@ -1501,8 +1503,8 @@ const Musique = {
   },
   maj() {
     const c = Son.ctx; if (!c || G.sim || c.state !== 'running') return;
-    if (G.phase !== 'rr' && (Son.criG || Son.tenG)) { Son.criStop(); Son.tensionStop(); }
-    const veut = Sauve.sansMusique ? null : G.phase === 'im' ? (Im.etat === 'fin' ? 'victoire' : Im.etat === 'tir' || (Im.etat === 'compte' && Im.t > 2.6) ? null : 'mafia') : G.phase === 'rr' ? (Rr.tension || Rr.etat === 'tir' ? null : Rr.etat === 'fin' ? 'victoire' : 'mafia') : G.mode === 'royale' && G.phase !== 'menu' && !G.podium ? (G.plateau && (G.phase === 'jeu' || G.phase === 'decompte') ? 'plateau' : null) : G.phase === 'jeu' ? (carteDe(G.carte).musique || carteDe(G.carte).theme) : G.phase === 'attente' ? null : (G.podium && (G.phase === 'podium' || G.phase === 'fin')) ? 'victoire' : 'menu';
+    if (G.phase !== 'rr' && G.phase !== 'im' && (Son.criG || Son.tenG)) { Son.criStop(); Son.tensionStop(); }
+    const veut = Sauve.sansMusique ? null : G.phase === 'im' ? (Im.etat === 'fin' ? 'victoire' : Im.etat === 'tir' || Im.etat === 'vise' ? null : 'mafia') : G.phase === 'rr' ? (Rr.tension || Rr.etat === 'tir' ? null : Rr.etat === 'fin' ? 'victoire' : 'mafia') : G.mode === 'royale' && G.phase !== 'menu' && !G.podium ? (G.plateau && (G.phase === 'jeu' || G.phase === 'decompte') ? 'plateau' : null) : G.phase === 'jeu' ? (carteDe(G.carte).musique || carteDe(G.carte).theme) : G.phase === 'attente' ? null : (G.podium && (G.phase === 'podium' || G.phase === 'fin')) ? 'victoire' : 'menu';
     if (veut !== this.piste) this.changer(veut);
     if (!this.piste) return;
     const M = MORCEAUX[this.piste], d = M.d;
@@ -8838,7 +8840,9 @@ function construireImposteur() {
       rrTube(lg, c * 0.1, 0.5, -0.02, c * 0.13, 0.52, 0.46, 0.075, m); rrTube(lg, c * 0.13, 0.52, 0.46, c * 0.13, 0.1, 0.5, 0.07, m);
       rrBoule(lg, c * 0.13, 0.52, 0.46, 0.078, m); rrBoule(lg, c * 0.13, 0.075, 0.57, 0.085, m).scale.set(1, 0.8, 1.7);
     }
-    Im.J.push({ b, x, z, a, ry, nom: '', moi: i === 0, vivant: true, tombe: 0, couleur, lg, danse: false, mots: [], vote: -1, voix: 0, yeux: b.tete.children.filter(o => o.geometry === geoOeil), mD: new THREE.Vector3(), mG: new THREE.Vector3() });
+    const bouche = new THREE.Group(); bouche.position.set(0, -0.155, 0.25); bouche.rotation.x = 0.5; bouche.visible = false; b.tete.add(bouche);      // la bouche grande ouverte, pour hurler quand la mitraillette le vise
+    forme(bouche, geoBoule, new THREE.MeshBasicMaterial({ color: 0x16090c }), 0, 0, 0, 0.08, 0.09, 0.03); forme(bouche, geoBoule, new THREE.MeshBasicMaterial({ color: 0xff5a6e }), 0, -0.042, 0.012, 0.047, 0.032, 0.025);
+    Im.J.push({ b, x, z, a, ry, nom: '', moi: i === 0, vivant: true, tombe: 0, couleur, lg, bouche, danse: false, mots: [], vote: -1, voix: 0, yeux: b.tete.children.filter(o => o.geometry === geoOeil), mD: new THREE.Vector3(), mG: new THREE.Vector3() });
   }
 }
 function imPoser(q, dt) {
@@ -8860,11 +8864,12 @@ function demarrerImposteur() {
   Im.yaw = 0.4; Im.tour.position.y = 0.55; Im.arme.rotation.z = 0; Im.feu.visible = false; Im.secoue = 0; Im.coupe = true;
   $('im-noms').innerHTML = Im.J.map(j => '<span><b>' + imTxt(j.nom) + '</b><i></i><u></u></span>').join('');
   $('im-fin').classList.add('cache'); $('im').classList.remove('fini'); $('im').classList.add('cine'); imHaut('', ''); $('im-rep').innerHTML = ''; $('im-saisie').classList.add('cache'); $('im-mot').textContent = ''; $('im-titre').textContent = '';
-  imEtat('cine'); imInfo('(Touche l\'écran pour passer)'); $('im-temps').firstChild.style.width = '100%';
+  imEtat('cine'); $('im-info').classList.remove('cri'); imInfo('(Touche l\'écran pour passer)'); $('im-temps').firstChild.style.width = '100%';
   camSaute = true; majEcrans();
 }
 function imMonMot(j) { return Im.J.indexOf(j) === Im.imp ? Im.motI : Im.mot; }
 function imMaListe(j) { return Im.J.indexOf(j) === Im.imp ? Im.LI : Im.L; }
+const IM_TIR = { tourne: 1.1, hurle: 2.7, dos: 0.45 };      // la cinématique du tir : secondes pour pivoter vers la cible, puis secondes dans le viseur pendant qu'elle hurle
 const IM_BOT = { doute: 3.6, flair: 1.0, ruse: 0.6 };      // hésitation des robots au vote, poids d'un mot qui colle mal, chance qu'un robot imposteur se fonde dans les mots des autres
 // le mot d'un robot : un indice de sa liste. L'imposteur, lui, écoute : si d'autres ont déjà parlé, il préfère un indice qui va aussi avec leurs mots
 function imMotBot(j) { const L = imLibres(j, 8);
@@ -8917,8 +8922,9 @@ function imCompter() {
   Im.cible = Im.J.indexOf(g); Im.egal = T.length > 1; imEtat('compte'); $('im-rep').innerHTML = ''; imNoms(true);
   imHaut('Résultat du vote', Im.egal ? 'Égalité : la mitraillette choisit.' : (g.moi ? 'Tu as' : g.nom + ' a') + ' le plus de votes.'); imInfo(''); Son.bip(330, 0.3, 'sine', 0.1);
 }
-function imTirer() {
-  const j = Im.J[Im.cible]; imEtat('tir'); j.vivant = false; Im.secoue = 0.5; Im.nTir = 0; Im.tTir = 0;
+function imTirer() { imEtat('tir'); Im.coupe = true; Im.nTir = 0; Im.tTir = 0; Son.tensionStop(); }      // la rafale part ; la tête éclate un instant après (imEclater), le temps de la voir de dos
+function imEclater() {
+  const j = Im.J[Im.cible]; Son.criStop(); $('im-info').classList.remove('cri'); j.bouche.visible = false; j.vivant = false; Im.secoue = 0.5; Son.boum(false);
   const p = Im.v.set(j.x, 1.52, j.z), O = Im.g.position, cx = -Math.cos(j.a), cz = -Math.sin(j.a); j.b.tete.visible = false;
   j.b.g.rotation.set(0, j.ry, 0); j.b.g.position.set(j.x, -IM_BAS, j.z);
   j.mD.set(O.x + j.x + cx * 0.215 + cz * 0.26, O.y + 1.39, O.z + j.z + cz * 0.215 - cx * 0.26); j.mG.set(O.x + j.x + cx * 0.215 - cz * 0.26, O.y + 1.39, O.z + j.z + cz * 0.215 + cx * 0.26);
@@ -8966,13 +8972,16 @@ function majImposteur(dt) {
     if (moi.vivant && !Im.auto) { $('im-temps').firstChild.style.width = Math.max(0, 100 - t / CONFIG_IM.tempsVote * 100) + '%'; if (t >= CONFIG_IM.tempsVote) imCompter(); }      // (pas de vote à temps : le mien ne compte pas)
     else if (t > 2.2) imCompter();
   } else if (et === 'compte') {
-    if (t > 2.6) { yawBut = -Im.J[Im.cible].a; leve = 0.06; une('vise', true, () => { Son.bip(200, 1.2, 'sawtooth', 0.06, 420); imHaut('', ''); $('im').classList.add('cine'); imInfo((Im.J[Im.cible].moi ? 'Elle se tourne vers toi...' : 'Elle se tourne vers ' + Im.J[Im.cible].nom + '...')); }); }
-    if (t > 4.5) imTirer();
+    if (t > 2.6) { imEtat('vise'); Son.bip(200, 1.1, 'sawtooth', 0.06, 420); imHaut('', ''); $('im').classList.add('cine'); imInfo((Im.J[Im.cible].moi ? 'Elle se tourne vers toi...' : 'Elle se tourne vers ' + Im.J[Im.cible].nom + '...')); }
+  } else if (et === 'vise') {      // la cinématique du tir : elle pivote vers lui, puis on passe dans son viseur. Lui, il hurle
+    const c = Im.J[Im.cible]; yawBut = -c.a; leve = 0.06;
+    une('viseur', t > IM_TIR.tourne, () => { Im.coupe = true; Im.yaw = -c.a; Son.tension(IM_TIR.hurle); Son.cri(IM_TIR.hurle, c.moi ? 0.2 : 0.14); Son.bip(1700, 0.02, 'square', 0.1); Son.bruit(0.05, 0.2); $('im-info').classList.add('cri'); imInfo('AAAAH !'); });
+    if (t > IM_TIR.tourne + IM_TIR.hurle) imTirer();
   } else if (et === 'tir') {
-    const c = Im.J[Im.cible]; yawBut = -c.a; leve = 0.06; Im.tTir -= dt;
-    if (Im.nTir < 9 && Im.tTir <= 0) { Im.nTir++; Im.tTir = 0.075; Son.tir(false); Im.secoue = Math.max(Im.secoue, 0.25); }
-    Im.feu.visible = Im.nTir < 9 || Im.tTir > 0.03 ? Math.floor(t * 30) % 2 === 0 && t < 0.8 : false; Im.feu.rotation.x = t * 40;
-    if (t > 3.0) { Im.feu.visible = false; imEtat('revele'); const imp = Im.cible === Im.imp; imHaut(c.moi ? 'Tu étais...' : c.nom + ' était...', imp ? 'l\'imposteur !' : 'innocent.'); $('im').classList.remove('cine'); imInfo(imp ? '' : '(L\'imposteur est toujours à la table.)'); if (imp) { Son.arrive(); } else Son.bip(160, 0.5, 'sawtooth', 0.12, 90); }
+    const c = Im.J[Im.cible]; yawBut = -c.a; leve = 0.06; Im.tTir -= dt; une('eclate', t > IM_TIR.dos, imEclater);
+    if (Im.nTir < 12 && Im.tTir <= 0) { Im.nTir++; Im.tTir = 0.075; Son.tir(false); Im.secoue = Math.max(Im.secoue, 0.25); }
+    Im.feu.visible = Im.nTir < 12 || Im.tTir > 0.03 ? Math.floor(t * 30) % 2 === 0 && t < 1.1 : false; Im.feu.rotation.x = t * 40;
+    if (t > 3.0) { Im.feu.visible = false; Im.coupe = true; imEtat('revele'); const imp = Im.cible === Im.imp; imHaut(c.moi ? 'Tu étais...' : c.nom + ' était...', imp ? 'l\'imposteur !' : 'innocent.'); $('im').classList.remove('cine'); imInfo(imp ? '' : '(L\'imposteur est toujours à la table.)'); if (imp) { Son.arrive(); } else Son.bip(160, 0.5, 'sawtooth', 0.12, 90); }
   } else if (et === 'revele') {
     if (t > 3.0) { if (Im.cible === Im.imp) imFin(true); else if (imVivants().length <= 2) imFin(false); else imTourner(); }
   } else if (et === 'fin') Im.yaw += dt * 0.3;
@@ -8981,7 +8990,7 @@ function majImposteur(dt) {
   Im.tour.rotation.y = Im.yaw; Im.arme.rotation.z += (leve - Im.arme.rotation.z) * Math.min(1, dt * 4); Im.arme.position.x = et === 'tir' && Im.feu.visible ? -0.03 : 0;
   Im.oeil.scale.setScalar(1 + Math.sin(G.t * 5) * 0.15);
   // ---------- les cinq joueurs ----------
-  const vise = (et === 'compte' && t > 2.6) ? Im.J[Im.cible] : null, o = _O;
+  const vise = et === 'vise' ? Im.J[Im.cible] : null, hurle = et === 'vise' && t > IM_TIR.tourne, o = _O;
   for (const q of Im.J) {
     const cx = -Math.cos(q.a), cz = -Math.sin(q.a);      // vers le milieu de la table
     if (q.danse) {      // un gagnant : debout derrière sa chaise, il danse face à la vue
@@ -8994,13 +9003,14 @@ function majImposteur(dt) {
       q.tombe = Math.min(1, q.tombe + dt * 2.2); const th = 0.72 * q.tombe * q.tombe, H = 0.97;
       q.b.g.rotation.x = th; q.b.g.position.set(q.x - cx * Math.sin(th) * H, -IM_BAS + (1 - Math.cos(th)) * H, q.z - cz * Math.sin(th) * H); continue;
     }
-    const peur = q === vise ? 4 : et === 'cine' ? 1.6 : 1, tt = G.t * 9 + q.a * 5;
+    const peur = q === vise ? (hurle ? 7 : 4) : et === 'cine' ? 1.6 : 1, tt = G.t * 9 + q.a * 5;
     const regarde = et === 'cine' ? Math.sin(G.t * 2.1 + q.a * 3) * 0.5 : j && q !== j ? Math.sin(q.a - j.a) * -0.4 : vise && q !== vise ? Math.sin(q.a - vise.a) * -0.4 : Math.sin(G.t * 0.7 + q.a) * 0.14;
     q.b.g.rotation.set(0, q.ry + regarde + Math.sin(tt) * 0.012 * peur, 0); q.b.g.position.set(q.x, -IM_BAS + Math.sin(tt * 1.7) * 0.004 * peur, q.z);
     const tr = 0.005 * peur;
     q.mD.set(O.x + q.x + cx * 0.55 + cz * 0.27 + Math.sin(tt * 2.3) * tr, O.y + 1.0, O.z + q.z + cz * 0.55 - cx * 0.27 + Math.cos(tt * 2.7) * tr);
     q.mG.set(O.x + q.x + cx * 0.55 - cz * 0.27 + Math.cos(tt * 2.1) * tr, O.y + 1.0, O.z + q.z + cz * 0.55 + cx * 0.27 + Math.sin(tt * 2.5) * tr);
-    imPoser(q, dt); const ye = q === vise ? 1.4 : 1; for (const y of q.yeux) y.scale.set(ye, ye * (y.userData.ky || 1), ye);
+    imPoser(q, dt); const crie = hurle && q === vise, ye = crie ? 1.5 : q === vise ? 1.3 : 1; for (const y of q.yeux) y.scale.set(ye, ye * (y.userData.ky || 1), ye);
+    q.bouche.visible = crie; if (crie) { q.bouche.scale.set(1 + Math.sin(G.t * 23) * 0.1, 1 + Math.sin(G.t * 31) * 0.12, 1); q.b.tete.rotation.z += Math.sin(G.t * 37) * 0.2; q.b.tete.rotation.y = Math.sin(G.t * 29) * 0.28; }
   }
   for (const b of Im.bouts) { if (b.pose) continue; b.vy -= 16 * dt; b.m.position.x += b.vx * dt; b.m.position.y += b.vy * dt; b.m.position.z += b.vz * dt; const bas = Math.hypot(b.m.position.x, b.m.position.z) < IM_TABLE - 0.05 ? 0.95 + b.sol : b.sol; if (b.vy < 0 && b.m.position.y < bas) { b.m.position.y = bas; b.pose = true; } }
 }
@@ -9009,9 +9019,16 @@ function camImposteur(dt) {
   if (Im.hemi) { Im.hemi.intensity = 0.24; soleil.intensity = 0; }
   let fov = portrait ? 86 : 58;
   if (et === 'cine') { const a = 2.6 - Im.t * 0.42, r = 6.0 - Im.t * 0.2; Im.camP.set(Math.cos(a) * r, 2.9 - Im.t * 0.12, Math.sin(a) * r); Im.camR.set(0, 1.25, 0); fov = portrait ? 80 : 52; }
+  else if ((et === 'vise' && Im.t > IM_TIR.tourne) || et === 'tir') {
+    const c = Im.J[Im.cible], dx = Math.cos(c.a), dz = Math.sin(c.a);
+    if (et === 'vise') { const u = (Im.t - IM_TIR.tourne) / IM_TIR.hurle;      // dans le viseur : juste derrière l'arme, le canon au premier plan, et lui au bout qui hurle. La vue se resserre lentement
+      Im.camP.set(-dx * 1.25 - dz * 0.62, 2.22, -dz * 1.25 + dx * 0.62); Im.camR.set(c.x * 0.9, 1.5, c.z * 0.9); fov = (portrait ? 70 : 46) - u * 12; Im.fov = fov; Im.secoue = Math.max(Im.secoue, 0.03 + u * 0.05); }
+    else { const R = IM_SIEGE + 1.25;      // la rafale, vue de son dos : sa nuque au premier plan, l'arme en face qui crache
+      Im.camP.set(dx * R - dz * 0.85, 2.15, dz * R + dx * 0.85); Im.camR.set(dx * 0.5 + dz * 0.25, 1.45, dz * 0.5 - dx * 0.25); fov = portrait ? 74 : 52; }
+  }
   else if (et === 'fin') { Im.camP.set(0, 2.4, 9.2); Im.camR.set(0, 1.0, -0.6); fov = portrait ? 84 : 50; }
   else {      // derrière ton siège, un peu au-dessus : on voit toute la table. Quand la mitraillette vise quelqu'un, la vue se resserre sur lui
-    const c = (et === 'compte' && Im.t > 2.6) || et === 'tir' ? Im.J[Im.cible] : null;
+    const c = et === 'vise' ? Im.J[Im.cible] : null;
     Im.camP.set(1.9, portrait ? 6.8 : 6.0, portrait ? 7.2 : 6.7); Im.camR.set(c ? c.x * 0.4 : 0, 1.7, c ? c.z * 0.3 - 1.3 : -1.3); if (c) fov -= 8;
   }
   if (Im.coupe || camSaute) { camera.position.set(O.x + Im.camP.x, O.y + Im.camP.y, O.z + Im.camP.z); regard.set(O.x + Im.camR.x, O.y + Im.camR.y, O.z + Im.camR.z); Im.fov = fov; }
@@ -9020,17 +9037,17 @@ function camImposteur(dt) {
   camera.fov = champ = Im.fov; camera.near = 0.08; camera.updateProjectionMatrix(); camera.lookAt(regard);
   if (Im.secoue > 0) { Im.secoue = Math.max(0, Im.secoue - dt); camera.rotateZ((Math.random() - 0.5) * 0.05 * Im.secoue * 4); camera.rotateX((Math.random() - 0.5) * 0.03 * Im.secoue * 4); }
   // les étiquettes, posées au-dessus des têtes
-  camera.updateMatrixWorld(true); const W = innerWidth, H = innerHeight, els = $('im-noms').children, cache = et === 'cine' || et === 'fin';
+  camera.updateMatrixWorld(true); const W = innerWidth, H = innerHeight, els = $('im-noms').children, cache = et === 'cine' || et === 'fin' || et === 'tir' || (et === 'vise' && Im.t > IM_TIR.tourne);
   for (let i = 0; i < els.length; i++) {
     const q = Im.J[i], v = Im.v.set(O.x + q.x, O.y + (q.vivant ? 2.2 : 1.45), O.z + q.z).project(camera), el = els[i], vu = !cache && v.z < 1; el.style.display = vu ? '' : 'none'; if (!vu) continue;
-    el.style.transform = 'translate(-50%,-100%) translate(' + ((v.x + 1) / 2 * W).toFixed(1) + 'px,' + ((1 - v.y) / 2 * H).toFixed(1) + 'px)'; el.className = (i === Im.k ? 'tour' : '') + (q.moi ? ' moi' : '') + (q.vivant ? '' : ' mort') + (i === Im.cible && (et === 'compte' || et === 'tir') ? ' cible' : '');
+    el.style.transform = 'translate(-50%,-100%) translate(' + ((v.x + 1) / 2 * W).toFixed(1) + 'px,' + ((1 - v.y) / 2 * H).toFixed(1) + 'px)'; el.className = (i === Im.k ? 'tour' : '') + (q.moi ? ' moi' : '') + (q.vivant ? '' : ' mort') + (i === Im.cible && (et === 'compte' || et === 'vise') ? ' cible' : '');
   }
 }
 addEventListener('pointerdown', e => { if (G.phase !== 'im' || e.target.closest('button')) return; if (Im.etat === 'cine' && Im.t > 0.4) Im.t = Math.max(Im.t, 5.4); else if (Im.etat === 'mot' && Im.t > 0.6) Im.t = 9; });
 $('im-rep').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Son.init(); if (b.dataset.m !== undefined) imDire(b.dataset.m); else if (b.dataset.v !== undefined) imMonVote(+b.dataset.v); });
 $('im-ok').addEventListener('click', () => { Son.init(); if (Im.J[Im.k] && Im.J[Im.k].moi) imDire($('im-champ').value); });
 $('im-champ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (Im.J[Im.k] && Im.J[Im.k].moi) imDire($('im-champ').value); } });
-$('im-menu').addEventListener('click', retourMenu); $('im-retour').addEventListener('click', retourMenu); $('im-rejouer').addEventListener('click', () => { Son.init(); lancerPartie(); });
+const imSortir = () => { Son.criStop(); Son.tensionStop(); $('im-info').classList.remove('cri'); retourMenu(); }; $('im-menu').addEventListener('click', imSortir); $('im-retour').addEventListener('click', imSortir); $('im-rejouer').addEventListener('click', () => { Son.init(); lancerPartie(); });
 
 function camRoulette(dt) {
   const O = Rr.g.position, portrait = camera.aspect < 1, et = Rr.etat, j = Rr.k >= 0 ? Rr.J[Rr.k] : null, moi = Rr.J[0], S = Rr.sherif.g.position, vise = et === 'vise' || et === 'tir';
