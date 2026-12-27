@@ -6635,11 +6635,12 @@ function amiRejoint(nom) { if (!Lobby.g) return false; Lobby.amis = Lobby.amis |
 function amiQuitte(nom) { if (!Lobby.amis) return; const i = Lobby.amis.findIndex(A => A.nom === nom); if (i < 0) return; const A = Lobby.amis.splice(i, 1)[0]; Lobby.g.remove(A.b.g); A.el.remove(); A.zone.remove(); if (Lobby.choisi === nom) Lobby.choisi = ''; Lobby.amis.forEach((B, k) => { B.place = k; }); majRondsSalon(); majEcrans(); }
 function viderSalon() { if (Lobby.amis) for (const A of Lobby.amis.slice()) amiQuitte(A.nom); }
 // Le joueur est le chef du salon : il touche un ami (son bonhomme ou son nom), l'étiquette devient « Exclure ... ? » pendant trois secondes, il retouche pour l'exclure.
-function choisirAmi(nom) { const A = Lobby.amis && Lobby.amis.find(a => a.nom === nom); if (!A || G.recherche) return; Son.init(); Son.tic();
+function choisirAmi(nom) { const A = Lobby.amis && Lobby.amis.find(a => a.nom === nom); if (!A || G.recherche || !srvChef()) return;      // (seul le chef du salon peut exclure)
+  Son.init(); Son.tic();
   if (Lobby.choisi === nom) return exclureAmi(nom);
   for (const B of Lobby.amis) if (B.nom === Lobby.choisi) { B.el.classList.remove('excl'); B.el.textContent = B.nom; }
   Lobby.choisi = nom; Lobby.choisiT = G.t + 3; A.el.classList.add('excl'); A.el.textContent = 'Exclure ' + nom + ' ?'; }
-function exclureAmi(nom) { amiQuitte(nom); infoLobby('(' + nom + ' a été exclu du salon.)'); if (!$('lob-amis').classList.contains('cache')) majAmis(); }
+function exclureAmi(nom) { if (Srv.on) { Lobby.choisi = ''; return srvSalonAction('exclure', { p_pseudo: nom }, () => '(' + amPropre(nom) + ' a été exclu du salon.)'); } amiQuitte(nom); infoLobby('(' + nom + ' a été exclu du salon.)'); if (!$('lob-amis').classList.contains('cache')) majAmis(); }
 function amiAuSalon(nom) { return !!(Lobby.amis && Lobby.amis.some(A => A.nom === nom)); }
 function infoLobby(txt) { const e = $('lob-info'); e.textContent = txt; e.classList.remove('cache'); Lobby.tInfo = 4.5; }
 let champ = 60, camSaute = true;
@@ -7240,9 +7241,9 @@ $('b-changer').addEventListener('click', ouvrirModes);
 const AMIS_DEMO = false, AMIS_MAX = 50;
 const Amis = { onglet: 'amis', invites: {}, msg: '' };
 /* Le serveur des amis (Supabase, fichier enligne/serveur.sql) : pseudos uniques, demandes d'amis, qui est en ligne.
-   Actif seulement dans la version en ligne (AMIS_DEMO à false). Il ne fait PAS jouer dans la même partie : pas d'invitation au salon. La clé ci-dessous est la clé publique, faite pour être dans la page. */
+   Actif seulement dans la version en ligne (AMIS_DEMO à false). Il gère aussi les invitations au salon (inviter, rejoindre, quitter, exclure) : les amis apparaissent dans le salon de chacun. Il ne fait PAS encore jouer dans la même partie. La clé ci-dessous est la clé publique, faite pour être dans la page. */
 const SERVEUR = { url: 'https://zhvbvagwfmivwsfggltg.supabase.co', cle: 'sb_publishable_yEXplnqim4SD3mi8V9VpUQ_ftYBy5K9' };
-const Srv = { on: !AMIS_DEMO && !!SERVEUR.url, enligne: {}, etat: '', occupe: false };
+const Srv = { on: !AMIS_DEMO && !!SERVEUR.url, enligne: {}, etat: '', occupe: false, invits: [], salon: null, salonVu: false, tPouls: 0 };      // invits : ceux qui m'invitent dans leur salon ; salon : { chef, moi_chef, membres } tel que le serveur le connaît
 async function srv(f, args) { const r = await fetch(SERVEUR.url + '/rest/v1/rpc/sh_' + f, { method: 'POST', headers: { apikey: SERVEUR.cle, Authorization: 'Bearer ' + SERVEUR.cle, 'Content-Type': 'application/json' }, body: JSON.stringify(args) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || 'serveur'); return j; }
 const srvMoi = o => Object.assign({ p_id: Sauve.srv.id, p_cle: Sauve.srv.cle }, o);
 function srvAffiche() { majBoutonAmis(); if (!$('lob-amis').classList.contains('cache') && document.activeElement !== $('am-champ')) majAmis(); else $('am-note').textContent = srvNote(); }
@@ -7261,25 +7262,34 @@ async function srvCompte() { if (!Srv.on || Srv.occupe) return; const n = Sauve.
 async function srvPouls() { if (!Srv.on || !Sauve.srv) return;
   try { const j = await srv('pouls', srvMoi({ p_niveau: niveauJoueur() })), A = Sauve.amis, avant = A.dem.length; Srv.enligne = {};
     A.l = j.amis.map(a => { if (a.enligne) Srv.enligne[a.pseudo] = 1; return [a.pseudo, a.niveau]; }); A.dem = j.demandes.map(a => [a.pseudo, a.niveau]); A.env = j.envoyees.map(a => a.pseudo);
+    { const inv = j.invitations || [], nouv = inv.filter(n => !Srv.invits.includes(n)); Srv.invits = inv; if (nouv.length && !G.tirage && $('menu') && !$('menu').classList.contains('cache')) { infoLobby('(' + amPropre(nouv[0]) + ' t\'invite dans son salon : ouvre Amis pour le rejoindre.)'); Son.tic(); } srvSalon(j.salon); }
     if (Srv.etat !== 'pris' && Srv.etat !== 'court') Srv.etat = 'ok'; sauver(); if (A.dem.length > avant && !G.tirage && $('menu') && !$('menu').classList.contains('cache')) infoLobby('(' + amPropre(A.dem[A.dem.length - 1][0]) + ' veut être ton ami.)');
   } catch (e) { if (String(e.message) === 'joueur inconnu') { delete Sauve.srv; sauver(); return srvCompte(); } Srv.etat = 'panne'; }
   srvAffiche(); }
+// le salon tel que le serveur le connaît : on pose ou on retire les bonshommes des amis pour que l'accueil lui ressemble
+function srvSalon(S) { if (!S || !Lobby.g) return; Srv.salon = S; const noms = S.membres.map(m => m.pseudo);
+  for (const n of noms) if (!amiAuSalon(n) && amiRejoint(n) && Srv.salonVu) infoLobby(amPropre(n) + (S.moi_chef ? ' a rejoint ton salon !' : ' est dans le salon.'));
+  if (Lobby.amis) for (const A of Lobby.amis.slice()) if (!noms.includes(A.nom)) { amiQuitte(A.nom); if (Srv.salonVu) infoLobby('(' + amPropre(A.nom) + ' a quitté le salon.)'); }
+  Srv.salonVu = true; }
+function srvChef() { return !Srv.on || !Srv.salon || Srv.salon.moi_chef !== false; }
+// une action du salon (inviter, rejoindre, quitter, exclure) : le message s'affiche à l'accueil, puis on relit l'état
+async function srvSalonAction(f, args, bien) { let m = ''; try { const j = await srv(f, srvMoi(args)); m = bien ? bien(j.etat) : ''; } catch (e) { m = /Could not find|PGRST202|not exist/i.test(String(e.message)) ? '(Les invitations ne sont pas encore activées sur le serveur.)' : '(Serveur injoignable : réessaie.)'; } if (m) infoLobby(m); await srvPouls(); if (!$('lob-amis').classList.contains('cache')) majAmis(); }
 async function srvAction(f, args, bien) { try { const j = await srv(f, srvMoi(args)); Amis.msg = bien ? bien(j.etat) : ''; } catch (e) { Amis.msg = '(Serveur injoignable : réessaie.)'; } await srvPouls(); majAmis(); }
 if (!Sauve.amis) { Sauve.amis = AMIS_DEMO ? { l: [['Kenzo_93', 24], ['Lina', 12], ['MaxLeBoss', 41], ['Sofiane', 8], ['Chloé', 17], ['Tom_T', 3]], dem: [['Nolan', 15], ['Inès', 29]], env: [] } : { l: [], dem: [], env: [] }; }
 if (AMIS_DEMO) for (const a of [['Yanis', 19], ['Emma', 33], ['Rayan', 6], ['Jade', 22], ['Noah', 14], ['Léa', 27], ['Adam', 9], ['Zoé', 45], ['Hugo', 11], ['Mila', 5], ['Sacha', 38]]) if (Sauve.amis.l.length < 17 && !Sauve.amis.l.some(x => x[0] === a[0])) Sauve.amis.l.push(a);
 function amiEnLigne(nom) { if (Srv.on) return Srv.enligne[nom] ? 1 : 0; if (!AMIS_DEMO) return 0; if (amiAuSalon(nom)) return 1; let h = Math.floor(Date.now() / 240000); for (const c of nom) h = (h * 31 + c.charCodeAt(0)) % 9973; return h % 10 < 6 ? (h % 3 ? 1 : 2) : 0; }      // 0 hors ligne, 1 à l'accueil, 2 en partie (démonstration : ça change toutes les 4 minutes)
 function nbAmisEnLigne() { return Sauve.amis.l.filter(a => amiEnLigne(a[0])).length; }
 const AM_COUL = ['#ffd23f', '#3da5ff', '#ff8ec7', '#3ddc6a', '#ff8a1f', '#a98bff'], amPropre = t => String(t).replace(/[<>&"]/g, '');
-function ligneAmi(a, i, boutons) { const e = amiEnLigne(a[0]); return '<div class="am-l ' + (boutons || e ? 'on' : 'off') + '"><div class="am-av" style="background:' + AM_COUL[(a[0].length + a[0].charCodeAt(0)) % 6] + '">' + amPropre(a[0][0].toUpperCase()) + '</div><div class="am-qui"><b>' + amPropre(a[0]) + '</b><span>' + (boutons ? 'Niveau ' + a[1] : amiAuSalon(a[0]) ? 'Dans ton salon' : e === 1 ? (Srv.on ? 'En ligne' : 'En ligne, à l\'accueil') : e === 2 ? 'En ligne, en partie' : 'Hors ligne') + '</span></div>' + (boutons || (amiAuSalon(a[0]) ? '<button class="am-b gris" data-sort="' + i + '">Exclure</button>' : e && !Srv.on ? '<button class="am-b' + (Amis.invites[a[0]] ? ' gris' : '') + '" data-inv="' + i + '">' + (Amis.invites[a[0]] ? 'Invité...' : 'Inviter') + '</button>' : '')) + '</div>'; }
-function majBoutonAmis() { $('ba-nb').textContent = nbAmisEnLigne(); const d = Sauve.amis.dem.length; $('ba-dem').textContent = d; $('ba-dem').classList.toggle('cache', !d); }
+function ligneAmi(a, i, boutons) { const e = amiEnLigne(a[0]); return '<div class="am-l ' + (boutons || e ? 'on' : 'off') + '"><div class="am-av" style="background:' + AM_COUL[(a[0].length + a[0].charCodeAt(0)) % 6] + '">' + amPropre(a[0][0].toUpperCase()) + '</div><div class="am-qui"><b>' + amPropre(a[0]) + '</b><span>' + (boutons ? 'Niveau ' + a[1] : amiAuSalon(a[0]) ? 'Dans ton salon' : e === 1 ? (Srv.on ? 'En ligne' : 'En ligne, à l\'accueil') : e === 2 ? 'En ligne, en partie' : 'Hors ligne') + '</span></div>' + (boutons || (amiAuSalon(a[0]) ? (srvChef() ? '<button class="am-b gris" data-sort="' + i + '">Exclure</button>' : '') : e ? '<button class="am-b' + (Amis.invites[a[0]] ? ' gris' : '') + '" data-inv="' + i + '">' + (Amis.invites[a[0]] ? 'Invité...' : 'Inviter') + '</button>' : '')) + '</div>'; }
+function majBoutonAmis() { $('ba-nb').textContent = nbAmisEnLigne(); const d = Sauve.amis.dem.length + Srv.invits.length; $('ba-dem').textContent = d; $('ba-dem').classList.toggle('cache', !d); }
 function majAmis() { const A = Sauve.amis, o = Amis.onglet; let h = '';
-  for (const b of $('am-onglets').children) b.classList.toggle('on', b.dataset.o === o); $('am-nbdem').textContent = A.dem.length || '';
+  for (const b of $('am-onglets').children) b.classList.toggle('on', b.dataset.o === o); $('am-nbdem').textContent = (A.dem.length + Srv.invits.length) || '';
   if (o === 'amis') { const L = A.l.map((a, i) => [a, i]), on = L.filter(x => amiEnLigne(x[0][0])), off = L.filter(x => !amiEnLigne(x[0][0]));
     if (!L.length) h = '<p class="am-vide">Tu n\'as pas encore d\'ami.<br>(Va dans Ajouter pour en trouver.)</p>';
     else h = (on.length ? '<div class="am-titre">En ligne (' + on.length + ')</div>' + on.map(x => ligneAmi(x[0], x[1])).join('') : '<p class="am-vide">Aucun ami en ligne pour le moment.</p>') + (off.length ? '<div class="am-titre">Hors ligne (' + off.length + ')</div>' + off.map(x => ligneAmi(x[0], x[1])).join('') : ''); }
-  else if (o === 'dem') h = A.dem.length ? '<div class="am-titre">Ils veulent être ton ami</div>' + A.dem.map((a, i) => ligneAmi(a, i, '<button class="am-b vert" data-oui="' + i + '">Accepter</button><button class="am-b gris" data-non="' + i + '">Refuser</button>')).join('') : '<p class="am-vide">Aucune demande d\'ami.</p>';
+  else if (o === 'dem') h = (Srv.invits.length ? '<div class="am-titre">Ils t\'invitent dans leur salon</div>' + Srv.invits.map((n, i) => ligneAmi([n, 0], i, '<button class="am-b vert" data-rej="' + i + '">Rejoindre</button><button class="am-b gris" data-refinv="' + i + '">Refuser</button>').replace('Niveau 0', 'Invitation au salon')).join('') : '') + (A.dem.length ? '<div class="am-titre">Ils veulent être ton ami</div>' + A.dem.map((a, i) => ligneAmi(a, i, '<button class="am-b vert" data-oui="' + i + '">Accepter</button><button class="am-b gris" data-non="' + i + '">Refuser</button>')).join('') : Srv.invits.length ? '' : '<p class="am-vide">Aucune demande d\'ami.</p>');
   else h = '<div class="am-titre">Ajouter un ami par son pseudo</div><div id="am-ajout"><input id="am-champ" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Pseudo"><button class="am-b" id="am-envoi">Envoyer</button></div>' + (Amis.msg ? '<p class="am-vide" style="margin:8px">' + Amis.msg + '</p>' : '') + (A.env.length ? '<div class="am-titre">Demandes envoyées</div>' + A.env.map((n, i) => ligneAmi([n, 0], i, '<button class="am-b gris" data-ann="' + i + '">Annuler</button>').replace('Niveau 0', 'En attente de réponse')).join('') : '');
-  $('am-vider').classList.toggle('cache', !(Lobby.amis && Lobby.amis.length)); $('am-salon').textContent = 'Salon ' + (1 + (Lobby.amis ? Lobby.amis.length : 0)) + ' / ' + SALON_MAX + ' (tu es le chef)'; $('am-corps').innerHTML = h; $('am-note').textContent = Srv.on ? srvNote() : AMIS_DEMO ? '(Amis de démonstration : le jeu en ligne n\'existe pas encore.)' : ''; majBoutonAmis(); }
+  $('am-vider').classList.toggle('cache', !(Lobby.amis && Lobby.amis.length)); $('am-vider').textContent = srvChef() ? 'Vider le salon' : 'Quitter le salon'; $('am-salon').textContent = 'Salon ' + (1 + (Lobby.amis ? Lobby.amis.length : 0)) + ' / ' + SALON_MAX + (srvChef() ? ' (tu es le chef)' : ' (chef : ' + amPropre(Srv.salon.chef) + ')'); $('am-corps').innerHTML = h; $('am-note').textContent = Srv.on ? srvNote() : AMIS_DEMO ? '(Amis de démonstration : le jeu en ligne n\'existe pas encore.)' : ''; majBoutonAmis(); }
 function ouvrirAmis(onglet) { Son.init(); Son.tic(); Amis.onglet = onglet || 'amis'; Amis.msg = ''; const c = $('lob-amis'), r = $('b-amis').getBoundingClientRect(), p = c.offsetParent || c.parentNode; c.classList.remove('cache'); c.style.top = Math.round(r.bottom - (c.offsetParent || p).getBoundingClientRect().top + 8) + 'px'; c.style.maxHeight = 'calc(100% - ' + Math.round(r.bottom + 20) + 'px)'; majAmis(); }
 function fermerAmis() { $('lob-amis').classList.add('cache'); }
 function envoyerDemande() { const ch = $('am-champ'), n = ch.value.trim().slice(0, 12), A = Sauve.amis, m = n.toLowerCase(), deja = x => x.toLowerCase() === m;
@@ -7289,13 +7299,19 @@ function envoyerDemande() { const ch = $('am-champ'), n = ch.value.trim().slice(
   if (!n) Amis.msg = '(Écris le pseudo de ton ami.)'; else if (deja(Sauve.pseudo || '')) Amis.msg = '(C\'est ton propre pseudo.)'; else if (A.l.some(a => deja(a[0]))) Amis.msg = '(' + amPropre(n) + ' est déjà ton ami.)'; else if (A.env.some(deja)) Amis.msg = '(Demande déjà envoyée à ' + amPropre(n) + '.)'; else if (A.l.length >= AMIS_MAX) Amis.msg = '(Ta liste d\'amis est pleine.)';
   else { A.env.unshift(n); if (A.env.length > 10) A.env.length = 10; Amis.msg = '(Demande envoyée à ' + amPropre(n) + '.)'; sauver(); Son.tic(); }
   majAmis(); }
-$('b-amis').addEventListener('click', () => { if (Srv.on) { if (Sauve.srv) srvPouls(); else srvCompte(); } if ($('lob-amis').classList.contains('cache')) ouvrirAmis(Sauve.amis.dem.length ? 'dem' : 'amis'); else fermerAmis(); });
+$('b-amis').addEventListener('click', () => { if (Srv.on) { if (Sauve.srv) srvPouls(); else srvCompte(); } if ($('lob-amis').classList.contains('cache')) ouvrirAmis(Sauve.amis.dem.length || Srv.invits.length ? 'dem' : 'amis'); else fermerAmis(); });
 $('am-fermer').addEventListener('click', () => { Son.tic(); fermerAmis(); });
-$('am-vider').addEventListener('click', () => { Son.tic(); viderSalon(); infoLobby('(Ton salon est vide : tu joues seul.)'); majAmis(); });
+$('am-vider').addEventListener('click', () => { Son.tic(); if (Srv.on) return srvSalonAction('quitter', {}, () => srvChef() ? '(Ton salon est vide : tu joues seul.)' : '(Tu as quitté le salon.)'); viderSalon(); infoLobby('(Ton salon est vide : tu joues seul.)'); majAmis(); });
 $('am-onglets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Son.tic(); Amis.onglet = b.dataset.o; Amis.msg = ''; majAmis(); });
 $('am-corps').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && e.target.id === 'am-champ') envoyerDemande(); });
 $('am-corps').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const A = Sauve.amis, d = b.dataset; Son.tic();
   if (b.id === 'am-envoi') return envoyerDemande();
+  if (Srv.on && d.inv !== undefined) { const n = A.l[d.inv][0], N = amPropre(n); if (Amis.invites[n]) return;      // vrai serveur : l'ami reçoit l'invitation et a deux minutes pour rejoindre
+    Amis.invites[n] = 1; setTimeout(() => { delete Amis.invites[n]; if (!$('lob-amis').classList.contains('cache')) majAmis(); }, 20000); majAmis();
+    return srvSalonAction('inviter', { p_pseudo: n }, e => e === 'envoyee' ? '(Invitation envoyée à ' + N + '.)' : e === 'deja' ? '(' + N + ' est déjà dans le salon.)' : e === 'plein' ? '(Le salon est plein : ' + SALON_MAX + ' joueurs au maximum.)' : e === 'pasami' ? '(' + N + ' n\'est pas encore ton ami.)' : '(' + N + ' est introuvable.)'); }
+  if (Srv.on && d.sort !== undefined) { const n = A.l[d.sort][0]; return srvSalonAction('exclure', { p_pseudo: n }, () => '(' + amPropre(n) + ' a été exclu du salon.)'); }
+  if (Srv.on && (d.rej !== undefined || d.refinv !== undefined)) { const oui = d.rej !== undefined, n = Srv.invits.splice(oui ? d.rej : d.refinv, 1)[0], N = amPropre(n); majAmis();
+    return srvSalonAction('rejoindre', { p_pseudo: n, p_oui: oui }, e => e === 'rejoint' ? '(Tu as rejoint le salon de ' + N + '.)' : e === 'plein' ? '(Le salon de ' + N + ' est plein.)' : e === 'expiree' ? '(L\'invitation de ' + N + ' a expiré.)' : ''); }
   if (d.inv !== undefined) { const n = A.l[d.inv][0];      // démonstration : l'ami accepte tout seul au bout d'une seconde et demie
     if (!Amis.invites[n]) { if ((Lobby.amis ? Lobby.amis.length : 0) + Object.keys(Amis.invites).length >= SALON_MAX - 1) infoLobby('(Ton salon est plein : ' + SALON_MAX + ' joueurs au maximum.)'); else { Amis.invites[n] = 1; infoLobby('(Invitation envoyée à ' + n + '.)');
       setTimeout(() => { delete Amis.invites[n]; if (AMIS_DEMO && amiRejoint(n)) infoLobby(n + ' a rejoint ton salon !'); if (!$('lob-amis').classList.contains('cache')) majAmis(); }, AMIS_DEMO ? 1500 : 20000); } } }
@@ -7310,7 +7326,8 @@ document.addEventListener('pointerdown', e => { const c = $('lob-amis'); if (!c.
 majBoutonAmis(); setInterval(() => { majBoutonAmis(); }, 30000);
 // le réglage de la musique (demande du user) : on coupe la musique seule, les bruits du jeu restent
 { const b = $('b-musique'), maj = () => { b.classList.toggle('non', !!Sauve.sansMusique); }; maj(); b.addEventListener('click', () => { Son.init(); Sauve.sansMusique = !Sauve.sansMusique; sauver(); maj(); Son.tic(); }); }
-if (Srv.on) { srvCompte(); setInterval(() => { if (!document.hidden) { if (Sauve.srv && Srv.etat !== 'sans') srvPouls(); else srvCompte(); } }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) srvPouls(); }); }
+if (Srv.on) { srvCompte(); setInterval(() => { if (document.hidden) return; const vif = (Lobby.amis && Lobby.amis.length) || Srv.invits.length || Object.keys(Amis.invites).length || !$('lob-amis').classList.contains('cache'); if (++Srv.tPouls < (vif ? 1 : 4)) return; Srv.tPouls = 0;      // toutes les 4 s quand il se passe quelque chose au salon, toutes les 16 s sinon
+  if (Sauve.srv && Srv.etat !== 'sans') srvPouls(); else srvCompte(); }, 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) srvPouls(); }); }
 // la photo d'une tenue : le bonhomme habillé, rendu à part sur un fond clair
 const photosSkin = {}, RANGS = ['', 'Rare', 'Épique', 'Légendaire'];
 let renduPhoto = null;
