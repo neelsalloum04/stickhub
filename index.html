@@ -1171,7 +1171,7 @@ function groupeMax() { return GROUPE_MAX[Sauve.mode] || 16; }
 function groupeTrop() { return groupeTaille() > groupeMax(); }
 function libelleJouer() { return G.recherche ? 'Lancement...' : groupeTrop() ? 'Trop nombreux (' + groupeMax() + ' max)' : 'Jouer'; }
 function majJouer() { if (Sauve.mode === 'roulette' && $('lob-format').dataset.rr !== rrPlaces() + ',' + groupeTaille()) majFormat(); const bj = $('b-jouer'), ch = libelleJouer(); if (bj.dataset.ch !== ch) { bj.dataset.ch = ch; bj.textContent = ch; bj.classList.toggle('trop', ch.indexOf('Trop') === 0); } }
-function rrPlaces() { return groupeTaille() > 4 || Sauve.rr8 ? 8 : 4; }      // la roulette russe se joue à 4, ou à 8 quand le groupe dépasse 4 (les places vides sont tenues par des joueurs au hasard)
+function rrPlaces() { if (typeof Net !== 'undefined' && (Net.suiv || Net.partie)) return (Net.suiv || Net.partie).n; return groupeTaille() > 4 || Sauve.rr8 ? 8 : 4; }      // la roulette russe se joue à 4, ou à 8 quand le groupe dépasse 4 (les places vides sont tenues par des joueurs au hasard)
 function nomDe(n) { { const A = amisJeu(); if (n >= 1 && n <= A.length) return A[n - 1].nom; } if (n) return NOMS_ROBOTS[n - 1] === Sauve.pseudo ? NOMS_ROBOTS[n - 1] + ' 2' : NOMS_ROBOTS[n - 1]; return Sauve.pseudo || 'Toi'; }
 function sauver() { try { localStorage.setItem('sniper-contre-dix', JSON.stringify(Sauve)); } catch (e) {} }
 
@@ -7057,7 +7057,9 @@ function rechercherJoueurs(apres, N, D) {
 function lancerPartie() {
   if (!G.trouve) nouveauxPseudos();      // de nouveaux pseudos pour les autres joueurs à chaque partie
   const direct = window.T || G.sim;      // (au banc d'essai : pas d'attente)
-  if (Sauve.mode === 'roulette') { const va = () => { jetonTirage++; G.tirage = false; demarrerRoulette(); }; if (direct) va(); else rechercherJoueurs(va, rrPlaces(), RECHERCHE.roulette); return; }
+  if (Sauve.mode === 'roulette') { const seul = () => { jetonTirage++; G.tirage = false; demarrerRoulette(); }, va = () => netLancerRoulette(seul);      // (avec des amis dans le salon : la partie est partagée, voir Net)
+    if (!direct && Net.pret && netSalle() && !srvChef()) { rrSilence(); retourMenu(); infoLobby('(Seul le chef du salon lance la partie : attends qu\'il appuie sur Jouer.)'); return; }
+    if (direct) seul(); else rechercherJoueurs(va, rrPlaces(), RECHERCHE.roulette); return; }
   if (Sauve.mode === 'foule') { if (direct) demarrerFoule(); else rechercherJoueurs(foTirage, FOULE.caches + 1, FOULE.recherche); return; }
   if (Sauve.mode === 'bombe') { const va = () => { jetonTirage++; G.tirage = false; demarrerRoyale(0, false, true); }; if (direct) va(); else rechercherJoueurs(va, 10, RECHERCHE.bombe); return; }
   if (Sauve.mode === 'plateau') { const va = () => { jetonTirage++; G.tirage = false; demarrerRoyale(0, false, 'plateau'); }; if (direct) va(); else rechercherJoueurs(va, PLATEAU.joueurs, PLATEAU.recherche); return; }
@@ -7266,11 +7268,45 @@ async function srvPouls() { if (!Srv.on || !Sauve.srv) return;
     if (Srv.etat !== 'pris' && Srv.etat !== 'court') Srv.etat = 'ok'; sauver(); if (A.dem.length > avant && !G.tirage && $('menu') && !$('menu').classList.contains('cache')) infoLobby('(' + amPropre(A.dem[A.dem.length - 1][0]) + ' veut être ton ami.)');
   } catch (e) { if (String(e.message) === 'joueur inconnu') { delete Sauve.srv; sauver(); return srvCompte(); } Srv.etat = 'panne'; }
   srvAffiche(); }
+/* ---------- parties partagées entre les joueurs du salon (Roulette russe pour commencer) ----------
+   Les messages passent par le relais en direct de Supabase (une salle par salon, nommée d'après le chef). Rien n'est simulé par le serveur :
+   tous les joueurs tirent le même hasard (même graine), donc la même bouteille, les mêmes questions, les mêmes robots, la même balle.
+   Seule chose envoyée pendant la partie : la réponse de chaque joueur humain, numérotée par question. */
+const Net = { ws: null, salle: '', ref: 1, pret: false, partie: null, suiv: null, la: {}, attend: false };
+function netSalle() { const S = Srv.salon; return Srv.on && Sauve.srv && S && S.membres && S.membres.length ? 'realtime:sh-' + String(S.chef).toLowerCase() : ''; }
+function netFermer() { const w = Net.ws; Net.ws = null; Net.pret = false; if (w) try { w.close(); } catch (e) {} }
+function netMaj() { const s = netSalle(); if (s === Net.salle && (!s || Net.ws)) return; netFermer(); Net.salle = s; if (!s || typeof WebSocket === 'undefined') return;
+  const w = Net.ws = new WebSocket(SERVEUR.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + SERVEUR.cle + '&vsn=1.0.0');
+  w.onopen = () => { if (Net.ws === w) w.send(JSON.stringify({ topic: s, event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, postgres_changes: [] } }, ref: String(Net.ref++) })); };
+  w.onmessage = e => { if (Net.ws !== w) return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.event === 'phx_reply' && m.payload && m.payload.status === 'ok') Net.pret = true; else if (m.event === 'broadcast' && m.payload && m.payload.payload) netRecu(m.payload.payload); };
+  w.onclose = () => { if (Net.ws === w) { Net.ws = null; Net.pret = false; } };      // (la prochaine lecture du salon, 4 s plus tard, rouvre la salle)
+}
+function netDire(p) { const w = Net.ws; if (!w || w.readyState !== 1 || !Net.pret || !Sauve.srv) return false; p.de = Sauve.srv.pseudo; w.send(JSON.stringify({ topic: Net.salle, event: 'broadcast', payload: { type: 'broadcast', event: 'm', payload: p }, ref: String(Net.ref++) })); return true; }
+setInterval(() => { const w = Net.ws; if (w && w.readyState === 1) w.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(Net.ref++) })); }, 25000);
+function netAlea(g) { let a = g >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const rrH = () => Net.partie ? Net.partie.alea() : Math.random();      // le hasard qui décide du jeu : partagé en partie commune, ordinaire sinon
+function netRecu(m) { const P = Net.partie, moi = Sauve.srv ? Sauve.srv.pseudo.toLowerCase() : '';
+  if (m.e === 'qui') { if ((P ? P.fini : G.phase === 'menu') && !G.tirage && !G.recherche && !srvChef()) netDire({ e: 'la' }); }      // le chef va lancer : je réponds si je suis libre, à l'accueil
+  else if (m.e === 'la') { if (Net.attend) Net.la[m.de] = 1; }
+  else if (m.e === 'go') { if ((P ? P.fini : G.phase === 'menu') && m.sieges && m.sieges.some(n => n.toLowerCase() === moi)) netDemarrer(m); }
+  else if (m.e === 'rep') { if (P && m.id === P.id && P.rep[m.nq] === undefined) P.rep[m.nq] = m.i; }
+  else if (m.e === 'part') { if (P && m.id === P.id) P.absent[String(m.de).toLowerCase()] = 1; } }
+// le chef lance : il demande qui est là, attend une seconde, puis envoie le départ (graine du hasard et ordre des sièges)
+function netLancerRoulette(seul) { if (!Net.pret || !srvChef() || !netSalle()) return seul();
+  Net.la = {}; Net.attend = true; netDire({ e: 'qui' }); infoLobby('(On attend les joueurs de ton salon...)');
+  setTimeout(() => { Net.attend = false; const noms = Object.keys(Net.la).sort(); if (!noms.length || G.phase !== 'menu') return seul();
+    const m = { e: 'go', mode: 'roulette', id: Math.floor(Math.random() * 1e9), graine: Math.floor(Math.random() * 4294967296), sieges: [Sauve.srv.pseudo, ...noms.slice(0, 7)] }; m.n = m.sieges.length > 4 ? 8 : 4;
+    netDire(m); setTimeout(() => netDire(m), 250); netDemarrer(m); }, 1300); }
+function netDemarrer(m) { const alea = netAlea(m.graine), moi = Sauve.srv.pseudo.toLowerCase(), S = m.sieges.map(n => ({ nom: n, h: true })), mots = PS_MOTS;
+  while (S.length < m.n) { const n = mots[Math.floor(alea() * mots.length)] + (10 + Math.floor(alea() * 89)); if (!S.some(x => x.nom === n)) S.push({ nom: n, h: false }); }
+  Net.suiv = { id: m.id, alea, sieges: S, n: m.n, moi: S.findIndex(x => x.nom.toLowerCase() === moi), rep: {}, absent: {}, fini: false };
+  fermerPanneaux(); if (typeof fermerAmis === 'function') fermerAmis(); jetonTirage++; G.tirage = false; demarrerRoulette(); }
+
 // le salon tel que le serveur le connaît : on pose ou on retire les bonshommes des amis pour que l'accueil lui ressemble
 function srvSalon(S) { if (!S || !Lobby.g) return; Srv.salon = S; const noms = S.membres.map(m => m.pseudo);
   for (const n of noms) if (!amiAuSalon(n) && amiRejoint(n) && Srv.salonVu) infoLobby(amPropre(n) + (S.moi_chef ? ' a rejoint ton salon !' : ' est dans le salon.'));
   if (Lobby.amis) for (const A of Lobby.amis.slice()) if (!noms.includes(A.nom)) { amiQuitte(A.nom); if (Srv.salonVu) infoLobby('(' + amPropre(A.nom) + ' a quitté le salon.)'); }
-  Srv.salonVu = true; }
+  Srv.salonVu = true; netMaj(); }
 function srvChef() { return !Srv.on || !Srv.salon || Srv.salon.moi_chef !== false; }
 // une action du salon (inviter, rejoindre, quitter, exclure) : le message s'affiche à l'accueil, puis on relit l'état
 async function srvSalonAction(f, args, bien) { let m = ''; try { const j = await srv(f, srvMoi(args)); m = bien ? bien(j.etat) : ''; } catch (e) { m = /Could not find|PGRST202|not exist/i.test(String(e.message)) ? '(Les invitations ne sont pas encore activées sur le serveur.)' : '(Serveur injoignable : réessaie.)'; } if (m) infoLobby(m); await srvPouls(); if (!$('lob-amis').classList.contains('cache')) majAmis(); }
@@ -7620,6 +7656,7 @@ $('mq-non').addEventListener('click', () => { Son.tic(); $('lob-manque').classLi
 $('b-boutique-fermer').addEventListener('click', () => { Vue.ouvert = false; $('bq-vue').classList.add('cache'); $('lob-boutique').classList.add('cache'); });
 $('b-regles-fermer').addEventListener('click', () => $('lob-regles').classList.add('cache'));
 function retourMenu() {
+  if (Net.partie) { const P = Net.partie, j = Rr.J[0]; if (!P.fini && j && j.vivant) { netDire({ e: 'part', id: P.id }); netDire({ e: 'part', id: P.id }); } Net.partie = null; }
   if (G.mode === 'foule' && monde) monde.visible = false;
   if (G.mode === 'rr' || G.mode === 'foule') G.mode = Sauve.mode === 'royale' || Sauve.mode === 'bombe' || Sauve.mode === 'plateau' ? 'royale' : 'sniper';
   jetonTirage++; G.tirage = false; G.finMoi = false; G.xpFait = 0; arreterRecherche(); if (G.podium && G.podium.decor && G.podium.decor.parent) G.podium.decor.parent.remove(G.podium.decor); G.podium = null; G.phase = 'menu'; G.echelle = 1; G.coureurs.forEach(r => r.g.visible = false); G.balles.forEach(b => { b.vivante = false; b.m.visible = false; });
@@ -8219,9 +8256,9 @@ function rrToutesQuestions() {
 }
 // la question suivante : facile au début de la partie, puis de plus en plus dure, jusqu'à l'extrême (nq : nombre de questions déjà posées dans la partie)
 function rrPiocher(nq) {
-  const h = Math.random(), n = nq < 6 ? 1 : nq < 12 ? (h < 0.3 ? 1 : 2) : nq < 18 ? (h < 0.45 ? 2 : 3) : nq < 26 ? (h < 0.15 ? 2 : h < 0.72 ? 3 : 4) : (h < 0.3 ? 3 : 4);
+  const h = rrH(), n = nq < 6 ? 1 : nq < 12 ? (h < 0.3 ? 1 : 2) : nq < 18 ? (h < 0.45 ? 2 : 3) : nq < 26 ? (h < 0.15 ? 2 : h < 0.72 ? 3 : 4) : (h < 0.3 ? 3 : 4);
   if (!Rr.piles) Rr.piles = [[], [], [], []];
-  if (!Rr.piles[n - 1].length) Rr.piles[n - 1] = melange(rrToutesQuestions()[n - 1]);      // (un niveau épuisé : on le refait, avec de nouvelles mauvaises réponses)
+  if (!Rr.piles[n - 1].length) { const r0 = Math.random; if (Net.partie) Math.random = Net.partie.alea; try { Rr.piles[n - 1] = melange(rrToutesQuestions()[n - 1]); } finally { Math.random = r0; } }      // (partie partagée : la liste et ses mauvaises réponses sortent du hasard commun)      // (un niveau épuisé : on le refait, avec de nouvelles mauvaises réponses)
   return Rr.piles[n - 1].pop();
 }
 const Rr = { g: null, J: [], sherif: null, arme: null, barillet: null, balleM: null, feu: null, lampe: null, etat: '', t: 0, k: -1, q: null, rep: [], iBon: 0, choix: -1, bon: false, tBot: 0, botBon: false, balle: 0, cran: 0, bouts: [], file: [], v: new THREE.Vector3(), v2: new THREE.Vector3(), v3: new THREE.Vector3(), main: new THREE.Vector3(), gain: 0, fait: {}, tension: false, enMain: false, chargee: false, plan: -1, chien: null, grue: null,
@@ -8351,15 +8388,17 @@ function rrPoser(q, dt) {
   animer(q.b, o, dt);
 }
 function rrSilence() { Son.criStop(); Son.tensionStop(); Rr.tension = false; $('rr-info').classList.remove('cri'); }
-function melange(A) { for (let i = A.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [A[i], A[j]] = [A[j], A[i]]; } return A; }
+function melange(A, h = Math.random) { for (let i = A.length - 1; i > 0; i--) { const j = Math.floor(h() * (i + 1)); [A[i], A[j]] = [A[j], A[i]]; } return A; }
 function demarrerRoulette() {
   { const n8 = rrPlaces() === 8; RR_ANG = n8 ? RR_ANG8 : RR_ANG4; RR_COIN = n8 ? -Math.PI / 8 : -Math.PI / 4; RR_COIN_R = n8 ? 2.45 : 1.62; }
-  retourMenu(); construireRoulette(); if (Rr.hemi && soleil.intensity > 0) { Rr.iHemi = Rr.hemi.intensity; Rr.iSoleil = soleil.intensity; }
+  retourMenu(); Net.partie = Net.suiv; Net.suiv = null; construireRoulette(); if (Rr.hemi && soleil.intensity > 0) { Rr.iHemi = Rr.hemi.intensity; Rr.iSoleil = soleil.intensity; }
   G.mode = 'rr'; G.phase = 'rr'; G.spectateur = false; G.finMoi = false; G.xpFait = 0;
   for (const b of Rr.bouts) Rr.g.remove(b.m); Rr.bouts = [];
-  Rr.J.forEach((j, i) => { j.nom = nomDe(i); j.niv = rnd(0.4, 0.78); j.vit = rnd(0.65, 1.6); j.vivant = true; j.tombe = 0; j.b.g.rotation.set(0, j.ry, 0); j.b.g.position.set(j.x, -RR_BAS, j.z); j.b.tete.visible = !j.moi; j.b.g.visible = true; j.bouche.visible = false; j.danse = false; j.lg.visible = true; j.b.jG.mesh.visible = j.b.jD.mesh.visible = false; });
+  Rr.J.forEach((j, i) => { j.nom = nomDe(i); j.siege = i; j.humain = j.moi; j.vivant = true; j.tombe = 0; j.b.g.rotation.set(0, j.ry, 0); j.b.g.position.set(j.x, -RR_BAS, j.z); j.b.tete.visible = !j.moi; j.b.g.visible = true; j.bouche.visible = false; j.danse = false; j.lg.visible = true; j.b.jG.mesh.visible = j.b.jD.mesh.visible = false; });
+  { const P = Net.partie, N = Rr.J.length; if (P) { Rr.piles = null; Rr.file = []; }
+    for (let g = 0; g < N; g++) { const j = Rr.J[P ? (g - P.moi + N) % N : g]; if (P) { j.siege = g; j.nom = P.sieges[g].nom; j.humain = P.sieges[g].h; } j.niv = 0.4 + rrH() * 0.38; j.vit = 0.65 + rrH() * 0.95; } }
   rrSilence(); Musique.memo.mafia = 0; Rr.tMort = 0; Rr.carte = false; Rr.roulis = 0; Rr.phMort = 0; Rr.fantome = false; $('rr-sang').className = ''; Rr.tendu = false; $('rr').classList.remove('tendu', 'fini');
-  Rr.etat = 'cine1'; Rr.t = 0; Rr.k = -1; Rr.balle = Math.floor(Math.random() * CONFIG_RR.chambres); Rr.cran = 0; Rr.gain = 0; Rr.arme.visible = false; Rr.feu.visible = false;
+  Rr.etat = 'cine1'; Rr.t = 0; Rr.k = -1; Rr.balle = Math.floor(rrH() * CONFIG_RR.chambres); Rr.cran = 0; Rr.gain = 0; Rr.arme.visible = false; Rr.feu.visible = false;
   Rr.fait = {}; Rr.recharge = false; Rr.prend = false; Rr.enMain = false; Rr.chargee = false; Rr.plan = -1; Rr.aArme = 0.6; Rr.barillet.rotation.x = 0;
   Rr.ang = -2.3; Rr.ray = 3.1; Rr.va = false; Rr.arrive = false; Rr.lacet = 0; Rr.tang = -0.06; Rr.coupe = true;
   Rr.nq = 0;
@@ -8373,19 +8412,21 @@ function rrAller(ang, ray) { Rr.angBut = ang; Rr.rayBut = ray; Rr.va = true; Rr.
 function rrTourner() {
   const viv = Rr.J.filter(j => j.vivant); if (viv.length <= 1) return rrFin();
   $('rr').classList.remove('cine'); Rr.etat = 'tourne'; Rr.t = 0; Rr.tArr = -1; Rr.k = -1; Rr.fait = {}; Rr.chargee = true; Rr.enMain = true; rrAller(RR_COIN, RR_COIN_R);
-  const g = viv[Math.floor(Math.random() * viv.length)]; Rr.kProchain = Rr.J.indexOf(g); Rr.aCible = g.a;
+  const vs = viv.slice().sort((a, b) => a.siege - b.siege), g = vs[Math.floor(rrH() * vs.length)]; Rr.kProchain = Rr.J.indexOf(g); Rr.aCible = g.a;
   $('rr-tour').textContent = 'Qui commence ?'; $('rr-q').textContent = 'Le cow-boy fait tourner la bouteille...'; $('rr-rep').innerHTML = ''; $('rr-info').textContent = ''; $('rr-temps').firstChild.style.width = '100%';
 }
 function rrQuestion() {
   const j = Rr.J[Rr.k], Q = Rr.file.length ? Rr.file.pop() : rrPiocher(Rr.nq); Rr.nq = (Rr.nq || 0) + 1;
-  Rr.q = Q; Rr.rep = melange([1, 2, 3, 4]); Rr.iBon = Rr.rep.indexOf(1); Rr.choix = -2; Rr.etat = 'question'; Rr.t = 0; Rr.va = false;
-  if (!j.moi) {      // un robot répond comme une personne : il lit la question, il sait ou il hésite, chacun à sa vitesse ; les questions dures le font plus souvent tomber
-    const niv = Q.n || 1, sait = Math.random() < borne(j.niv + CONFIG_RR.robotJuste - 0.68 + (niv === 1 ? 0.14 : niv === 2 ? 0 : niv === 3 ? -0.22 : -0.36), 0.2, 0.96), lecture = 0.9 + Q[0].length * 0.022 + (Q.img ? 0.5 : 0), h = Math.random();
-    let t = lecture + (sait ? (h < 0.25 ? rnd(0.2, 0.7) : h < 0.85 ? rnd(0.7, 2.4) : rnd(2.4, 5)) : (h < 0.12 ? rnd(0.3, 0.9) : h < 0.7 ? rnd(1.5, 4) : rnd(4, 7.5))) * j.vit;
-    Rr.botBon = sait || Math.random() < 0.2;      // (il ne sait pas : il tente, et tombe parfois juste)
-    if (!sait && Math.random() < 0.06) t = CONFIG_RR.temps + 1;      // il sèche complètement : le temps s'écoule
-    else t = Math.min(t, CONFIG_RR.temps - rnd(0.15, 0.9));
-    Rr.tBot = !Rr.J[0].vivant ? Math.min(t, 1.2 + t * 0.45) : t;      // (on est éliminé et on regarde : un peu plus vif)
+  Rr.q = Q; Rr.rep = melange([1, 2, 3, 4], rrH); Rr.iBon = Rr.rep.indexOf(1); Rr.choix = -2; Rr.etat = 'question'; Rr.t = 0; Rr.va = false;
+  if (!j.moi && Net.partie && j.humain) Rr.tBot = 1e9;      // un autre vrai joueur : on attend sa réponse (voir majRoulette)
+  else if (!j.moi) {      // un robot répond comme une personne : il lit la question, il sait ou il hésite, chacun à sa vitesse ; les questions dures le font plus souvent tomber
+    const rH = (a, b) => a + rrH() * (b - a), niv = Q.n || 1, sait = rrH() < borne(j.niv + CONFIG_RR.robotJuste - 0.68 + (niv === 1 ? 0.14 : niv === 2 ? 0 : niv === 3 ? -0.22 : -0.36), 0.2, 0.96), lecture = 0.9 + Q[0].length * 0.022 + (Q.img ? 0.5 : 0), h = rrH();
+    let t = lecture + (sait ? (h < 0.25 ? rH(0.2, 0.7) : h < 0.85 ? rH(0.7, 2.4) : rH(2.4, 5)) : (h < 0.12 ? rH(0.3, 0.9) : h < 0.7 ? rH(1.5, 4) : rH(4, 7.5))) * j.vit;
+    Rr.botBon = sait || rrH() < 0.2;      // (il ne sait pas : il tente, et tombe parfois juste)
+    Rr.botFaux = (Rr.iBon + 1 + Math.floor(rrH() * 3)) % 4;      // la mauvaise réponse qu'il donnera s'il se trompe
+    if (!sait && rrH() < 0.06) t = CONFIG_RR.temps + 1;      // il sèche complètement : le temps s'écoule
+    else t = Math.min(t, CONFIG_RR.temps - rH(0.15, 0.9));
+    Rr.tBot = !Net.partie && !Rr.J[0].vivant ? Math.min(t, 1.2 + t * 0.45) : t;      // (on est éliminé et on regarde : un peu plus vif)
   }
   $('rr-tour').textContent = j.moi ? 'À toi de répondre !' : 'Au tour de ' + j.nom; $('rr-q').textContent = Q[0]; if (Q.img) { const d = document.createElement('span'); d.className = 'drap'; d.textContent = Q.img; $('rr-q').appendChild(d); }
   $('rr-rep').innerHTML = Rr.rep.map((n, i) => '<button class="btn" data-i="' + i + '"' + (j.moi ? '' : ' disabled') + '>' + Q[n] + '</button>').join('');
@@ -8395,12 +8436,13 @@ function rrQuestion() {
 function rrRepondre(i) {
   if (Rr.etat !== 'question') return;
   Rr.choix = i; Rr.bon = i === Rr.iBon; Rr.etat = 'reponse'; Rr.t = 0;
+  { const P = Net.partie, j = Rr.J[Rr.k]; if (P && j && j.moi) { const m = { e: 'rep', id: P.id, nq: Rr.nq, i }; netDire(m); setTimeout(() => netDire(m), 300); } }      // ma réponse part chez les autres (deux fois : un message perdu ne bloque personne)
   const B = $('rr-rep').children; for (let n = 0; n < B.length; n++) { B[n].disabled = true; if (n === Rr.iBon) B[n].classList.add('bon'); else if (n === i) B[n].classList.add('faux'); }
   $('rr-info').textContent = Rr.bon ? 'Bonne réponse !' : i < 0 ? 'Trop tard !' : 'Mauvaise réponse !';
   if (Rr.bon) Son.arrive(); else Son.bip(160, 0.35, 'sawtooth', 0.12, 90);
 }
 function rrFin() {
-  const g = Rr.J.find(j => j.vivant); Rr.etat = 'fin'; Rr.t = 0; Rr.k = Rr.J.indexOf(g); Rr.coupe = true;
+  const g = Rr.J.find(j => j.vivant); Rr.etat = 'fin'; Rr.t = 0; if (Net.partie) Net.partie.fini = true; Rr.k = Rr.J.indexOf(g); Rr.coupe = true;
   g.danse = true; g.lg.visible = false; g.b.jG.mesh.visible = g.b.jD.mesh.visible = true; g.b.tete.visible = true; g.bouche.visible = false; Rr.aDanse = g.a + 0.95;      // il se lève et va danser à côté de la table
   Rr.arme.visible = false; Rr.va = false; $('rr').classList.remove('cine');
   $('rr-tour').textContent = g.moi ? 'Tu es le dernier en vie !' : g.nom + ' est le dernier en vie'; $('rr-q').textContent = ''; $('rr-rep').innerHTML = ''; $('rr-info').textContent = '';
@@ -8417,7 +8459,7 @@ function rrTirer() {
   const j = Rr.J[Rr.k], pan = Rr.cran === Rr.balle; Rr.cran++; Rr.etat = 'tir'; Rr.t = 0; Rr.pan = pan; rrSilence();
   if (!pan) { $('rr-info').textContent = j.moi ? 'Clic ! Tu as eu de la chance pour cette fois.' : 'Clic ! ' + j.nom + ' a eu de la chance pour cette fois.'; Son.bruit(0.03, 0.22); Son.bip(1900, 0.02, 'square', 0.14); Son.bip(700, 0.05, 'square', 0.08); setTimeout(() => Son.bip(330, 0.5, 'sine', 0.05, 150), 450); return; }
   // pan : la tête éclate en morceaux, le corps s'effondre sur la table, le cow-boy refera tourner le revolver
-  j.vivant = false; Rr.balle = Math.floor(Math.random() * CONFIG_RR.chambres); Rr.cran = 0; Rr.feu.visible = true; G.secoue = 0.25;
+  j.vivant = false; Rr.balle = Math.floor(rrH() * CONFIG_RR.chambres); Rr.cran = 0; Rr.feu.visible = true; G.secoue = 0.25;
   const p = Rr.v.set(j.x, 1.52, j.z), O = Rr.g.position, cx = -Math.cos(j.a), cz = -Math.sin(j.a); j.b.tete.visible = false; j.bouche.visible = false;
   // une dernière pose, bras en avant : une fois le buste basculé, les mains se retrouvent à plat sur la table
   j.b.g.rotation.set(0, j.ry, 0); j.b.g.position.set(j.x, -RR_BAS, j.z);
@@ -8464,7 +8506,9 @@ function majRoulette(dt) {
   }
   else if (e === 'question') {
     $('rr-temps').firstChild.style.width = Math.max(0, 100 * (1 - Rr.t / CONFIG_RR.temps)).toFixed(1) + '%';
-    if (!j.moi && Rr.t >= Rr.tBot) { let i = Rr.iBon; if (!Rr.botBon) { do { i = Math.floor(Math.random() * 4); } while (i === Rr.iBon); } rrRepondre(i); }
+    const P = Net.partie;
+    if (P && j.humain && !j.moi) { const r = P.rep[Rr.nq]; if (r !== undefined) { if (Rr.t > 0.6) rrRepondre(r); } else if (P.absent[j.nom.toLowerCase()] ? Rr.t > 1.5 : Rr.t > CONFIG_RR.temps + 8) rrRepondre(-1); }      // un autre vrai joueur : sa réponse arrive par le réseau (parti, ou muet trop longtemps : trop tard)
+    else if (!j.moi && Rr.t >= Rr.tBot) { rrRepondre(Rr.botBon ? Rr.iBon : Rr.botFaux !== undefined ? Rr.botFaux : (Rr.iBon + 1) % 4); }
     else if (Rr.t >= CONFIG_RR.temps) rrRepondre(-1);
   }
   else if (e === 'reponse') {
