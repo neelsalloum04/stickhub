@@ -3282,8 +3282,8 @@ function construireMonde(ci) {
         if (nord) {
           const poser = (l0, l1) => {
             const w = Math.min(rnd(2.2, 3.2), l1 - l0), l = rnd(l0 + w / 2, l1 - w / 2), B = bloc(s - 0.45, s + 0.45, l - w / 2, l + w / 2, cur.y, cur.y + 2.7, 'mur');
-            if (c.helico) { B.beton = 1; habillerBeton(B); bloc(s - 3.6, s + 0.45, l - w / 2 - 0.25, l + w / 2 + 0.25, cur.y + 2.7, cur.y + 3.05, 'mur', { beton: 2 }); for (const k of [-1, 1]) { const q = pt(s - 3.4, l + k * (w / 2 + 0.05)); boite(monde, 0.16, 2.7, 0.16, 0x39405a, q.x, cur.y + 1.35, q.z); } }      // l'abri anti-missile : un toit posé sur le mur, tenu par deux poteaux
-            if (o.mobiles && Math.random() < o.mobiles) { B.amp = Math.min(l - w / 2 - l0, l1 - w / 2 - l, 2.2); B.vit = rnd(0.7, 1.3); B.ph = rnd(0, 6); B.cx = (B.x0 + B.x1) / 2; B.dw = w / 2; G.mobiles.push(B); }
+            if (c.helico) { B.beton = 1; habillerBeton(B); B.toit = bloc(s - 3.6, s + 0.45, l - w / 2 - 0.25, l + w / 2 + 0.25, cur.y + 2.7, cur.y + 3.05, 'mur', { beton: 2 }); B.poteaux = []; for (const k of [-1, 1]) { const q = pt(s - 3.4, l + k * (w / 2 + 0.05)); B.poteaux.push(boite(monde, 0.16, 2.7, 0.16, 0x39405a, q.x, cur.y + 1.35, q.z)); } }      // l'abri anti-missile : un toit posé sur le mur, tenu par deux poteaux
+            if (o.mobiles && Math.random() < o.mobiles) { B.amp = Math.min(l - w / 2 - l0, l1 - w / 2 - l, 2.2); B.vit = rnd(0.7, 1.3); B.ph = rnd(0, 6); B.cx = (B.x0 + B.x1) / 2; B.dw = w / 2; if (B.toit) { B.amp = Math.max(0.4, B.amp - 0.3); const R = B.toit; R.dx = (R.x0 + R.x1) / 2 - B.cx; R.dw = (R.x1 - R.x0) / 2; for (const m of B.poteaux) m.userData.dx = m.position.x - B.cx; } G.mobiles.push(B); }      // (abri anti-missile mobile : le toit et ses deux poteaux bougent avec le mur. Avant, le mur glissait seul et sortait de dessous son toit, avec des couleurs qui clignotaient là où les deux se touchaient)
             return B;
           };
           const murs = Math.random() < 0.6 ? [poser(-W / 2 + 0.3, -0.9), poser(0.9, W / 2 - 0.3)] : [poser(-W / 2 + 0.9, W / 2 - 0.9)];
@@ -6357,7 +6357,7 @@ function miseAJour(dt) {
   G.t += dt;
   if (G.phase === 'rr') { majRoulette(dt); return; }      // la roulette russe a sa propre petite scène
   if (G.phase === 'foule') { majFoule(dt); return; }
-  for (const B of G.mobiles) { const x = B.cx + Math.sin(G.t * B.vit + B.ph) * B.amp; B.x0 = x - B.dw; B.x1 = x + B.dw; B.m.position.x = x; }
+  for (const B of G.mobiles) { const x = B.cx + Math.sin(G.t * B.vit + B.ph) * B.amp; B.x0 = x - B.dw; B.x1 = x + B.dw; B.m.position.x = x; if (B.toit) { const R = B.toit, rx = x + R.dx; R.x0 = rx - R.dw; R.x1 = rx + R.dw; R.m.position.x = rx; for (const m of B.poteaux) m.position.x = x + m.userData.dx; } }
   for (const d of G.disques) { d.a = (d.a || 0) + d.w * dt; d.m.rotation.y = -d.a; }
   for (const b of G.balais) { b.a += b.w * dt; b.m.rotation.y = -b.a; }
   for (const k of G.rouleurs) {
