@@ -5658,7 +5658,7 @@ function contacts(dt) {
 }
 
 /* ---------- l'hélicoptère de secours : il repêche celui qui tombe et le redépose juste avant l'obstacle qu'il a raté ---------- */
-const DUREE_HELICO = 2.3;
+const DUREE_HELICO = 0.7;      // temps avant de réapparaître après une chute (plus d'hélicoptère de secours : on revient directement sur la carte)
 function helico() {
   const g = new THREE.Group();
   forme(g, geoBoule, 0xffc531, 0, 0, 0, 1.25, 1.0, 1.0); forme(g, geoBoule, 0x8ff3ff, 0.55, 0.12, 0, 0.75, 0.68, 0.8);
@@ -5696,24 +5696,14 @@ function secourir(r) {
   }
   if (D.n >= 0) { r.ia.n = D.n; r.ia.etat = 'va'; r.ia.contourne = 0; r.ia.cacher = false; } r.ia.tN = 0; r.ia.air = false;
   if (G.sim) return;
-  if (!r.helico) { r.helico = helico(); monde.add(r.helico); r.mainH = new THREE.Vector3(); }
-  r.helico.visible = true; r.heliT = 0; r.helico.rotation.z = 0; r.g.visible = true; r.g.rotation.set(0, Math.atan2(D.x - r.x, D.z - r.z), 0);
-  if (r.joueur) Son.helico();
+  r.g.visible = false; r.g.rotation.set(0, r.g.rotation.y, 0);      // il disparaît, puis réapparaît au point de reprise
 }
 function porter(r, dt) {
   const D = r.depot; r.chute -= dt;
-  const u = borne(1 - r.chute / DUREE_HELICO, 0, 1), e = u * u * (3 - 2 * u);
-  const lis = v => { v = borne(v, 0, 1); return v * v * (3 - 2 * v); }, ea = lis(u / 0.32), eb = lis((u - 0.26) / 0.5), ec = lis((u - 0.74) / 0.26);      // il monte, il survole, il redescend
-  const hx = D.x0 + (D.x1 - D.x0) * eb, hz = D.z0 + (D.z1 - D.z0) * eb, hy = D.y0 + 3.2 + (D.H - D.y0 - 3.2) * ea - (D.H - D.y1 - 4.6) * ec;
-  r.x = hx; r.z = hz; r.y = hy - 3.05; r.ySol = D.y1;
-  if (!G.sim) {
-    const h = r.helico; h.position.set(hx, hy, hz); h.rotation.y = Math.atan2(-(D.z1 - D.z0), D.x1 - D.x0); h.userData.rotor.rotation.y += 40 * dt; h.userData.queue.rotation.z += 30 * dt;
-    r.g.position.set(r.x, r.y + Math.sin(G.t * 7) * 0.06, r.z); r.g.rotation.z = Math.sin(G.t * 5) * 0.25;
-    r.mainH.set(hx, hy - 1.25, hz); r.main = r.mainH; poser(r, dt); r.main = null;
-  }
+  r.x = D.x1; r.z = D.z1; r.y = D.y1 + 1.5; r.ySol = D.y1;      // déjà au point de reprise (la caméra du joueur y glisse pendant l'attente)
   if (r.chute <= 0) {      // lâché juste au-dessus du sol
     r.x = D.x1; r.z = D.z1; r.y = D.y1 + 1.5; r.vx = r.vy = r.vz = 0; r.immun = 0.7; r.sur = { x: D.x1, y: D.y1, z: D.z1 }; r.sur2 = null; r.surT = 0;
-    if (!G.sim) { r.g.rotation.z = 0; r.heliT = 1.2; }
+    if (!G.sim) { r.g.rotation.z = 0; r.g.visible = true; r.g.position.set(r.x, r.y, r.z); if (r.joueur) Son.tic(); }
   }
 }
 
