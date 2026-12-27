@@ -787,7 +787,7 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 #menu #lob-haut .pieces>.piece{width:19px;height:19px}
 #menu #b-amis{font-size:14px;padding:3px 7px;border-radius:13px}
 #menu #lob-bas .lob-carte{flex-basis:262px;padding:6px 8px;gap:4px;border-radius:15px}
-#menu #lob-mode-img{height:68px;bottom:calc(100% + 9px);border-radius:15px}
+#menu #lob-mode-img{height:auto;aspect-ratio:860/392;bottom:calc(100% + 9px);border-radius:15px}      /* le cadre a la forme de l'image (2026-12-27 : en bande de 68 px, l'image de l'hélicoptère était rognée et n'avait plus de sens) */
 #menu #lob-mode-nom{font-size:18px}
 #menu #lob-bas #b-jouer{min-height:42px;font-size:23px}
 #menu #lob-bas .groupe .btn{min-height:32px;font-size:13px;padding:3px 8px}
@@ -798,6 +798,7 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 #menu #lob-bas #b-roue{min-height:40px;font-size:15px;padding:3px 11px 3px 7px;gap:6px}
 #menu #lob-bas #b-roue svg{width:24px;height:24px}
 }
+@media (max-height:460px){#menu #lob-mode-img{height:auto;aspect-ratio:860/392}}      /* tout téléphone couché : le cadre de l'image du mode a la forme de l'image */
 /* cartes des modes : le texte se règle sur la largeur de la carte (demande du user, 2026-12-27 : sur téléphone, six cartes étroites coupaient les titres) */
 .cm-carte{container-type:inline-size}
 .cm-pied b{font-size:clamp(12px,12cqw,30px);-webkit-text-stroke-width:clamp(3px,2cqw,5px);max-width:100%;overflow-wrap:break-word}
