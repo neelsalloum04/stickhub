@@ -8039,7 +8039,27 @@ $('pm-visee').addEventListener('click', e => { const b = e.target.closest('[data
 // L'écran d'ouverture : langue, pseudo, mail et mot de passe (demande du user, 2026-12-28 : le compte se crée dès l'ouverture).
 // « J'ai déjà un compte » le change en écran de connexion ; « Jouer sans compte » reste possible (Apple refuse les jeux qui obligent à s'inscrire).
 // Sans serveur (artifact), il ne reste que la langue et le pseudo.
-const HEROS_BV = [['viking', 0x2ecc71], ['dragon', 0xff8a1f], ['samourai', 0xff3b47]];      // les trois personnages à côté du formulaire (gauche, droite, milieu)
+/* Les trois personnages de l'écran de compte (gauche, droite, milieu) : photographiés exprès en grand (864 x 1200, ils sont affichés énormes),
+   chacun avec sa pose et son expression (demande du user, 2026-12-28 : « que ce soit marrant »). Pas de bouche : tout passe par les yeux, les sourcils, la tête et les bras.
+   yeux : [largeur, hauteur] de l'œil gauche puis du droit ; sourcils : angle (positif = inquiet, négatif = fâché), 0 = pas de sourcils. */
+const HEROS_BV = [
+  { skin: 'clown', coul: 0xffd23f, yeux: [[1.5, 1.6], [1.5, 1.6]], sourcils: 0.4, ry: 0.42,      // le clown paniqué : les bras en l'air, les yeux tout ronds
+    pose: { hip: 0.86, g: [-0.2, 0], d: [0.2, 0.05], lean: -0.14, mD: [0.56, 2.02, 0.12], mG: [-0.56, 2.02, 0.12], tete: [-0.16, 0, 0.1] } },
+  { skin: 'licorne', coul: 0xff6fb5, yeux: [[1.25, 0.16], [1.25, 1.3]], sourcils: 0, ry: -0.42,      // la licorne qui fait un clin d'œil, une main qui salue
+    pose: { hip: 0.85, g: [-0.14, 0], d: [0.16, 0], lean: 0, roul: 0.2, mD: [0.3, 0.95, 0.1], mG: [-0.6, 1.86, 0.2], tete: [0, 0.1, -0.3] } },
+  { skin: 'samourai', coul: 0xff3b47, yeux: [[1.2, 0.5], [1.2, 0.5]], sourcils: 0, ry: 0,      // le samouraï grognon : poings sur les hanches, sourcils froncés, menton baissé
+    pose: { hip: 0.85, g: [-0.24, 0], d: [0.24, 0], lean: 0.05, mD: [0.3, 0.96, 0.1], mG: [-0.3, 0.96, 0.1], tete: [0.16, 0, 0] } }];
+function photoHeros(H) {
+  try { const S = SKINS.find(S => S.id === H.skin); if (!S) return '';
+    if (!renduPhoto) { renduPhoto = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); renduPhoto.setPixelRatio(1); renduPhoto.setClearColor(0, 0); renduPhoto.outputEncoding = rendu.outputEncoding; renduPhoto.toneMapping = rendu.toneMapping; }
+    const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 864 / 1200, 0.1, 50); renduPhoto.setSize(864, 1200, false);
+    sc.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.85)); const so = new THREE.DirectionalLight(0xffffff, 0.75); so.position.set(2, 4, 3); sc.add(so);
+    const b = bonhomme(H.coul, false, S.id), o = _O; sc.add(b.g); b.g.rotation.y = H.ry; POSES.bv = H.pose;
+    o.r = null; o.mode = 'sol'; o.t = 1.3; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = 0; o.aimY = undefined; o.regP = 0;
+    for (let i = 0; i < 40; i++) { poseFiere(b, o, 'bv'); animer(b, o, 0.05); } poseTete(b, 'bv'); delete POSES.bv;
+    b.yeux.forEach((y, i) => { y.scale.set(H.yeux[i][0], H.yeux[i][1], 1); if (H.sourcils) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.034, 0.03), matOeilNoir); t.position.set(y.position.x, y.position.y + 0.075 + 0.05 * H.yeux[i][1], y.position.z + 0.035); t.rotation.z = -Math.sign(y.position.x) * H.sourcils; b.tete.add(t); } });
+    cadrer(cam, sc); renduPhoto.render(sc, cam); return renduPhoto.domElement.toDataURL('image/png');
+  } catch (e) { console.warn('heros', e); return ''; } }
 function bienvenue() { let choisie = '', entrer = false, occupe = false; try { choisie = localStorage.getItem('stickhub-langue') ? Langue : ''; } catch (e) {}
   const P = $('lob-bienvenue'), AIDE = '(Choisis ta langue)', info = t => { $('bv-info').textContent = t; $('bv-info').classList.toggle('doux', t === AIDE || t === '(Connexion...)'); };
   let garde = {}; try { garde = JSON.parse(sessionStorage.getItem('stickhub-bv') || '{}'); sessionStorage.removeItem('stickhub-bv'); } catch (e) {}      // changer de langue recharge le jeu : on garde ce qui était déjà écrit
@@ -8053,7 +8073,7 @@ function bienvenue() { let choisie = '', entrer = false, occupe = false; try { c
   const inscrirePseudo = async n => { prendre(n); for (let i = 0; Srv.occupe && i < 40; i++) await new Promise(r => setTimeout(r, 200)); await srvCompte();      /* le pseudo d'abord : s'il est pris, on le dit avant de créer le compte */
     if (Srv.etat === 'pris') { info('(Ce pseudo est déjà pris : choisis-en un autre.)'); return false; } if (Srv.etat !== 'ok') { info('(Serveur injoignable : vérifie ta connexion.)'); return false; } return true; };
   const lancer = async fn => { if (occupe) return; Son.init(); Son.tic(); occupe = true; maj(); try { await fn(); } catch (e) { info(compteErreur(e)); } occupe = false; maj(); };
-  maj(); $('bv-pseudo').value = garde.p || Sauve.pseudo || ''; $('bv-mail').value = garde.m || ''; setTimeout(() => { $('bv-heros').innerHTML = HEROS_BV.map(([id, c]) => { const S = SKINS.find(S => S.id === id); return S ? '<span><img alt="" src="' + photoSkin(S, c) + '"></span>' : ''; }).join(''); }, 0);      /* après la fin du démarrage, encore derrière l'écran de chargement */
+  maj(); $('bv-pseudo').value = garde.p || Sauve.pseudo || ''; $('bv-mail').value = garde.m || ''; setTimeout(() => { $('bv-heros').innerHTML = HEROS_BV.map(H => { const u = photoHeros(H); return u ? '<span><img alt="" src="' + u + '"></span>' : ''; }).join(''); }, 0);      /* après la fin du démarrage, encore derrière l'écran de chargement */
   P.classList.remove('cache');
   for (const [b, v] of [['bv-t-creer', false], ['bv-t-entrer', true]]) $(b).onclick = () => { if (occupe || entrer === v) return; Son.init(); Son.tic(); entrer = v; info(''); maj(); };      // les deux onglets : créer un compte, ou se connecter
   $('bv-sans').onclick = () => lancer(async () => { entrer = false; maj(); const n = pseudoOk(); if (!n) return; info('(Connexion...)'); if (!await inscrirePseudo(n) && Srv.etat === 'pris') return; fin(); });      /* serveur en panne : on peut quand même jouer */
