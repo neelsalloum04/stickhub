@@ -318,7 +318,71 @@ div#lob-boutique{flex-direction:column;align-items:stretch;justify-content:flex-
 #b-amis:active{transform:translateY(2px);box-shadow:0 2px 0 var(--encre)}
 #b-musique{display:flex;align-items:center;justify-content:center;width:48px;min-height:48px;padding:0;border-radius:18px;flex:none;margin:0 auto 0 0;background:linear-gradient(#8fd0ff,#4aa3f0);box-shadow:0 4px 0 var(--encre),inset 0 -5px 0 #1f6fc055,inset 0 3px 0 #fff7}
 #b-musique svg{width:28px;height:28px}
-/* les paramètres et l'écran de bienvenue (2026-12-28) : une ligne par réglage, le nom à gauche, le choix à droite */
+/* ---------- le chargement et l'écran de compte (2026-12-28) : le même décor (ciel, rayons, colline), pour passer de l'un à l'autre sans coupure ----------
+   Le chargement est en style pur et n'anime que des « transform » : il continue de bouger pendant que le téléphone prépare le jeu. */
+#ecran-charge,#lob-bienvenue{background:linear-gradient(#3f8dff 0%,#7cc4ff 62%,#bfe6ff 100%);overflow:hidden}
+#ecran-charge{position:fixed;inset:0;z-index:9000;transition:opacity .35s}
+#ecran-charge.part{opacity:0;pointer-events:none}
+.ch-rayons{position:absolute;left:50%;top:44%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;background:repeating-conic-gradient(#ffffff24 0 10deg,#fff0 10deg 20deg);animation:chtourne 60s linear infinite}
+.ch-sol{position:absolute;left:-15%;right:-15%;bottom:-34%;height:58%;border-radius:50% 50% 0 0/62% 62% 0 0;background:linear-gradient(#55cf6b,#2f9f54);border-top:5px solid var(--encre)}
+.ch-titre{font:400 92px/1 var(--titre);color:#fff;letter-spacing:2px;-webkit-text-stroke:14px var(--encre);paint-order:stroke fill;filter:drop-shadow(0 7px 0 var(--encre))}
+.ch-titre em{font-style:normal;color:var(--soleil)}
+#ecran-charge .ch-titre{position:absolute;left:0;right:0;top:15%;text-align:center;opacity:0;transform:scale(.7);transition:opacity .15s,transform .35s cubic-bezier(.3,1.7,.5,1)}
+#ecran-charge.titre .ch-titre{opacity:1;transform:none}
+.ch-piste{position:absolute;left:50%;bottom:17%;width:min(74vw,560px);margin-left:max(-37vw,-280px)}
+.ch-barre{height:24px;border:4px solid var(--encre);border-radius:14px;background:#2c3658;overflow:hidden;box-shadow:0 5px 0 var(--encre)}
+.ch-barre u{display:block;width:100%;height:100%;border-radius:8px;background:linear-gradient(#ffe88a,#ffb51f);transform:translateX(-96%);transition:transform .6s ease-out}
+.ch-cours{position:absolute;left:0;right:0;bottom:21px;height:0;transform:translateX(4%);transition:transform .6s ease-out}
+.ch-bon{position:absolute;left:-24px;bottom:0;width:48px;height:76px;animation:chsaut .21s ease-in-out infinite alternate}
+.ch-bon i{position:absolute;box-sizing:border-box;border:3px solid var(--encre);background:#ff4d5e;border-radius:7px}
+.ch-bon .tt{left:12px;top:0;width:30px;height:30px;border-radius:50%;z-index:3}
+.ch-bon .tt::before,.ch-bon .tt::after{content:"";position:absolute;top:7px;width:7px;height:9px;border-radius:50%;background:#fff}
+.ch-bon .tt::before{left:9px}.ch-bon .tt::after{left:17px}
+.ch-bon .co{left:18px;top:25px;width:13px;height:27px;transform:rotate(9deg);z-index:2}
+.ch-bon .m{width:12px;height:23px;transform-origin:50% 5px;animation:chpas .42s ease-in-out infinite alternate}
+.ch-bon .m i{left:-3px;top:13px;width:12px;height:21px;transform-origin:50% 5px;animation:chplie .42s ease-in-out infinite alternate}
+.ch-bon .j{left:17px;top:43px}.ch-bon .b{left:18px;top:28px}
+.ch-bon .b i{transform:rotate(-80deg);animation:none}
+.ch-bon .loin{animation-direction:alternate-reverse;z-index:1;background:#c92f43}.ch-bon .loin i{animation-direction:alternate-reverse;background:#c92f43}
+.ch-bon .b:not(.loin){z-index:4;animation-direction:alternate-reverse}.ch-bon .b.loin{animation-direction:alternate}
+.ch-but{position:absolute;right:-9px;bottom:27px;width:5px;height:66px;background:var(--encre);border-radius:3px}
+.ch-but::after{content:"";position:absolute;left:4px;top:2px;width:38px;height:26px;border:3px solid var(--encre);background:repeating-conic-gradient(#fff 0 25%,#1b2235 0 50%) 0 0/13px 13px}
+@keyframes chtourne{to{transform:rotate(360deg)}}
+@keyframes chsaut{to{transform:translateY(-5px)}}
+@keyframes chpas{from{transform:rotate(-52deg)}to{transform:rotate(46deg)}}
+@keyframes chplie{from{transform:rotate(14deg)}to{transform:rotate(74deg)}}
+#lob-bienvenue{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,46px);padding:8px max(18px,env(safe-area-inset-right)) 8px max(18px,env(safe-area-inset-left));pointer-events:auto}
+#bv-gauche{position:relative;flex:0 1 390px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#bv-gauche .ch-titre{font-size:clamp(40px,8vw,74px);-webkit-text-stroke-width:12px;white-space:nowrap}
+#bv-heros{position:relative;width:100%;height:min(58vh,330px);margin-top:4px}
+#bv-heros img{position:absolute;bottom:0;height:86%;left:50%;transform:translateX(-50%);filter:drop-shadow(0 5px 0 #1b223540);animation:bvvit 2.6s ease-in-out infinite;transform-origin:50% 100%}
+#bv-heros img:nth-child(1){left:20%;animation-delay:-.9s}#bv-heros img:nth-child(2){left:80%;animation-delay:-1.7s}#bv-heros img:nth-child(3){height:100%}
+@keyframes bvvit{0%,100%{transform:translateX(-50%) scaleY(1)}50%{transform:translateX(-50%) scaleY(1.025)}}
+#bv-carte{position:relative;flex:0 1 400px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:7px;padding:13px 18px 9px;margin:8px;background:var(--papier);border:4px solid var(--encre);border-radius:26px;box-shadow:0 0 0 4px var(--soleil),0 0 0 8px var(--encre),0 13px 0 4px #1b223566;animation:dcpop .45s cubic-bezier(.3,1.5,.5,1) both}
+#bv-carte h2{font-size:29px;text-align:center}
+#bv-info{margin:0;min-height:17px;font-size:13px;line-height:17px;text-align:center;color:#c2283a}
+#bv-info.doux{color:#5b6377}
+#bv-langue{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#lob-bienvenue #bv-langue .btn{min-height:36px;padding:3px 4px;font-size:15px}
+#lob-bienvenue.sanslangue #bv-langue .btn{animation:bvappel 1.1s ease-in-out infinite}
+@keyframes bvappel{50%{background:#ffe9a3}}
+.bv-champ{position:relative;display:block}
+.bv-champ svg{position:absolute;left:11px;top:50%;width:22px;height:22px;margin-top:-11px;pointer-events:none}
+.bv-champ input{width:100%;height:42px;border:3px solid var(--encre);border-radius:14px;padding:0 12px 0 42px;font:600 16px var(--texte);color:var(--encre);background:#fff;pointer-events:auto;outline:0;box-shadow:inset 0 3px 0 #1b22350f}
+.bv-champ input::placeholder{color:#8b93a7;opacity:1}
+.bv-champ input:focus{border-color:var(--ciel);box-shadow:0 0 0 3px #3d8bff40}
+#lob-bienvenue #bv-oui{min-height:50px;font-size:23px;color:#fff;-webkit-text-stroke:5px var(--encre);paint-order:stroke fill;background:linear-gradient(#5cf08a,#1fae50)}
+#lob-bienvenue #bv-oui:disabled{filter:grayscale(1);opacity:.5}
+#bv-bas{display:flex;justify-content:space-between;gap:10px}
+#lob-bienvenue #bv-bas button{border:0;background:none;padding:6px 2px;font:800 14px var(--texte);color:#2466d6;text-decoration:underline;text-underline-offset:3px;pointer-events:auto}
+#lob-bienvenue #bv-bas #bv-sans{color:#5b6377}
+#bv-bas button:disabled{opacity:.45}
+#lob-bienvenue.simple .bv-cpt,#lob-bienvenue.entrer #bv-l-pseudo{display:none}
+@media (max-height:460px){#bv-carte{gap:5px;padding:9px 18px 5px}#bv-carte h2{font-size:26px}.bv-champ input{height:39px}#lob-bienvenue #bv-oui{min-height:46px;font-size:21px}}
+@media (max-width:560px){#bv-gauche{display:none}#ecran-charge .ch-titre{font-size:58px;top:24%}}
+@media (max-height:460px){#ecran-charge .ch-titre{top:13%;font-size:84px}}
+@media (prefers-reduced-motion:reduce){.ch-rayons,#bv-heros img,#bv-carte{animation:none}}
+/* les paramètres (2026-12-28) : une ligne par réglage, le nom à gauche, le choix à droite */
 #lob-compte{position:absolute;inset:0;z-index:32;display:flex;align-items:center;justify-content:center;padding:12px;background:#1b2235dd;pointer-events:auto}
 #lob-compte .panneau{width:min(520px,100%);gap:8px;padding:14px 18px}
 #lob-compte h2,#lob-compte p{margin:0}
@@ -328,9 +392,8 @@ div#lob-boutique{flex-direction:column;align-items:stretch;justify-content:flex-
 #cp-info{min-height:1.2em;text-align:center;color:#c2283a}
 #cp-supprimer{color:#c2283a}
 @media (max-height:460px){#lob-compte .panneau{gap:5px;padding:9px 16px}#lob-compte h2{font-size:22px}}
-#lob-param,#lob-bienvenue{position:absolute;inset:0;z-index:31;display:flex;align-items:center;justify-content:center;padding:12px;background:#1b2235cc;pointer-events:auto}
-#lob-bienvenue{z-index:40;background:radial-gradient(circle at 50% 40%,#2a3a78f2,#0a0d1cfa 80%)}
-#lob-param .panneau,#lob-bienvenue .panneau{width:min(520px,100%);gap:9px;padding:14px 18px}
+#lob-param{position:absolute;inset:0;z-index:31;display:flex;align-items:center;justify-content:center;padding:12px;background:#1b2235cc;pointer-events:auto}
+#lob-param .panneau{width:min(520px,100%);gap:9px;padding:14px 18px}
 .pm-ligne{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
 .pm-ligne>b{font:400 17px var(--titre);color:var(--encre);white-space:nowrap}
 .pm-choix{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -340,15 +403,7 @@ div#lob-boutique{flex-direction:column;align-items:stretch;justify-content:flex-
 .pm-inter{width:62px;height:34px;border-radius:20px;border:3px solid var(--encre);background:#c4cbdb;padding:0;position:relative;cursor:pointer;flex:none;pointer-events:auto}
 .pm-inter i{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--encre);box-sizing:border-box;transition:left .15s}
 .pm-inter.oui{background:#3ddc84}.pm-inter.oui i{left:30px}
-#bv-pseudo{width:190px;min-height:38px;border:3px solid var(--encre);border-radius:13px;padding:2px 10px;font:400 17px var(--titre);color:var(--encre);background:#fff;text-align:center;pointer-events:auto}
-#bv-mail,#bv-mdp{width:250px;min-height:38px;border:3px solid var(--encre);border-radius:13px;padding:2px 10px;font:600 15px system-ui,sans-serif;color:var(--encre);background:#fff;pointer-events:auto}
-input#bv-pseudo{width:250px}
-#bv-bas{justify-content:center}
-#lob-bienvenue.simple .bv-cpt,#lob-bienvenue.entrer #bv-l-pseudo{display:none}
-#bv-info{margin:0;min-height:1.2em;text-align:center;color:#c2283a}
-#lob-bienvenue #bv-oui{background:linear-gradient(#4be39a,#27c27a)}
-#bv-oui:disabled{filter:grayscale(1);opacity:.55}
-@media (max-height:460px){#lob-param .panneau,#lob-bienvenue .panneau{gap:5px;padding:9px 16px}.pm-ligne{min-height:35px}#lob-param h2,#lob-bienvenue h2{margin:0;font-size:22px}}
+@media (max-height:460px){#lob-param .panneau{gap:5px;padding:9px 16px}.pm-ligne{min-height:35px}#lob-param h2{margin:0;font-size:22px}}
 #b-musique .croix{display:none}
 #b-musique.non{background:linear-gradient(#c4cbdb,#8f98ad)}
 #b-musique.non .croix{display:inline}
@@ -941,6 +996,18 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 </style>
 </head>
 <body>
+<div id="ecran-charge"><i class="ch-rayons"></i><i class="ch-sol"></i><div class="ch-titre">Stick<em>Hub</em></div>
+<div class="ch-piste"><div class="ch-barre"><u id="ch-u"></u></div><i class="ch-but"></i><div class="ch-cours" id="ch-c"><div class="ch-bon"><i class="m b loin"><i></i></i><i class="m j loin"><i></i></i><i class="m j"><i></i></i><i class="co"></i><i class="tt"></i><i class="m b"><i></i></i></div></div></div></div>
+<script>
+/* L'avancée du chargement : chargeVa(pourcentage, durée). Le téléchargement avance doucement jusqu'à 60 ; la suite est menée par chargerTout(), en bas du jeu. */
+var Charge = { fini: false, file: [], debut: Date.now() };
+function chargeVa(p, s) { var u = document.getElementById('ch-u'), c = document.getElementById('ch-c'); if (!u) return; u.style.transitionDuration = c.style.transitionDuration = (s || 0.5) + 's'; u.style.transform = 'translateX(' + (p - 100) + '%)'; c.style.transform = 'translateX(' + p + '%)'; }
+function chargeFin() { if (Charge.fini) return; Charge.fini = true; var e = document.getElementById('ecran-charge'); if (e) { e.classList.add('part'); setTimeout(function () { e.remove(); }, 400); } Charge.file.forEach(function (f) { f(); }); Charge.file = []; }
+function apresCharge(f) { if (Charge.fini) f(); else Charge.file.push(f); }      // ce qui doit attendre que l'accueil soit visible (pop-up...)
+if (location.hash === '#test' && !/[?&]charge=1/.test(location.search)) { document.getElementById('ecran-charge').remove(); Charge.fini = true; } else { requestAnimationFrame(function () { requestAnimationFrame(function () { chargeVa(60, 5); }); }); }
+(function () { var t = function () { var e = document.getElementById('ecran-charge'); if (e) e.classList.add('titre'); }; if (document.fonts) document.fonts.load("20px 'Luckiest Guy'").then(t, t); setTimeout(t, 2500); })();      // le titre attend sa police (2,5 s au plus)
+addEventListener('load', function () { setTimeout(chargeFin, 9000); });      // sécurité : on n'est jamais bloqué sur cet écran
+</script>
 <!-- Le jeu se joue à l'horizontale, obligatoirement : sur un téléphone tenu debout, cet écran recouvre tout tant qu'on ne l'a pas tourné -->
 <div id="tourne"><div id="tourne-tel"><i></i></div><h2>Tourne ton téléphone</h2><p>(Le jeu se joue à l'horizontale.)</p></div>
 <canvas id="c"></canvas>
@@ -1075,16 +1142,18 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
     <p class="aide" id="cp-info"></p>
     <div class="pm-choix" id="cp-bas"><button class="btn" id="cp-supprimer">Supprimer mon compte</button><button class="btn" id="cp-fermer">Fermer</button></div>
   </div></div>
-  <div id="lob-bienvenue" class="cache"><div class="panneau">
-    <h2 id="bv-titre">Bienvenue !</h2>
-    <div class="pm-ligne"><b>Choisis ta langue</b><span class="pm-choix" id="bv-langue"></span></div>
-    <div class="pm-ligne" id="bv-l-pseudo"><b>Ton pseudo</b><input id="bv-pseudo" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-    <div class="pm-ligne bv-cpt"><b>Ton mail</b><input id="bv-mail" type="email" maxlength="80" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
-    <div class="pm-ligne bv-cpt"><b>Mot de passe</b><input id="bv-mdp" type="password" maxlength="60" autocomplete="new-password"></div>
-    <p class="aide" id="bv-info"></p>
-    <button class="btn vert" id="bv-oui">Commencer</button>
-    <div class="pm-choix bv-cpt" id="bv-bas"><button class="btn" id="bv-deja">J'ai déjà un compte</button><button class="btn" id="bv-sans">Jouer sans compte</button></div>
-  </div></div>
+  <div id="lob-bienvenue" class="cache"><i class="ch-rayons"></i><i class="ch-sol"></i>
+    <div id="bv-gauche"><div class="ch-titre">Stick<em>Hub</em></div><div id="bv-heros"></div></div>
+    <div id="bv-carte">
+      <h2 id="bv-titre">Bienvenue !</h2>
+      <p id="bv-info"></p>
+      <div class="pm-choix" id="bv-langue"></div>
+      <label class="bv-champ" id="bv-l-pseudo"><svg viewBox="0 0 24 24" fill="none" stroke="#1b2235" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.500" r="4.300" fill="#ffd23f"/><path d="M4 21c.6-5 3.600-7.300 8-7.300s7.400 2.300 8 7.300z" fill="#ffd23f"/></svg><input id="bv-pseudo" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ton pseudo" aria-label="Ton pseudo"></label>
+      <label class="bv-champ bv-cpt"><svg viewBox="0 0 24 24" fill="none" stroke="#1b2235" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="5" width="19" height="14.500" rx="3" fill="#8fd0ff"/><path d="M3.500 7l8.500 6.500L20.500 7"/></svg><input id="bv-mail" type="email" maxlength="80" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Ton mail" aria-label="Ton mail"></label>
+      <label class="bv-champ bv-cpt"><svg viewBox="0 0 24 24" fill="none" stroke="#1b2235" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.500 10.500V7.300a4.500 4.500 0 0 1 9 0v3.200"/><rect x="4" y="10.500" width="16" height="11" rx="3" fill="#ff8fa0"/><path d="M12 15v2.500"/></svg><input id="bv-mdp" type="password" maxlength="60" autocomplete="new-password" placeholder="Mot de passe" aria-label="Mot de passe"></label>
+      <button class="btn" id="bv-oui">Commencer</button>
+      <div class="bv-cpt" id="bv-bas"><button id="bv-deja">J'ai déjà un compte</button><button id="bv-sans">Jouer sans compte</button></div>
+    </div></div>
   <div id="lob-regles" class="cache"><div class="panneau">
     <h2 id="lob-regles-titre">Règles</h2>
     <p class="regle" id="regle"></p>
@@ -7725,7 +7794,7 @@ function dcTextes(encore) { const D = $('lob-decouvre'); D.classList.toggle('enc
 function proposerEncore() { if ($('lob-roue').classList.contains('cache') || Roue.tourne || Roue.pubT || etatRoue().gratuit) return; if (!$('dc-lots').innerHTML) { const v = Sauve.vuRoue; decouvrirRoue(true); Sauve.vuRoue = v; } dcTextes(true); const C = $('dc-carte'); C.style.animation = 'none'; void C.offsetWidth; C.style.animation = ''; $('lob-decouvre').classList.remove('cache'); Son.arrive(); }
 $('dc-non').addEventListener('click', () => { Son.init(); Son.tic(); $('lob-decouvre').classList.add('cache'); });
 $('dc-oui').addEventListener('click', () => { const encore = $('lob-decouvre').classList.contains('encore'); $('lob-decouvre').classList.add('cache'); if (encore) $('ro-tourner').click(); else $('b-roue').click(); });      /* encore : lance la pub puis le tirage, comme le bouton du tirage */
-setTimeout(() => { if (G.phase === 'menu' && !G.tirage && !G.recherche && $('lob-bienvenue').classList.contains('cache')) decouvrirRoue(); }, 900);
+apresCharge(() => setTimeout(() => { if (G.phase === 'menu' && !G.tirage && !G.recherche && $('lob-bienvenue').classList.contains('cache')) decouvrirRoue(); }, 900));
 $('b-roue').addEventListener('click', () => { Son.init(); Son.tic(); $('lob-roue').classList.remove('cache'); if (!Roue.tourne) { $('ro-gain').innerHTML = ''; poserBande(14, -1); const B = $('ro-bande'); B.style.transform = 'translateX(' + (-(B.scrollWidth - $('ro-fenetre').clientWidth) / 2).toFixed(0) + 'px)'; } majRoue(); });
 $('ro-fermer').addEventListener('click', () => { if (Roue.pubT) return; Son.tic(); $('lob-roue').classList.add('cache'); majRoue(); });
 $('br-gratuit').classList.toggle('cache', !etatRoue().gratuit);
@@ -7804,7 +7873,7 @@ $('cp-supprimer').addEventListener('click', async () => { Son.init(); Son.tic();
   clearTimeout(Compte.t); Compte.s = null; try { localStorage.removeItem('stickhub-compte'); localStorage.removeItem('sniper-contre-dix'); } catch (e) {} location.reload(); });
 if (Compte.s && Srv.on) compteCharger(false).catch(() => {});      // au lancement : si la sauvegarde du serveur est plus récente (on a joué sur un autre téléphone), on la reprend
 // après quelques parties (150 XP), on propose une seule fois de sauvegarder son compte
-setTimeout(() => { if (Srv.on && !Compte.s && Sauve.bienvenue && !Sauve.vuCompte && Sauve.xp >= 150 && G.phase === 'menu' && !G.tirage && !G.recherche && $('lob-decouvre').classList.contains('cache') && $('lob-bienvenue').classList.contains('cache')) { Sauve.vuCompte = 1; sauver(); ouvrirCompte(); } }, 1600);
+apresCharge(() => setTimeout(() => { if (Srv.on && !Compte.s && Sauve.bienvenue && !Sauve.vuCompte && Sauve.xp >= 150 && G.phase === 'menu' && !G.tirage && !G.recherche && $('lob-decouvre').classList.contains('cache') && $('lob-bienvenue').classList.contains('cache')) { Sauve.vuCompte = 1; sauver(); ouvrirCompte(); } }, 1600));
 // le compte : créé tout seul dès qu'on a un vrai pseudo, renommé quand on en change
 async function srvCompte() { if (!Srv.on || Srv.occupe) return; const n = Sauve.pseudo || '';
   if (!n || n === 'Joueur') { Srv.etat = Sauve.srv ? 'ok' : 'sans'; if (!Sauve.srv) return srvAffiche(); } else if (n.length < 3 && !Sauve.srv) { Srv.etat = 'court'; return srvAffiche(); }
@@ -7934,11 +8003,12 @@ $('pm-visee').addEventListener('click', e => { const b = e.target.closest('[data
 // L'écran d'ouverture : langue, pseudo, mail et mot de passe (demande du user, 2026-12-28 : le compte se crée dès l'ouverture).
 // « J'ai déjà un compte » le change en écran de connexion ; « Jouer sans compte » reste possible (Apple refuse les jeux qui obligent à s'inscrire).
 // Sans serveur (artifact), il ne reste que la langue et le pseudo.
+const HEROS_BV = [['viking', 0x2ecc71], ['dragon', 0xff8a1f], ['samourai', 0xff3b47]];      // les trois personnages à côté du formulaire (gauche, droite, milieu)
 function bienvenue() { let choisie = '', entrer = false, occupe = false; try { choisie = localStorage.getItem('stickhub-langue') ? Langue : ''; } catch (e) {}
-  const P = $('lob-bienvenue'), info = t => { $('bv-info').textContent = t; };
+  const P = $('lob-bienvenue'), AIDE = '(Choisis ta langue)', info = t => { $('bv-info').textContent = t; $('bv-info').classList.toggle('doux', t === AIDE || t === '(Connexion...)'); };
   let garde = {}; try { garde = JSON.parse(sessionStorage.getItem('stickhub-bv') || '{}'); sessionStorage.removeItem('stickhub-bv'); } catch (e) {}      // changer de langue recharge le jeu : on garde ce qui était déjà écrit
   const maj = () => { boutonsLangue($('bv-langue'), choisie, c => { if (occupe) return; if (c !== Langue) try { sessionStorage.setItem('stickhub-bv', JSON.stringify({ p: $('bv-pseudo').value, m: $('bv-mail').value })); } catch (e) {} if (!changerLangue(c)) { choisie = c; maj(); } });
-    P.classList.toggle('simple', !Srv.on); P.classList.toggle('entrer', entrer); $('bv-titre').textContent = entrer ? 'Connexion' : Srv.on ? 'Crée ton compte' : 'Bienvenue !';
+    if (!choisie) info(AIDE); else if ($('bv-info').textContent === AIDE) info(''); P.classList.toggle('sanslangue', !choisie); P.classList.toggle('simple', !Srv.on); P.classList.toggle('entrer', entrer); $('bv-titre').textContent = entrer ? 'Connexion' : Srv.on ? 'Crée ton compte' : 'Bienvenue !';
     $('bv-oui').textContent = entrer ? 'Me connecter' : Srv.on ? 'Créer mon compte' : 'Commencer'; $('bv-deja').textContent = entrer ? 'Créer un compte' : 'J\'ai déjà un compte'; $('bv-mdp').autocomplete = entrer ? 'current-password' : 'new-password';
     for (const b of ['bv-oui', 'bv-deja', 'bv-sans']) $(b).disabled = !choisie || occupe; };
   const pseudoOk = () => { const n = propre($('bv-pseudo').value); if (n.length < 3) { info('(Ton pseudo doit faire au moins 3 lettres.)'); return ''; } return n; };
@@ -7947,7 +8017,8 @@ function bienvenue() { let choisie = '', entrer = false, occupe = false; try { c
   const inscrirePseudo = async n => { prendre(n); for (let i = 0; Srv.occupe && i < 40; i++) await new Promise(r => setTimeout(r, 200)); await srvCompte();      /* le pseudo d'abord : s'il est pris, on le dit avant de créer le compte */
     if (Srv.etat === 'pris') { info('(Ce pseudo est déjà pris : choisis-en un autre.)'); return false; } if (Srv.etat !== 'ok') { info('(Serveur injoignable : vérifie ta connexion.)'); return false; } return true; };
   const lancer = async fn => { if (occupe) return; Son.init(); Son.tic(); occupe = true; maj(); try { await fn(); } catch (e) { info(compteErreur(e)); } occupe = false; maj(); };
-  maj(); $('bv-pseudo').value = garde.p || Sauve.pseudo || ''; $('bv-mail').value = garde.m || ''; P.classList.remove('cache');
+  maj(); $('bv-pseudo').value = garde.p || Sauve.pseudo || ''; $('bv-mail').value = garde.m || ''; setTimeout(() => { $('bv-heros').innerHTML = HEROS_BV.map(([id, c]) => { const S = SKINS.find(S => S.id === id); return S ? '<img alt="" src="' + photoSkin(S, c) + '">' : ''; }).join(''); }, 0);      /* après la fin du démarrage, encore derrière l'écran de chargement */
+  P.classList.remove('cache');
   $('bv-deja').onclick = () => { Son.init(); Son.tic(); entrer = !entrer; info(''); maj(); };
   $('bv-sans').onclick = () => lancer(async () => { entrer = false; maj(); const n = pseudoOk(); if (!n) return; info('(Connexion...)'); if (!await inscrirePseudo(n) && Srv.etat === 'pris') return; fin(); });      /* serveur en panne : on peut quand même jouer */
   $('bv-oui').onclick = () => lancer(async () => {
@@ -9823,6 +9894,22 @@ majEcrans();
 requestAnimationFrame(image);
 // la bannière de départ utilise la police du titre : on la redessine quand elle est chargée
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (G.phase === 'menu' && !G.tirage) construireMonde(G.carte); });
+
+/* ---------- fin du chargement (2026-12-28) : tout ce qui ferait un trou ou un à-coup une fois dans le jeu est préparé ici, derrière l'écran de chargement ----------
+   Dans l'ordre : les polices, les images des modes, les photos des tenues et armes en boutique cette semaine, puis les couleurs 3D de l'accueil. Chaque étape a une limite de temps. */
+async function chargerTout() {
+  if (Charge.fini) return; const att = ms => new Promise(r => setTimeout(r, ms)), limite = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), att(ms)]), souffle = () => Promise.race([new Promise(r => requestAnimationFrame(r)), att(120)]);
+  try {
+    chargeVa(68, 0.4); if (document.fonts) await limite(Promise.all(["20px 'Luckiest Guy'", "600 16px 'Baloo 2'", "800 16px 'Baloo 2'"].map(f => document.fonts.load(f))), 3000);
+    chargeVa(76, 0.4); await limite(Promise.all([...Object.values(IMG_MODE), ...Object.values(IMG_CARTE)].filter(u => typeof u === 'string' && u.startsWith('data:')).map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); })), 3000);
+    const L = [...rayonSemaine(SKINS, 0), ...rayonSemaine(COUTEAUX.filter(C => !C.pays), 1)], t0 = performance.now();
+    for (let i = 0; i < L.length && performance.now() - t0 < 3000; i++) { photoSkin(L[i]); chargeVa(76 + 18 * (i + 1) / L.length, 0.25); await souffle(); }      // une photo par image : le coureur continue d'avancer
+    if (renduPhoto) { renduPhoto.dispose(); if (renduPhoto.forceContextLoss) renduPhoto.forceContextLoss(); renduPhoto = null; }
+    rendu.compile(scene, camera); await souffle(); await souffle();
+  } catch (e) { console.warn('chargement', e); }
+  chargeVa(100, 0.35); await att(Math.max(420, 1300 - (Date.now() - Charge.debut))); chargeFin();
+}
+chargerTout();
 
 /* ---------- mode test : ouvrir avec #test ---------- */
 if (location.hash === '#test') {
