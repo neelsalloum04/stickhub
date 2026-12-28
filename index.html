@@ -608,9 +608,10 @@ div#lob-pieces{position:absolute;inset:0;z-index:8;display:flex;flex-direction:c
 .pp-carte .ps-or small.vide{background:none;border-color:#0000;color:var(--soleil);-webkit-text-stroke:4px var(--encre);paint-order:stroke fill;font-size:14px}
 .pp-carte .bq-neuf{top:auto;bottom:25%}
 .pp-carte.top{box-shadow:0 0 0 5px var(--soleil),0 8px 0 5px var(--encre)}
-/* le bouton « Regarder une pub » (+500 pièces, autant de fois qu'on veut) : seulement sur l'accueil, sous Amis (demande du user, 2026-12-28) */
-#b-pub{position:absolute;right:0;top:calc(100% + 58px);width:auto;min-height:42px;display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 12px;font-size:16px;white-space:nowrap;border-radius:16px;background:linear-gradient(#5cf0a8,#22c07a)}
-#b-pub svg{width:26px;height:21px;flex:none}#b-pub em{font-style:normal;display:flex;align-items:center;gap:4px}#b-pub .piece{width:18px;height:18px}
+/* le bouton « Regarder une pub » (+500 pièces, autant de fois qu'on veut) : seulement sur l'accueil, à côté du Tirage du jour, sur deux lignes (demande du user, 2026-12-28) */
+#b-pub{flex:none;width:auto;margin:0 0 6px auto;min-height:52px;display:flex;align-items:center;gap:7px;padding:4px 11px 4px 9px;font-size:14px;line-height:1.1;white-space:nowrap;background:linear-gradient(#5cf0a8,#22c07a);box-shadow:0 5px 0 var(--encre)}
+#b-pub svg{width:30px;height:25px;flex:none}#b-pub span{display:flex;flex-direction:column;align-items:center;gap:1px}#b-pub b{font-weight:400}#b-pub em{font-style:normal;font-size:17px;display:flex;align-items:center;gap:4px}#b-pub .piece{width:16px;height:16px;border-width:2.5px}
+#lob-bas #b-pub+#b-roue{margin-left:0}
 #pp-info{position:relative;color:#fff;text-align:center;margin:0 0 10px}
 /* le Stick Pass : même esprit que la boutique, fond rose et violet, une seule rangée de 100 récompenses */
 div#lob-pass{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;pointer-events:auto;overflow:hidden;background:radial-gradient(120% 90% at 50% 35%,#d2489a,#6a1f86 55%,#1c0f33)}
@@ -941,6 +942,11 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 #menu #lob-bas #b-roue{min-height:40px;font-size:15px;padding:3px 11px 3px 7px;gap:6px}
 #menu #lob-bas #br-roue{width:26px;height:26px}      /* la case du cadeau à la taille du cadeau (elle restait à 36 px : le cadeau, plus petit, était collé en haut à gauche, donc trop haut dans le bouton) */
 }
+@media (max-height:460px) and (min-width:760px){#menu #b-pub{min-height:40px;font-size:12.5px;padding:2px 9px 2px 7px;gap:6px}#menu #b-pub em{font-size:14px}#menu #b-pub svg{width:26px;height:21px}#menu #b-pub .piece{width:13px;height:13px}}
+/* écran couché : pub, tirage et pass toujours sur la même ligne que la carte du mode ; « Tirage du jour » passe sur deux lignes tant que l'écran n'est pas large */
+@media (orientation:landscape){#menu #lob-bas{flex-wrap:nowrap}#menu #lob-bas .lob-carte{min-width:0}}
+@media (orientation:landscape) and (max-width:1100px){#menu #lob-bas{gap:9px}#menu #lob-bas #b-roue{line-height:1.05;gap:6px}#menu #b-roue span:nth-child(2){white-space:normal;width:4.7em;text-align:center}#menu #lob-bas #b-roue+#b-pass{margin-left:0}#menu #br-gratuit{top:-23px;right:auto;left:50%;margin-left:-32px}}
+@media (max-height:460px) and (max-width:759px){#menu #b-pub{padding:3px 8px 3px 7px;gap:5px;font-size:13px}#menu #b-pub svg{width:25px;height:20px}#menu #lob-bas #b-roue{font-size:16px;padding:3px 8px 3px 6px}#menu #br-roue{width:30px;height:30px}#menu #lob-bas #b-pass{font-size:18px;margin:0 4px 6px 0;padding:4px 9px 4px 6px}#menu #b-pass svg{width:26px;height:26px}#menu #b-pass small{font-size:12px;padding:3px 5px 1px}}
 @media (max-height:460px){#menu #lob-mode-img{height:auto;aspect-ratio:860/392}}      /* tout téléphone couché : le cadre de l'image du mode a la forme de l'image */
 /* cartes des modes : le texte se règle sur la largeur de la carte (demande du user, 2026-12-27 : sur téléphone, six cartes étroites coupaient les titres) */
 .cm-carte{container-type:inline-size}
@@ -1094,7 +1100,6 @@ addEventListener('load', function () { setTimeout(chargeFin, 9000); });      // 
     <div id="lob-xp"><b id="lx-niv">1</b><div><span id="lx-txt">Niveau 1</span><div id="lx-barre"><u id="lx-plein"></u></div></div></div>
     <div class="pieces"><span class="piece"></span><span id="m-pieces">0</span><button class="plus-pieces" aria-label="Acheter des pièces">+</button></div>
     <button id="b-amis" aria-label="Amis"><svg viewBox="0 0 32 32"><circle cx="21.5" cy="11" r="4.6" fill="#cfd6e6" stroke="#1b2235" stroke-width="2.4"/><path d="M14 27c0-6 3.4-9 7.5-9s7.5 3 7.5 9z" fill="#cfd6e6" stroke="#1b2235" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="11.5" r="5.4" fill="#fff" stroke="#1b2235" stroke-width="2.6"/><path d="M3 28c0-7 4-10.5 9-10.5S21 21 21 28z" fill="#fff" stroke="#1b2235" stroke-width="2.6" stroke-linejoin="round"/></svg><span>Amis</span><i id="ba-nb">0</i><u id="ba-dem" class="cache">1</u></button>
-    <button class="btn" id="b-pub"><svg viewBox="0 0 32 26" aria-hidden="true"><rect x="2" y="2" width="28" height="22" rx="5" fill="#fff" stroke="#1b2235" stroke-width="3"/><path d="M13 8l8 5-8 5z" fill="#ff5a4d" stroke="#1b2235" stroke-width="2" stroke-linejoin="round"/></svg><span>Regarder une pub</span><em>+500<i class="piece"></i></em></button>
     <div id="lob-butin" class="cache"></div>
   </div>
   <div id="lob-places">
@@ -1116,6 +1121,7 @@ addEventListener('load', function () { setTimeout(chargeFin, 9000); });      // 
       <div id="lob-rech" class="cache"><i id="rc-roue"></i><b id="rc-nb">1 / 100</b><span id="rc-etat">(connexion au serveur...)</span><button id="rc-annuler">Annuler</button><div id="rc-barre"><u id="rc-plein"></u></div></div>
       <div id="lob-modes" class="cache"><button class="btn" id="m-sniper">Sniper vs Runner</button><button class="btn" id="m-royale">Battle Royale</button><button class="btn" id="m-roulette">Roulette russe</button><button class="btn" id="m-plateau">Plateforme</button><button class="btn" id="m-helico">Hélicoptère vs Runner</button><button class="btn" id="m-foule">Dans la foule</button><button class="btn" id="m-bombe">5vs5</button></div>
     </div>
+    <button class="btn" id="b-pub"><svg viewBox="0 0 32 26" aria-hidden="true"><rect x="2" y="2" width="28" height="22" rx="5" fill="#fff" stroke="#1b2235" stroke-width="3"/><path d="M13 8l8 5-8 5z" fill="#ff5a4d" stroke="#1b2235" stroke-width="2" stroke-linejoin="round"/></svg><span><b>Regarder une pub</b><em>+500<i class="piece"></i></em></span></button>
     <button class="btn" id="b-roue"><span id="br-roue"><svg viewBox="0 0 32 32"><rect x="4" y="13" width="24" height="15" rx="3" fill="#ffd23f" stroke="#1b2235" stroke-width="2.6"/><rect x="2.5" y="8" width="27" height="7" rx="2.5" fill="#fff" stroke="#1b2235" stroke-width="2.6"/><rect x="13.5" y="8" width="5" height="20" fill="#e5343a" stroke="#1b2235" stroke-width="2"/><path d="M16 8c-6-7-10 0-4 0M16 8c6-7 10 0 4 0" fill="none" stroke="#1b2235" stroke-width="2.6" stroke-linecap="round"/></svg></span><span>Tirage du jour</span><i id="br-gratuit">Gratuit</i></button>
     <button class="btn" id="b-pass">Stick Pass</button>
   </div>
@@ -8186,7 +8192,7 @@ function afficherXP(x) { const N = nivDeXP(x), xp = Math.round(x - xpPour(N)), b
   $('lx-niv').textContent = N; $('lob-niv').textContent = N; $('lx-txt').innerHTML = 'Niveau ' + N + '<i>' + xp + ' / ' + bes + ' XP</i>'; $('lx-plein').style.width = Math.min(100, 100 * xp / bes) + '%'; }
 function montrerButin() { const P = Butin.pieces, X = Butin.xp, p1 = Sauve.pieces, x1 = Sauve.xp || 0, p0 = p1 - P, x0 = x1 - X, c = $('lob-butin'); Butin.pieces = Butin.xp = 0; Butin.joue = true;
   $('m-pieces').textContent = nb(p0); afficherXP(x0);
-  c.innerHTML = '<u>Partie terminée</u>' + (P ? '<span id="bu-p"><span class="piece"></span>+' + nb(P) + '</span>' : '') + (X ? '<span id="bu-x">+' + nb(X) + ' XP</span>' : ''); c.style.top = ($('b-pub').offsetTop + $('b-pub').offsetHeight + 10) + 'px'; c.classList.remove('cache', 'vu'); void c.offsetWidth; c.classList.add('vu');
+  c.innerHTML = '<u>Partie terminée</u>' + (P ? '<span id="bu-p"><span class="piece"></span>+' + nb(P) + '</span>' : '') + (X ? '<span id="bu-x">+' + nb(X) + ' XP</span>' : ''); c.style.top = ($('b-amis').offsetTop + $('b-amis').offsetHeight + 10) + 'px'; c.classList.remove('cache', 'vu'); void c.offsetWidth; c.classList.add('vu');
   const t0 = performance.now() + 700, D = 1600, pas = () => { const k = Math.min(1, Math.max(0, (performance.now() - t0) / D)), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k); $('m-pieces').textContent = nb(Math.round(p0 + (p1 - p0) * e)); afficherXP(x0 + (x1 - x0) * e);
     if (k < 1 && G.phase === 'menu') requestAnimationFrame(pas); else { Butin.joue = false; $('m-pieces').textContent = nb(Sauve.pieces); majBoutonPass(); setTimeout(() => { c.classList.remove('vu'); setTimeout(() => { if (!Butin.joue) c.classList.add('cache'); }, 500); }, 1800); } };
   requestAnimationFrame(pas); }
