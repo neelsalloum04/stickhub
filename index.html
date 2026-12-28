@@ -343,52 +343,41 @@ div#lob-boutique{flex-direction:column;align-items:stretch;justify-content:flex-
 #ecran-charge.part{opacity:0;pointer-events:none}
 .ch-titre{font:400 92px/1 var(--titre);color:#fff;letter-spacing:2px;-webkit-text-stroke:14px var(--encre);paint-order:stroke fill;filter:drop-shadow(0 8px 0 var(--encre)) drop-shadow(0 0 26px #ffb34799);white-space:nowrap}
 .ch-titre em{font-style:normal;color:var(--soleil)}
-#ecran-charge .ch-titre{position:absolute;right:6%;top:13%;font-size:clamp(54px,11.5vw,128px);opacity:0;transform:rotate(-5deg) scale(.6);transition:opacity .15s,transform .45s cubic-bezier(.3,1.8,.5,1)}
-#ecran-charge.titre .ch-titre{opacity:1;transform:rotate(-5deg)}
-.ch-vent{position:absolute;right:-30%;height:4px;width:22%;border-radius:3px;background:linear-gradient(90deg,#fff0,#ffffffb0);animation:chvent .8s linear infinite}
-.ch-vent.v2{animation-duration:1.15s;animation-delay:-.4s;width:14%}.ch-vent.v3{animation-duration:.95s;animation-delay:-.7s;width:30%;height:3px}
-@keyframes chvent{to{transform:translateX(-700%)}}
-.ch-heros{position:absolute;left:17%;bottom:18.500%;height:56%;aspect-ratio:200/250}
-.ch-ombre{position:absolute;left:8%;bottom:-1%;width:84%;height:7%;border-radius:50%;background:#0b072399;animation:chombre 2.6s linear infinite}
-.ch-saut{position:absolute;inset:0;animation:chsaute 2.6s linear infinite}
-.ch-saut svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.ch-corps{animation:chrebond .28s ease-in-out infinite alternate}
-.ch-jambe{animation:chcuisse .56s linear infinite}.ch-jambe2{animation:chtibia .56s linear infinite}
-.ch-bras{animation:chbras .56s ease-in-out infinite}.ch-bras2{transform:rotate(-88deg)}
-.ch-jambe.loin,.ch-jambe2.loin,.ch-bras.loin{animation-delay:-.28s}
-@keyframes chcuisse{0%{transform:rotate(-60deg)}25%{transform:rotate(-14deg)}50%{transform:rotate(36deg)}75%{transform:rotate(-8deg)}100%{transform:rotate(-60deg)}}
-@keyframes chtibia{0%{transform:rotate(20deg)}25%{transform:rotate(6deg)}50%{transform:rotate(54deg)}75%{transform:rotate(114deg)}100%{transform:rotate(20deg)}}
-@keyframes chbras{0%{transform:rotate(52deg)}50%{transform:rotate(-56deg)}100%{transform:rotate(52deg)}}
-@keyframes chrebond{to{transform:translateY(-7px)}}
-@keyframes chsaute{0%,66%{transform:none}75%{transform:translateY(-34%) rotate(-7deg)}84%,100%{transform:none}}
-@keyframes chombre{0%,66%{transform:none;opacity:1}75%{transform:scale(.55);opacity:.5}84%,100%{transform:none;opacity:1}}
-.ch-balle{position:absolute;right:-22%;bottom:25.500%;width:17%;height:6px;border-radius:4px;background:linear-gradient(90deg,#fff,#ffe680 25%,#ff7a4d00);box-shadow:0 0 12px 2px #ffe68088;animation:chballe 2.6s linear infinite}
-@keyframes chballe{0%,64%{transform:none}84%,100%{transform:translateX(-900%)}}
-.ch-viseur{position:absolute;left:11%;bottom:40%;width:16%;aspect-ratio:1;animation:chvise 5.2s ease-in-out infinite}
-.ch-viseur svg{width:100%;height:100%;overflow:visible;animation:chpulse 1.3s ease-in-out infinite alternate}
-@keyframes chvise{0%{transform:translate(-55%,18%)}22%{transform:translate(38%,-22%)}45%{transform:translate(10%,26%)}68%{transform:translate(95%,6%)}85%{transform:translate(-18%,-14%)}100%{transform:translate(-55%,18%)}}
-@keyframes chpulse{to{transform:scale(1.07)}}
-.ch-bas{position:absolute;left:7%;right:7%;bottom:6%;display:flex;align-items:center;gap:14px}
 .ch-barre{flex:1;height:22px;border:4px solid var(--encre);border-radius:14px;background:#0e0827;overflow:hidden;box-shadow:0 5px 0 var(--encre),0 0 22px #ffb34766}
 .ch-barre u{display:block;width:100%;height:100%;border-radius:8px;background:repeating-linear-gradient(115deg,#ffe680 0 14px,#ffc21f 14px 28px);transform:translateX(-97%);transition:transform .6s ease-out}
 #ch-p{min-width:74px;text-align:right;font:400 26px/1 var(--titre);color:#fff;-webkit-text-stroke:6px var(--encre);paint-order:stroke fill}
-@media (max-height:460px){.ch-bas{bottom:5%}.ch-barre{height:18px}#ch-p{font-size:22px}}
-/* l'écran de compte */
-#lob-bienvenue{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:clamp(6px,3vw,50px);padding:6px max(18px,env(safe-area-inset-right)) 6px max(18px,env(safe-area-inset-left));pointer-events:auto;overflow:hidden}
-#bv-gauche{position:relative;flex:0 1 420px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4% 0 0}
-#bv-gauche .ch-titre{font-size:clamp(44px,8.600vw,84px);-webkit-text-stroke-width:12px;transform:rotate(-4deg);animation:bvtombe .55s cubic-bezier(.3,1.6,.5,1) both}
-#bv-heros{position:relative;width:100%;height:64%;margin-bottom:11%}
-#bv-heros::before{content:"";position:absolute;left:5%;right:5%;top:8%;bottom:-6%;border-radius:50%;background:radial-gradient(closest-side,#fff3b066,#ffb34700)}
-#bv-heros span{position:absolute;bottom:0;height:86%;aspect-ratio:360/500;left:50%;margin-left:-31%;animation:bvhop .6s cubic-bezier(.3,1.6,.5,1) both}
-#bv-heros span:nth-child(1){left:25%;animation-delay:.12s}#bv-heros span:nth-child(2){left:77%;animation-delay:.22s}#bv-heros span:nth-child(3){height:104%;margin-left:-37%}
-#bv-heros span::after{content:"";position:absolute;left:22%;right:22%;bottom:-1.500%;height:5%;border-radius:50%;background:#0b072399;z-index:-1}
-#bv-heros img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 14px #ffe68066);animation:bvvit 2.6s ease-in-out infinite;transform-origin:50% 100%}
+/* le géant du chargement : un énorme bonhomme vu de face, coupé par le bas de l'écran, qui fait coucou (demande du user, 2026-12-28) */
+.ch-geant{position:absolute;left:3%;bottom:0;height:98%;aspect-ratio:300/400;animation:gemonte .7s cubic-bezier(.3,1.5,.5,1) both}
+.ch-geant svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ge-corps{animation:gerespire 1.6s ease-in-out infinite alternate}
+.ge-tete{animation:getete 1.8s ease-in-out infinite alternate}
+.ge-bras{animation:gebras .9s ease-in-out infinite alternate}
+.ge-main{animation:gecoucou .42s ease-in-out infinite alternate}
+.ge-yeux{animation:geclin 3.4s linear infinite}
+@keyframes gemonte{from{transform:translateY(60%)}}
+@keyframes gerespire{to{transform:translateY(-5px)}}
+@keyframes getete{from{transform:rotate(-3deg)}to{transform:rotate(5deg)}}
+@keyframes gebras{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes gecoucou{from{transform:rotate(9deg)}to{transform:rotate(38deg)}}
+@keyframes geclin{0%,92%,100%{transform:none}95%,97%{transform:scaleY(.1)}}
+#ecran-charge .ch-titre{position:absolute;right:5%;top:17%;font-size:clamp(50px,10.500vw,118px);opacity:0;transform:rotate(-4deg) scale(.6);transition:opacity .15s,transform .45s cubic-bezier(.3,1.8,.5,1)}
+#ecran-charge.titre .ch-titre{opacity:1;transform:rotate(-4deg)}
+.ch-bas{position:absolute;right:6%;top:60%;width:46%;display:flex;align-items:center;gap:12px}
+/* l'écran de compte : les trois personnages sont énormes et sortent par le bas de l'écran (on ne voit pas leurs pieds), le titre au-dessus d'eux */
+#bv-gauche{position:relative;flex:1 1 0;align-self:stretch;margin:-6px 0 -6px calc(-1 * max(18px,env(safe-area-inset-left)))}
+#bv-gauche .ch-titre{position:absolute;left:0;right:0;top:4%;z-index:2;text-align:center;font-size:clamp(40px,8.200vw,92px);-webkit-text-stroke-width:12px;transform:rotate(-4deg);animation:bvtombe .55s cubic-bezier(.3,1.6,.5,1) both}
+#bv-heros{position:absolute;inset:0}
+#bv-heros::before{content:"";position:absolute;left:0;right:0;top:20%;bottom:-20%;border-radius:50%;background:radial-gradient(closest-side,#fff3b070,#ffb34700)}
+#bv-heros span{position:absolute;bottom:-36%;height:112%;aspect-ratio:360/500;left:50%;transform:translateX(-50%);animation:bvhop .6s cubic-bezier(.3,1.6,.5,1) both}
+#bv-heros span:nth-child(1){left:19%;animation-delay:.12s}#bv-heros span:nth-child(2){left:81%;animation-delay:.22s}#bv-heros span:nth-child(3){height:122%;z-index:1}
+#bv-heros img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 18px #ffe68070);animation:bvvit 2.6s ease-in-out infinite;transform-origin:50% 100%}
 #bv-heros span:nth-child(1) img{animation-delay:-.9s}#bv-heros span:nth-child(2) img{animation-delay:-1.7s}
+#lob-bienvenue{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:0;padding:6px max(18px,env(safe-area-inset-right)) 6px max(18px,env(safe-area-inset-left));pointer-events:auto;overflow:hidden}
 @keyframes bvvit{50%{transform:scaleY(1.03)}}
-@keyframes bvhop{from{opacity:0;transform:translateY(40%) scale(.6)}}
+@keyframes bvhop{from{opacity:0;transform:translateX(-50%) translateY(45%)}}
 @keyframes bvtombe{from{opacity:0;transform:translateY(-80%) rotate(-12deg)}}
 @keyframes bvcarte{from{opacity:0;transform:translateX(18%) scale(.92)}}
-#bv-carte{position:relative;flex:0 1 392px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:14px 16px 8px;margin:8px;background:linear-gradient(165deg,#2e2f78,#1a1440 70%);border:4px solid var(--encre);border-radius:28px;box-shadow:0 0 0 4px var(--soleil),0 0 0 8px var(--encre),0 14px 0 4px #0b072380,0 0 70px 12px #ffb34750;animation:bvcarte .5s cubic-bezier(.2,1.4,.4,1) both}
+#bv-carte{position:relative;z-index:3;flex:0 0 min(392px,54%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:14px 16px 8px;margin:8px;background:linear-gradient(165deg,#2e2f78,#1a1440 70%);border:4px solid var(--encre);border-radius:28px;box-shadow:0 0 0 4px var(--soleil),0 0 0 8px var(--encre),0 14px 0 4px #0b072380,0 0 70px 12px #ffb34750;animation:bvcarte .5s cubic-bezier(.2,1.4,.4,1) both}
 #bv-carte h2{display:none;font-size:30px;text-align:center;color:#fff;-webkit-text-stroke:7px var(--encre);paint-order:stroke fill}
 #lob-bienvenue.simple #bv-carte h2{display:block}
 #bv-onglets{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:17px;background:#0c0829;border:3px solid var(--encre)}
@@ -1030,27 +1019,24 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 </style>
 </head>
 <body>
-<div id="ecran-charge"><div class="sc"><i class="sc-etoiles"></i><i class="sc-soleil"></i><i class="sc-monts"></i><i class="sc-collines"></i><i class="sc-sol"><i></i><i></i></i></div>
-<i class="ch-vent" style="top:22%"></i><i class="ch-vent v2" style="top:41%"></i><i class="ch-vent v3" style="top:60%"></i>
+<div id="ecran-charge"><div class="sc fixe"><i class="sc-etoiles"></i><i class="sc-soleil"></i><i class="sc-monts"></i><i class="sc-collines"></i><i class="sc-sol"><i></i><i></i></i></div>
 <div class="ch-titre">Stick<em>Hub</em></div>
-<i class="ch-balle"></i>
-<div class="ch-heros"><i class="ch-ombre"></i><div class="ch-saut" id="ch-coureur"></div></div>
-<div class="ch-viseur"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round"><circle cx="50" cy="50" r="43" stroke="#1b2235" stroke-width="9"/><circle cx="50" cy="50" r="43" stroke="#fff" stroke-width="4"/><path d="M50 0v30M50 70v30M0 50h30M70 50h30" stroke="#1b2235" stroke-width="8"/><path d="M50 0v30M50 70v30M0 50h30M70 50h30" stroke="#fff" stroke-width="3.500"/><circle cx="50" cy="50" r="5.500" fill="#ff3b47" stroke="#1b2235" stroke-width="2.500"/></svg></div>
+<div class="ch-geant" id="ch-geant"></div>
 <div class="ch-bas"><div class="ch-barre"><u id="ch-u"></u></div><b id="ch-p">0 %</b></div></div>
 <script>
 /* L'avancée du chargement : chargeVa(pourcentage, durée). Le téléchargement avance doucement jusqu'à 60 ; la suite est menée par chargerTout(), en bas du jeu. */
 var Charge = { fini: false, file: [], debut: Date.now() };
 function chargeVa(p, s) { var u = document.getElementById('ch-u'); if (!u) return; u.style.transitionDuration = (s || 0.5) + 's'; u.style.transform = 'translateX(' + (p - 100) + '%)'; Charge.de = Charge.vu || 0; Charge.a = p; Charge.t0 = Date.now(); Charge.dur = (s || 0.5) * 1000; }
 setInterval(function () { var e = document.getElementById('ch-p'); if (!e || Charge.a == null) return; var k = Math.min(1, (Date.now() - Charge.t0) / Charge.dur); Charge.vu = Charge.de + (Charge.a - Charge.de) * k; e.textContent = Math.round(Charge.vu) + ' %'; }, 80);      // le pourcentage suit la barre
-/* Le coureur du chargement : un bonhomme bâton dessiné ici, deux fois (un contour sombre épais, puis la couleur par-dessus) pour que le contour entoure tout le corps.
-   Chaque membre est en deux morceaux qui pivotent à la hanche ou l'épaule, puis au genou ou au coude (animations dans le style). */
-(function () { var e = document.getElementById('ch-coureur'); if (!e) return; var N = '#1b2235';
-  function trait(x1, y1, x2, y2, c, w) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round"/>'; }
-  function membre(cl, x, y, l1, l2, c, w, loin, plus) { var k = loin ? ' loin' : ''; return '<g class="' + cl + k + '" style="transform-origin:' + x + 'px ' + y + 'px">' + trait(x, y, x, y + l1, c, w) + '<g class="' + cl + '2' + k + '" style="transform-origin:' + x + 'px ' + (y + l1) + 'px">' + (plus || '') + trait(x, y + l1, x, y + l1 + l2, c, w) + '</g></g>'; }
-  function couche(c, w, loin, contour) { var lame = loin ? '' : contour ? '<path d="M107 150v34" stroke="' + N + '" stroke-width="15" stroke-linecap="round"/>' : '<path d="M107 152l5 30-5 6-5-6z" fill="#eef3fb"/>';      /* le couteau, dans la main de devant */
-    var h = membre('ch-bras', 107, 100, 29, 29, c, w, loin, lame) + membre('ch-jambe', 100, 146, 44, 44, c, w, loin);
-    return loin ? h : trait(100, 146, 108, 94, c, w) + '<circle cx="117" cy="60" r="' + (contour ? 33 : 27.5) + '" fill="' + c + '"/>' + h; }
-  e.innerHTML = '<svg viewBox="0 0 200 250"><g class="ch-corps">' + couche(N, 26, true, true) + couche('#1f56c9', 15, true) + couche(N, 26, false, true) + couche('#2f7bff', 15, false) + '<ellipse cx="124" cy="56" rx="4.800" ry="7" fill="#fff"/><ellipse cx="138" cy="56" rx="4.800" ry="7" fill="#fff"/></g></svg>'; })();
+/* Le géant du chargement : un bonhomme bâton vu de face, dessiné ici deux fois (un contour sombre épais, puis la couleur par-dessus) pour que le contour entoure tout le corps.
+   Le bras levé pivote à l'épaule, l'avant-bras et la main au coude : c'est le coucou (animations dans le style). */
+(function () { var e = document.getElementById('ch-geant'); if (!e) return; var N = '#1b2235';
+  function couche(c, plus) { var w = 30 + plus, t = function (x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round"/>'; };
+    return t(150, 232, 70, 302) + t(70, 302, 58, 430)      /* le bras au repos, main hors de l'écran */
+      + '<g class="ge-bras" style="transform-origin:150px 232px">' + t(150, 232, 238, 240) + '<g class="ge-main" style="transform-origin:238px 240px">' + t(238, 240, 262, 132) + '<circle cx="265" cy="112" r="' + (23 + plus / 2) + '" fill="' + c + '"/></g></g>'
+      + t(150, 205, 150, 440)
+      + '<g class="ge-tete" style="transform-origin:150px 200px"><circle cx="150" cy="112" r="' + (80 + plus / 2) + '" fill="' + c + '"/>' + (plus ? '' : '<ellipse cx="118" cy="72" rx="30" ry="18" fill="#fff" opacity=".2" transform="rotate(-28 118 72)"/><g class="ge-yeux" style="transform-origin:150px 108px"><ellipse cx="124" cy="108" rx="11.500" ry="18" fill="#fff"/><ellipse cx="176" cy="108" rx="11.500" ry="18" fill="#fff"/></g>') + '</g>'; }
+  e.innerHTML = '<svg viewBox="0 0 300 400"><g class="ge-corps">' + couche(N, 20) + couche('#2f7bff', 0) + '</g></svg>'; })();
 function chargeFin() { if (Charge.fini) return; Charge.fini = true; var e = document.getElementById('ecran-charge'); if (e) { e.classList.add('part'); setTimeout(function () { e.remove(); }, 400); } Charge.file.forEach(function (f) { f(); }); Charge.file = []; }
 function apresCharge(f) { if (Charge.fini) f(); else Charge.file.push(f); }      // ce qui doit attendre que l'accueil soit visible (pop-up...)
 if (location.hash === '#test' && !/[?&]charge=1/.test(location.search)) { document.getElementById('ecran-charge').remove(); Charge.fini = true; } else { requestAnimationFrame(function () { requestAnimationFrame(function () { chargeVa(60, 6); }); }); }
