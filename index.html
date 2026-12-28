@@ -1300,11 +1300,28 @@ if (Langue !== 'fr') (() => {
 /* =====================================================================
    RÉGLAGES : tout ce qui change l'équilibre du jeu est ici.
    ===================================================================== */
+/* ---------- le barème des gains (demande du user, 2026-12-28) : [pièces, XP] ----------
+   Un kill rapporte pareil dans tous les modes, et il est versé tout de suite. Le sniper et le pilote ne gagnent que leurs kills. */
+const GAINS = {
+  kill: [10, 20],                             // chaque kill ; à la Roulette russe et à l'Imposteur : chaque joueur éliminé avant nous
+  coureur: [100, 300],                        // le coureur qui gagne (Sniper vs Runner, Hélicoptère vs Runner)
+  top1: [100, 100],                           // en plus des kills : top 1 du Battle Royale, dernier debout de la Plateforme
+  roulette: { 4: [50, 50], 8: [100, 100] },   // en plus, le dernier en vie, selon la taille de la table
+  imposteur: [50, 50],                        // en plus, le camp gagnant
+  equipe5: [50, 50],                          // 5 contre 5 (mode caché)
+  partie: [0, 0]                              // rien que pour avoir joué (avant : 20 pièces et 50 XP)
+};
+var Recolte = { pieces: 0, xp: 0 };           // ce que la partie en cours a rapporté, montré sur l'écran de fin
+function razRecolte() { Recolte = { pieces: 0, xp: 0 }; if (GAINS.partie[0] || GAINS.partie[1]) recolter(GAINS.partie); }
+function recolter(L) {
+  if (G.sim) return; const p = partGain(L[0]), x = partGain(L[1]);
+  Recolte.pieces += p; Recolte.xp += x; Sauve.pieces += p; Sauve.xp = (Sauve.xp || 0) + x; Butin.pieces += p; Butin.xp += x; sauver(); majRecolte();
+}
+function majRecolte() { $('f-gain').textContent = '+' + Recolte.pieces; $('f-xp').textContent = '+' + Recolte.xp + ' XP'; }
+function lotsRecolte() { return G.sim ? '' : '<span class="fin-or">+' + Recolte.pieces + ' pièces</span><span class="fin-xp">+' + Recolte.xp + ' XP</span>'; }
 const CONFIG = {
   geneSnipers: [1, 1.08, 1.25, 1.42],      // grands formats : chaque sniper robot vise un peu moins vite et un peu moins bien (sinon la course est perdue d'avance), un chiffre par format
   format: -1,             // (essais) force un format de Sniper vs Runner : 0 = 10 contre 1, 1 = 20 contre 2, 2 = 50 contre 5, 3 = 100 contre 10 ; -1 = celui choisi à l'accueil
-  gainRoyale: 200,        // pièces pour le top 1 du Battle Royale (demande du joueur : 200 au lieu de 50)
-  gainVictoire: 50,       // pièces pour le seul gagnant : le coureur qui découpe le sniper, ou le sniper s'il éjecte les 10
   chanceSniper: 0.34,     // chance que ce soit toi le sniper au tirage (1 sur 11 serait le vrai hasard à 11 joueurs)
   cinematique: 6,         // durée du survol de la carte avant le départ
   decompte: 3,
@@ -1566,7 +1583,7 @@ function couleurRoyale(n) { return n < COULEURS.length ? COULEURS[n][1] : new TH
    GROUPE_MAX : combien de joueurs du salon un mode accepte, le joueur compris. Au-delà, le bouton Jouer est grisé. */
 const GROUPE_MAX = { sniper: 11, helico: 11, royale: 4, roulette: 8, imposteur: 5, plateau: 16, foule: 6, bombe: 5 }, GROUPE_NOM = { sniper: 'Sniper vs Runner', helico: 'Hélicoptère vs Runner', royale: 'Battle Royale', roulette: 'Roulette russe', imposteur: 'Qui est l\'imposteur ?', plateau: 'Plateforme', foule: 'Dans la foule', bombe: '5vs5' };
 /* (placé ici, tôt : lu au démarrage quand le dernier mode choisi est l'imposteur ; plus bas dans le fichier, le jeu plantait au chargement) */
-const CONFIG_IM = { joueurs: 5, tempsMot: 25, tempsVote: 20, gain: 50 };      // secondes pour dire son mot, pour voter ; pièces des gagnants
+const CONFIG_IM = { joueurs: 5, tempsMot: 25, tempsVote: 20 };      // secondes pour dire son mot, pour voter (gains : voir GAINS)
 function amisJeu() { return typeof Lobby !== 'undefined' && Lobby.amis && !G.sim ? Lobby.amis : []; }
 function groupeTaille() { return 1 + amisJeu().length; }
 function groupeMax() { return GROUPE_MAX[Sauve.mode] || 16; }
@@ -4903,6 +4920,7 @@ function blesser(r, d, dir, tueur, genre, tete) {
   if (r.aTerre) { tueur = r.tueurTerre || tueur; r.aTerre = false; r.reaPar = null; r.g.rotation.x = 0; }      // achevé : le kill revient à celui qui l'avait mis à terre
   r.vie = 0; r.cause = genre; r.tueur = tueur || null; G.stats[genre]++;
   if (tueur) tueur.elimines++;
+  if (tueur && tueur.joueur && tueur !== r && !G.auto) recolter(GAINS.kill);
   _c.set(dir ? dir.x : r.x - G.tempete.x, 0, dir ? dir.z : r.z - G.tempete.z); if (_c.lengthSq() < 0.01) _c.set(0, 0, 1);
   if (!G.bombe) lacherTout(r); eliminer(r, _c);
   if (G.equipe > 1 && !unDebout(r.eq, null)) for (const q of G.coureurs) if (q.eq === r.eq && q.etat === 'course' && q.aTerre) { q.vie = 0; blesser(q, 1, null, q.tueurTerre, q.causeTerre || 'balle'); }      // plus personne debout dans l'équipe : ceux qui étaient à terre sont éliminés
@@ -5120,7 +5138,7 @@ function decor(c, th) {
 function demarrer(role, ci, auto, numSniper, numArme) {
   if (role === 'hasard') role = Math.random() < 0.5 ? 'runner' : 'sniper';
   // 11 joueurs : toi (numéro 0, bleu) et 10 robots. L'un est le sniper, les 10 autres courent.
-  G.entreNous = sansCombler(); const [NC, NS] = formatActuel(), NP = NC + NS;      // NC coureurs contre NS snipers
+  G.entreNous = sansCombler(); razRecolte(); const [NC, NS] = formatActuel(), NP = NC + NS;      // NC coureurs contre NS snipers
   const ns = role === 'sniper' ? 0 : (numSniper || 1 + Math.floor(Math.random() * (NP - 1)));
   const lesS = [ns]; while (lesS.length < NS) { const k = 1 + Math.floor(Math.random() * (NP - 1)); if (!lesS.includes(k)) lesS.push(k); }      // les autres snipers, tirés au hasard parmi les robots
   G.couleurSniper = COULEURS[ns][1]; brasArme.forEach(m => { m.material = ns === 0 ? matBras(G.couleurSniper) : mat(G.couleurSniper); });      // le sniper garde la couleur de celui qui le joue
@@ -5711,7 +5729,7 @@ function causeFin(j) { if (G.plateau) return j.tueur ? ' Poussé dans le vide pa
 function demarrerRoyale(ci, auto, bombe) {
   const plateau = bombe === 'plateau'; if (plateau) bombe = false;
   if (plateau) construirePlateau(); else if (bombe) construireOasis(); else construireArene();
-  G.entreNous = sansCombler() && !bombe; const K = CONFIG.royale, R = K.robot, N = bombe ? 10 : nbJoueurs(plateau ? PLATEAU.joueurs : K.joueurs);
+  G.entreNous = sansCombler() && !bombe; razRecolte(); const K = CONFIG.royale, R = K.robot, N = bombe ? 10 : nbJoueurs(plateau ? PLATEAU.joueurs : K.joueurs);
   Object.assign(G, { phase: 'decompte', cineT: 0, tirage: false, role: 'runner', t: 0, temps: 0, decompte: auto ? CONFIG.decompte : CONFIG.royale.decompte,      /* pas de survol de l'île : on est tout de suite dans le dirigeable, avec le compte à rebours */ finT: 0, touches: 0, gagnant: null, nomSniper: '',
     spec: null, podium: null, finMoi: false, testFait: false, tTest: 0, contact: new Float32Array(N * N), pafs: 0, spectateur: false, echelle: 1, auto: !!auto, gain: 0, joueur: null, dernierTic: 4, coinces: 0, chutes: 0, vivants: N, ouverts: 0, tColis: null, tDegat: 0, tCarte: 0, tDou: 0, douDe: null, regX: 0, regZ: -1, abandon: false, labArme: '',
     stats: { couteau: 0, balle: 0, tempete: 0, chute: 0 } });
@@ -6515,12 +6533,13 @@ function frapper(r) {
 // Battle Royale : tombé de l'île, c'est fini pour lui (pas d'hélicoptère ici)
 function tomber(r) {
   if (G.phase !== 'jeu') { r.x = r.z = 0; r.y = 1.5; r.vx = r.vy = r.vz = 0; return; }      // le dernier en vie ne peut plus tomber
-  if (G.plateau && r.tAgr > 0 && r.agresseur && r.agresseur !== r) { const t = r.tueur = r.agresseur; t.elimines++; if (t.joueur && !G.auto && !G.sim) msg(t.elimines + ' kill' + (t.elimines > 1 ? 's' : '') + ' !', 1200, true); }
+  if (G.plateau && r.tAgr > 0 && r.agresseur && r.agresseur !== r) { const t = r.tueur = r.agresseur; t.elimines++; if (t.joueur && !G.auto) recolter(GAINS.kill); if (t.joueur && !G.auto && !G.sim) msg(t.elimines + ' kill' + (t.elimines > 1 ? 's' : '') + ' !', 1200, true); }
   r.etat = 'mort'; r.tMort = 0; r.plonge = false; r.vie = 0; r.cause = 'chute'; G.touches++; G.chutes++; G.stats.chute++; r.rang = G.coureurs.filter(c => c.etat === 'course').length + 1; filKill(r);
   if (r.joueur) { r.g.visible = true; passerSpectateur(); if (!G.sim) { const f = $('flash'); f.classList.remove('vu'); void f.offsetWidth; f.classList.add('vu'); Son.perdu(); } }
   majPastilles();
 }
 function eliminer(r, dir) {
+  if (G.mode !== 'royale' && G.role === 'sniper' && !G.auto) recolter(GAINS.kill);      // sniper ou pilote : chaque coureur touché
   if (r.joueur) r.g.visible = true;
   r.etat = 'mort'; r.tMort = 0; G.touches++; r.rang = G.coureurs.filter(c => c.etat === 'course').length + 1; filKill(r);
   // projeté dans le sens de la balle, un peu vers le haut et de côté : il décolle, sans exagérer
@@ -6919,46 +6938,45 @@ function finCine() { if (G.phase !== 'cine') return; if (tireur && G.role === 's
 
 // Battle Royale, le joueur vient de mourir : son classement par-dessus la partie qui continue, vue sur son tueur
 function resultatMort() {
-  const j = G.joueur, N = G.coureurs.length, n = j.elimines; G.finMoi = true; G.spectateur = true; G.gain = 0; if (!G.sim && !G.auto && !G.xpFait) G.xpFait = gagnerXP(false);      // mort en cours de partie : les 50 XP de la partie tout de suite
-  $('f-xp').textContent = G.xpFait ? '+' + G.xpFait + ' XP' : '';
+  const j = G.joueur, N = G.coureurs.length, n = j.elimines; G.finMoi = true; G.spectateur = true; majRecolte();
   const t = j.tueur && j.tueur !== j && j.tueur.etat === 'course' ? j.tueur : null; G.spec = t;
   if (G.equipe > 1) {      // en équipe : tant qu'un coéquipier est en vie, la partie n'est pas finie pour nous (on le regarde jouer)
     const ami = G.coureurs.find(r => r.eq === j.eq && r.etat === 'course'), kills = ' ' + n + ' kill' + (n > 1 ? 's' : '') + '.';
-    $('f-pastilles').innerHTML = ''; $('fin').classList.add('mort'); $('f-gain').textContent = '+' + piecesPartie();
+    $('f-pastilles').innerHTML = ''; $('fin').classList.add('mort');
     if (ami) { G.spec = ami; G.attEq = true; $('f-titre').textContent = 'Éliminé'; $('f-detail').textContent = 'Ton équipe joue encore (tu regardes ' + ami.nom + ').' + kills; }
     else { const rg = equipesEnVie() + 1; j.rangEq = rg; $('f-titre').textContent = 'Top ' + rg; $('f-detail').textContent = ''; }
     majEcrans(); return;
   }
-  $('f-titre').textContent = 'Top ' + j.rang; $('f-gain').textContent = '+' + piecesPartie();
-  $('f-detail').textContent = ''; $('f-xp').textContent = G.xpFait ? '+' + G.xpFait + ' XP' : '';
+  $('f-titre').textContent = 'Top ' + j.rang;
+  $('f-detail').textContent = '';
   $('f-pastilles').innerHTML = ''; $('fin').classList.add('mort'); majEcrans();
 }
 // en équipe, après la mort du joueur : on suit ses coéquipiers jusqu'au bout, puis on affiche le vrai classement de l'équipe
 function majResultatEquipe() {
   const j = G.joueur, amis = G.coureurs.filter(r => r.eq === j.eq && r.etat === 'course'), n = j.elimines, kills = ' ' + n + ' kill' + (n > 1 ? 's' : '') + '.', NE = Math.ceil(G.coureurs.length / G.equipe);
   if (!amis.length) { G.attEq = false; const rg = equipesEnVie() + 1; $('f-titre').textContent = 'Top ' + rg; $('f-detail').textContent = 'Ton équipe finit ' + rg + 'e sur ' + NE + ' équipes.' + kills; return; }
-  if (equipesEnVie() <= 1) { G.attEq = false; const gain = partGain(CONFIG.gainRoyale); Sauve.pieces += gain; Butin.pieces += gain; sauver(); $('f-titre').textContent = 'Top 1 !'; $('f-gain').textContent = '+' + (gain + piecesPartie()); $('f-detail').textContent = 'Ton équipe est la dernière en vie sur ' + NE + ' équipes.' + kills; if ($('m-pieces')) $('m-pieces').textContent = nb(Sauve.pieces); Son.arrive(); return; }
+  if (equipesEnVie() <= 1) { G.attEq = false; recolter(GAINS.top1); $('f-titre').textContent = 'Top 1 !'; $('f-detail').textContent = 'Ton équipe est la dernière en vie sur ' + NE + ' équipes.' + kills; if ($('m-pieces')) $('m-pieces').textContent = nb(Sauve.pieces); Son.arrive(); return; }
   if (!G.spec || G.spec.etat !== 'course' || G.spec.eq !== j.eq) { G.spec = amis[0]; $('f-detail').textContent = 'Ton équipe joue encore (tu regardes ' + amis[0].nom + ').' + kills; }
 }
 // Un seul gagnant : le coureur qui a découpé le sniper, ou le sniper s'il a éjecté les 10. Sinon personne.
 function terminer() {
   G.phase = 'fin'; G.echelle = 1;
   const g = G.gagnant, royale = G.mode === 'royale', sniperGagne = !royale && !g && G.touches === G.coureurs.length, moiSniper = G.role === 'sniper';
-  let titre, detail, gain = 0;
-  if (royale && G.bombe) { const B = G.bombe, j = G.joueur, n = j.elimines, moi = B.score[j.eq], eux = B.score[1 - j.eq]; titre = moi > eux ? 'Victoire !' : 'Défaite'; detail = 'Ton équipe ' + moi + ', adversaires ' + eux + '. ' + n + ' kill' + (n > 1 ? 's' : '') + '.'; gain = moi > eux ? CONFIG.gainVictoire : 0; }
+  let titre, detail, gain = null;
+  if (royale && G.bombe) { const B = G.bombe, j = G.joueur, n = j.elimines, moi = B.score[j.eq], eux = B.score[1 - j.eq]; titre = moi > eux ? 'Victoire !' : 'Défaite'; detail = 'Ton équipe ' + moi + ', adversaires ' + eux + '. ' + n + ' kill' + (n > 1 ? 's' : '') + '.'; gain = moi > eux ? GAINS.equipe5 : null; }
   else if (royale) {
     const j = G.joueur, n = j.elimines, N = G.coureurs.length, bilan = ' ' + n + ' kill' + (n > 1 ? 's' : '') + '.'; if (G.abandon && !j.rang) j.rang = G.vivants;
     const comment = causeFin(j);
-    if (g && g.joueur) { titre = 'Top 1 !'; detail = (G.equipe > 1 ? 'Ton équipe est la dernière en vie sur ' + Math.ceil(N / G.equipe) + ' équipes.' : 'Tu es le dernier en vie sur ' + N + ' joueurs.') + bilan; gain = CONFIG.gainRoyale; }
+    if (g && g.joueur) { titre = 'Top 1 !'; detail = (G.equipe > 1 ? 'Ton équipe est la dernière en vie sur ' + Math.ceil(N / G.equipe) + ' équipes.' : 'Tu es le dernier en vie sur ' + N + ' joueurs.') + bilan; gain = GAINS.top1; }
     else if (g) { titre = 'Top ' + j.rang; detail = 'Tu finis ' + j.rang + 'e sur ' + N + '.' + comment + bilan + ' ' + g.nom + ' fait top 1.'; }
     else if (G.abandon) { titre = 'Top ' + j.rang; detail = 'Tu finis ' + j.rang + 'e sur ' + N + '.' + comment + bilan; }
     else { titre = 'Personne !'; detail = 'Les derniers sont tombés ensemble : personne ne fait top 1.' + bilan; }
   } else if (g) {
-    if (g.joueur) { titre = 'Sniper découpé !'; detail = 'Tu es arrivé le premier sur le sniper.'; gain = CONFIG.gainVictoire; }
+    if (g.joueur) { titre = 'Sniper découpé !'; detail = 'Tu es arrivé le premier sur le sniper.'; gain = GAINS.coureur; }
     else if (moiSniper) { titre = 'Découpé !'; detail = g.nom + ' t\'a atteint avec son couteau. ' + (G.snipers.length > 1 ? 'Ton équipe en avait' : 'Tu en avais') + ' éjecté ' + G.touches + ' sur ' + G.coureurs.length + '.'; }
     else { titre = G.joueur && G.joueur.etat === 'mort' ? 'Éjecté !' : 'Trop lent !'; detail = g.nom + ' a découpé le sniper avant toi. Un seul coureur gagne.'; }
   } else if (sniperGagne) {
-    if (moiSniper) { titre = 'Carton plein !'; detail = (G.snipers.length > 1 ? 'Ton équipe de snipers a' : 'Tu as') + ' éjecté les ' + G.coureurs.length + ' coureurs.'; gain = CONFIG.gainVictoire; }
+    if (moiSniper) { titre = 'Carton plein !'; detail = (G.snipers.length > 1 ? 'Ton équipe de snipers a' : 'Tu as') + ' éjecté les ' + G.coureurs.length + ' coureurs.'; }
     else { titre = G.snipers.length > 1 ? 'Les snipers gagnent' : 'Le sniper gagne'; detail = (G.snipers.length > 1 ? 'Les ' + G.snipers.length + ' snipers ont' : G.nomSniper + ' a') + ' éjecté les ' + G.coureurs.length + ' coureurs.'; }
   } else { titre = 'Temps écoulé'; detail = 'Personne n\'a atteint le sniper et il n\'a pas éjecté tout le monde : personne ne gagne.'; }
   if (!royale && enHelico()) { const N = G.coureurs.length;
@@ -6966,13 +6984,13 @@ function terminer() {
     else if (sniperGagne) { if (moiSniper) { titre = 'Carton plein !'; detail = 'Tu as touché les ' + N + ' coureurs.'; } else { titre = 'L\'hélicoptère gagne'; detail = G.nomSniper + ' a touché les ' + N + ' coureurs.'; } }
     else { titre = 'Temps écoulé'; detail = 'Personne n\'a atteint le bouton et l\'hélicoptère n\'a pas touché tout le monde : personne ne gagne.'; } }
   if ((g || sniperGagne) && !G.bombe) { const moi = g ? !!(g.joueur || (royale && G.equipe > 1 && G.joueur && g.eq === G.joueur.eq)) : moiSniper; titre = moi ? 'Tu as gagné !' : (g ? g.nom : G.nomSniper) + ' a gagné'; }      // à la fin de tous les jeux : qui a gagné, et les boutons juste dessous (demande du user)
-  if (gain > 0 || titre === 'Tu as gagné !') titre = 'Tu as gagné !';
+  if (gain) titre = 'Tu as gagné !';
   detail = '';      /* gagné ou perdu : seulement le titre, les pièces et l'XP (demande du user, 2026-12-27) */      /* demande du user (2026-12-27) : quand on gagne, dans tous les jeux, seulement « Tu as gagné ! », les pièces et l'XP, aucune phrase */
-  gain = partGain(gain); G.gain = gain;
+  /* (les gains : voir GAINS ; les kills sont déjà versés) */
   if (G.sim || G.auto) return;
-  $('fin').classList.remove('mort'); Sauve.pieces += gain; Butin.pieces += gain; sauver();
-  const xpG = G.xpFait || gagnerXP(gain > 0, G.plateau ? 'plateau' : royale ? 'royale' : enHelico() ? 'helico' : 'sniper'); G.xpFait = xpG;
-  $('f-titre').textContent = titre; $('f-gain').textContent = '+' + (gain + piecesPartie()); $('f-detail').textContent = detail; $('f-xp').textContent = '+' + xpG + ' XP';
+  $('fin').classList.remove('mort'); if (gain) recolter(gain); majRecolte();
+
+  $('f-titre').textContent = titre; $('f-detail').textContent = detail;
   $('f-pastilles').innerHTML = $('pastilles').innerHTML;
   if (g || sniperGagne) { lancerPodium(g, g ? g.nom : G.nomSniper + (enHelico() ? ' (l\'hélicoptère)' : ' (le sniper)')); G.phase = 'fin'; }      // la danse du vainqueur continue derrière, mais le résultat et les boutons Rejouer / Retour au menu sont là tout de suite : personne n'attend
   majEcrans();
@@ -7654,14 +7672,14 @@ function choisirMode(m) {
   const r = Sauve.mode === 'royale', rr = Sauve.mode === 'roulette', b5 = Sauve.mode === 'bombe'; $('m-bombe').classList.toggle('choisi', b5); $('m-foule').classList.toggle('choisi', Sauve.mode === 'foule');
   $('m-plateau').classList.toggle('choisi', Sauve.mode === 'plateau');
   if (Sauve.mode === 'plateau') { $('m-sniper').classList.remove('choisi'); $('m-royale').classList.remove('choisi'); $('m-roulette').classList.remove('choisi'); $('lob-mode-nom').textContent = 'Plateforme'; $('lob-mode-img').innerHTML = IMG_MODE.plateau; $('lob-modes').classList.add('cache'); majFormat();
-    $('regle').innerHTML = '<b>' + PLATEAU.joueurs + ' joueurs</b> sur une grande plateforme ronde, au-dessus du vide. Chacun a son couteau, et plein d\'objets traînent par terre : des <b>répulsives</b> à lancer qui repoussent tout le monde autour (boing, sans explosion), des <b>boosts</b> à poser par terre qui envoient valser le premier qui marche dessus, et l\'<b>éjecteur</b>, un pistolet à un seul coup qui envoie sa cible très loin. Ici rien ne blesse, tout <b>pousse</b>. Éjecte les autres dans le vide. Toutes les <b>' + PLATEAU.pas + ' secondes</b>, le bord de la plateforme tombe. Le dernier debout gagne <b>' + PLATEAU.gain + ' pièces</b>.';
+    $('regle').innerHTML = '<b>' + PLATEAU.joueurs + ' joueurs</b> sur une grande plateforme ronde, au-dessus du vide. Chacun a son couteau, et plein d\'objets traînent par terre : des <b>répulsives</b> à lancer qui repoussent tout le monde autour (boing, sans explosion), des <b>boosts</b> à poser par terre qui envoient valser le premier qui marche dessus, et l\'<b>éjecteur</b>, un pistolet à un seul coup qui envoie sa cible très loin. Ici rien ne blesse, tout <b>pousse</b>. Éjecte les autres dans le vide. Toutes les <b>' + PLATEAU.pas + ' secondes</b>, le bord de la plateforme tombe. Le dernier debout gagne <b>' + GAINS.top1[0] + ' pièces</b>.';
     $('aide-menu').textContent = '(Pouce gauche pour avancer, pouce droit pour regarder. Passe sur un objet pour le prendre. En bas, touche Éjecteur, Boost ou Répulsive pour le prendre en main, puis le bouton de tir en bas à droite : l\'éjecteur tire sur celui que tu vises, le boost se pose à tes pieds, la répulsive part où tu regardes. Quand le bord clignote en rouge, rentre vite vers le centre. Les autres joueurs sont des robots.)'; return; }
   if (Sauve.mode === 'imposteur') { $('m-sniper').classList.remove('choisi'); $('m-royale').classList.remove('choisi'); $('m-roulette').classList.remove('choisi'); $('m-helico').classList.remove('choisi'); $('lob-mode-nom').textContent = 'Qui est l\'imposteur ?'; $('lob-mode-img').innerHTML = IMG_MODE.imposteur || ''; $('lob-modes').classList.add('cache'); majFormat();
-    $('regle').innerHTML = '<b>Cinq joueurs</b> autour d\'une table, une <b>mitraillette</b> au milieu. Tout le monde reçoit le même mot, sauf un : l\'<b>imposteur</b>, qui a un mot voisin et ne le sait pas. La mitraillette désigne qui commence, puis chacun dit <b>un mot</b> en rapport avec le sien. Ensuite tout le monde <b>vote</b> : le plus voté est éliminé (en cas d\'égalité, personne ne l\'est et on refait une manche). Si c\'est l\'imposteur, les autres gagnent <b>' + CONFIG_IM.gain + ' pièces</b>. S\'il ne reste que deux joueurs, c\'est l\'imposteur qui gagne.';
+    $('regle').innerHTML = '<b>Cinq joueurs</b> autour d\'une table, une <b>mitraillette</b> au milieu. Tout le monde reçoit le même mot, sauf un : l\'<b>imposteur</b>, qui a un mot voisin et ne le sait pas. La mitraillette désigne qui commence, puis chacun dit <b>un mot</b> en rapport avec le sien. Ensuite tout le monde <b>vote</b> : le plus voté est éliminé (en cas d\'égalité, personne ne l\'est et on refait une manche). Si c\'est l\'imposteur, les autres gagnent <b>' + GAINS.imposteur[0] + ' pièces</b>. S\'il ne reste que deux joueurs, c\'est l\'imposteur qui gagne.';
     $('aide-menu').textContent = '(C\'est toi qui écris ton mot, rien n\'est proposé. Ne dis jamais ton mot secret. Les autres joueurs sont des robots.)'; return; }
   $('m-helico').classList.toggle('choisi', Sauve.mode === 'helico');
   if (Sauve.mode === 'helico') { $('m-sniper').classList.remove('choisi'); $('m-royale').classList.remove('choisi'); $('m-roulette').classList.remove('choisi'); $('lob-mode-nom').textContent = 'Hélicoptère vs Runner'; $('lob-mode-img').innerHTML = IMG_MODE.helico; $('lob-modes').classList.add('cache'); majFormat();
-    $('regle').innerHTML = 'Dix coureurs foncent sur une piste toute droite. Au-dessus d\'eux, un <b>hélicoptère</b> tire des <b>missiles</b> qui explosent. Sur la piste, des <b>abris anti-missiles</b> : dessous, tu ne risques rien. Le premier coureur qui atteint le <b>bouton rouge</b> au bout de la piste appuie dessus : l\'hélicoptère explose et il gagne <b>' + HELICO.gain + ' pièces</b>. L\'hélicoptère gagne <b>' + HELICO.gain + ' pièces</b> s\'il touche tout le monde avant.';
+    $('regle').innerHTML = 'Dix coureurs foncent sur une piste toute droite. Au-dessus d\'eux, un <b>hélicoptère</b> tire des <b>missiles</b> qui explosent. Sur la piste, des <b>abris anti-missiles</b> : dessous, tu ne risques rien. Le premier coureur qui atteint le <b>bouton rouge</b> au bout de la piste appuie dessus : l\'hélicoptère explose et il gagne <b>' + GAINS.coureur[0] + ' pièces</b>. L\'hélicoptère gagne <b>' + GAINS.kill[0] + ' pièces</b> par coureur touché.';
     $('aide-menu').textContent = '(Le pilote est tiré au sort à chaque partie. Coureur : pouce gauche pour courir, bouton Saut. Pilote : glisse le doigt pour viser, bouton Feu pour tirer un missile. Les autres joueurs sont des robots.)'; return; }
   if (Sauve.mode === 'foule') { $('m-sniper').classList.remove('choisi'); $('m-royale').classList.remove('choisi'); $('m-roulette').classList.remove('choisi'); $('lob-mode-nom').textContent = 'Dans la foule'; $('lob-mode-img').innerHTML = IMG_MODE.foule; $('lob-modes').classList.add('cache'); majFormat();
     $('regle').innerHTML = 'Six joueurs, dont un <b>sniper</b> : pour l\'instant, c\'est toujours toi. Les <b>' + FOULE.caches + ' autres</b> se cachent au milieu des passants sur la place du village, et doivent se faire passer pour eux : marcher, s\'arrêter, discuter. Du haut du beffroi, le sniper a <b>' + FOULE.balles + ' balles</b> et <b>5 minutes</b> pour les trouver tous. Toutes les minutes, une roulette lui donne un <b>indice</b>. Le gagnant reçoit <b>' + FOULE.gain + ' pièces</b>.';
@@ -7670,9 +7688,9 @@ function choisirMode(m) {
     $('regle').innerHTML = 'Deux équipes de cinq sur la carte <b>L\'Oasis</b>. Une équipe attaque : elle doit poser la bombe sur le site A ou le site B, puis la protéger jusqu\'à l\'explosion. L\'autre défend : elle empêche la pose, ou désamorce la bombe. Éliminer toute l\'équipe adverse gagne aussi la manche. On change de camp après ' + BOMBE.moitie + ' manches. La première équipe à <b>' + BOMBE.manches + ' manches</b> gagne <b>50 pièces</b>.';
     $('aide-menu').textContent = '(Pouce gauche pour avancer, pouce droit pour regarder. En bas, tes armes : K47, pompe, sniper, pistolet, et une grenade par manche. Sur un site avec la bombe, ou près de la bombe posée, un bouton apparaît : reste appuyé dessus pour poser ou désamorcer. Tes coéquipiers et tes adversaires sont des robots.)'; return; }
   $('m-sniper').classList.toggle('choisi', !r && !rr); $('m-royale').classList.toggle('choisi', r); $('m-roulette').classList.toggle('choisi', rr); $('lob-mode-nom').textContent = rr ? 'Roulette russe' : r ? 'Battle Royale' : 'Sniper vs Runner'; $('lob-mode-img').innerHTML = IMG_MODE[Sauve.mode]; $('lob-modes').classList.add('cache'); majFormat();
-  if (rr) { $('regle').innerHTML = 'Quatre joueurs, chacun son tour. Une question de culture générale, quatre réponses, <b>10 secondes</b>. Bonne réponse : tu passes ton tour. Avant la première question, le cow-boy fait tourner la bouteille posée au milieu de la table : celui que le goulot désigne commence. Mauvaise réponse : il pose son revolver sur ta tempe et appuie. Le barillet a 6 chambres et une seule balle. Le dernier en vie gagne <b>50 pièces</b>.'; $('aide-menu').textContent = '(Ne pas répondre à temps compte comme une mauvaise réponse. Après un coup qui part, le cow-boy recharge et refait tourner la bouteille.)'; return; }
-  $('regle').innerHTML = r ? 'Cent joueurs partent dans un dirigeable qui survole une grande île : saute où tu veux, caméra derrière ton bonhomme avec un viseur au milieu, avec un couteau pour tout bagage. Fouille les coffres qui brillent, ramasse armes, potions et grenades, récupère le butin de ceux que tu élimines, reste dans la zone, et fais <b>top 1</b> pour gagner <b>200 pièces</b>.'
-    : 'Dix coureurs armés d\'un couteau foncent vers le sniper. Le premier qui l\'atteint le découpe et gagne <b>50 pièces</b>. Le sniper gagne <b>50 pièces</b> s\'il les éjecte tous avant.';
+  if (rr) { $('regle').innerHTML = 'Quatre joueurs, chacun son tour. Une question de culture générale, quatre réponses, <b>10 secondes</b>. Bonne réponse : tu passes ton tour. Avant la première question, le cow-boy fait tourner la bouteille posée au milieu de la table : celui que le goulot désigne commence. Mauvaise réponse : il pose son revolver sur ta tempe et appuie. Le barillet a 6 chambres et une seule balle. Chaque joueur éliminé avant toi rapporte <b>' + GAINS.kill[0] + ' pièces</b>, et le dernier en vie en gagne <b>50</b> de plus (<b>100</b> à huit).'; $('aide-menu').textContent = '(Ne pas répondre à temps compte comme une mauvaise réponse. Après un coup qui part, le cow-boy recharge et refait tourner la bouteille.)'; return; }
+  $('regle').innerHTML = r ? 'Cent joueurs partent dans un dirigeable qui survole une grande île : saute où tu veux, caméra derrière ton bonhomme avec un viseur au milieu, avec un couteau pour tout bagage. Fouille les coffres qui brillent, ramasse armes, potions et grenades, récupère le butin de ceux que tu élimines, reste dans la zone, et fais <b>top 1</b> pour gagner <b>' + GAINS.top1[0] + ' pièces</b>, en plus de <b>' + GAINS.kill[0] + ' pièces</b> par kill.'
+    : 'Dix coureurs armés d\'un couteau foncent vers le sniper. Le premier qui l\'atteint le découpe et gagne <b>' + GAINS.coureur[0] + ' pièces</b>. Le sniper gagne <b>' + GAINS.kill[0] + ' pièces</b> par coureur éjecté.';
   $('aide-menu').textContent = r ? '(Dans le dirigeable, touche Saut pour sauter, puis dirige ta chute libre avec le pouce gauche. Chaque maison cache un coffre à chaque étage. Pouce gauche pour avancer, pouce droit pour regarder. Passe sur un coffre ou un objet pour le prendre. En haut, ton sac porte toutes les armes, une de chaque, sans munitions à gérer. Ramasser une arme que tu as déjà la fait monter d’un grade (commun, rare, très rare...) : plus de dégâts, tir plus rapide. Potions et grenades s’empilent. Dans le sac : touche une arme pour la sortir, une potion pour la boire, la grenade pour la lancer.)' : '(La carte et les rôles sont tirés au sort à chaque partie. En l\'air, appuie encore sur Saut pour faire un salto.)';
 }
 $('m-sniper').addEventListener('click', () => { Son.init(); Son.tic(); choisirMode('sniper'); });
@@ -8139,7 +8157,7 @@ function majBoutique() {
 /* ---------- le Stick Pass ----------
    100 niveaux. Chaque partie rapporte de l'expérience (PASS_XP), chaque niveau a sa récompense : des pièces, et aux niveaux de PASS_ART une tenue ou une arme qu'on ne trouve pas en boutique.
    On monte de niveau même sans le pass, mais il faut le pass pour récupérer les récompenses (elles attendent). */
-const PASS_XP = { niveau: 200, plus: 50, partie: 50, victoire: { royale: 600, plateau: 600, sniper: 400, helico: 400, roulette: 200, imposteur: 200 } };      // barème du user (2026-12-26) : 50 XP par partie quoi qu'il arrive, ou l'XP de la victoire du mode ; 200 XP pour passer du niveau 1 au 2, puis 50 de plus à chaque niveau, sans fin (d'abord 600 puis +200, changé le même jour : trop long)
+const PASS_XP = { niveau: 200, plus: 50 };      // 200 XP pour passer du niveau 1 au 2, puis 50 de plus à chaque niveau, sans fin (ce que rapporte une partie : voir GAINS)
 //      // essai : pendant les tests, l'expérience compte dix fois (pour voir monter les niveaux)
 const PASS_ART = { 1: 'cosmos', 3: 'hype', 5: 'comete', 8: 'tombe', 10: 'zombie', 15: 'sucette', 20: 'eclair', 25: 'heros', 27: 'helico', 30: 'poisson', 32: 'pecheur', 35: 'sceptre', 40: 'pharaon', 45: 'cactus', 50: 'faux', 53: 'zombied', 55: 'fantome', 60: 'tronco', 62: 'bucheron', 65: 'trident', 70: 'demon', 73: 'rockeur', 75: 'guitare', 77: 'roipiste', 80: 'batonlune', 85: 'alien', 90: 'stop', 95: 'lamediam', 100: 'diamant' }, PASS_PRIX = '3,99 €';      // une tenue ou une arme tous les 5 niveaux, et quatre danses
 const xpPour = N => (N - 1) * PASS_XP.niveau + PASS_XP.plus * (N - 1) * (N - 2) / 2;      // l'XP qu'il faut en tout pour atteindre le niveau N
@@ -8164,11 +8182,8 @@ function montrerButin() { const P = Butin.pieces, X = Butin.xp, p1 = Sauve.piece
   const t0 = performance.now() + 700, D = 1600, pas = () => { const k = Math.min(1, Math.max(0, (performance.now() - t0) / D)), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k); $('m-pieces').textContent = nb(Math.round(p0 + (p1 - p0) * e)); afficherXP(x0 + (x1 - x0) * e);
     if (k < 1 && G.phase === 'menu') requestAnimationFrame(pas); else { Butin.joue = false; $('m-pieces').textContent = nb(Sauve.pieces); majBoutonPass(); setTimeout(() => { c.classList.remove('vu'); setTimeout(() => { if (!Butin.joue) c.classList.add('cache'); }, 500); }, 1800); } };
   requestAnimationFrame(pas); }
-const PIECES_PARTIE = 20;      // demande du user (2026-12-26) : chaque partie jouée rapporte 20 pièces, dans tous les modes, quel que soit le classement (en plus du gain de la victoire)
 /* Partie lancée en « Ne pas combler » (G.entreNous) : pièces et XP divisés par 5 (demande du user, 2026-12-28 : jouer entre soi rapporterait trop facilement). */
 function partGain(x) { return G.entreNous && x > 0 ? Math.max(1, Math.round(x / 5)) : x; }
-function piecesPartie() { return partGain(PIECES_PARTIE); }
-function gagnerXP(victoire, mode) { const x = partGain(victoire ? PASS_XP.victoire[mode] || PASS_XP.partie : PASS_XP.partie); Sauve.xp = (Sauve.xp || 0) + x; Sauve.pieces += piecesPartie(); Butin.xp += x; Butin.pieces += piecesPartie(); sauver(); majBoutonPass(); return x; }
 const attentePass = () => Math.max(0, niveauPass() - (Sauve.passPris || 0));
 function majBoutonPass() { verifierSaison(); const k = attentePass(); if (!Butin.joue) afficherXP(Sauve.xp || 0); $('b-pass').innerHTML = '<svg viewBox="0 0 32 32"><path d="M16 2.5l4.1 8.6 9.4 1.3-6.8 6.6 1.6 9.4L16 24l-8.3 4.4 1.6-9.4-6.8-6.6 9.4-1.3z" fill="#ffe14a" stroke="#1b2235" stroke-width="2.6" stroke-linejoin="round"/></svg><span>Stick Pass</span><small>Niv. ' + niveauPass() + '</small>' + (k ? '<i>' + k + '</i>' : ''); }
 function prendrePass() {      // récupère d'un coup tout ce qui attend
@@ -8310,7 +8325,7 @@ function retourMenu() {
   if (Net.partie) { const P = Net.partie, j = Rr.J[0]; if (!P.fini && j && j.vivant) { netDire({ e: 'part', id: P.id }); netDire({ e: 'part', id: P.id }); } Net.partie = null; }
   if (G.mode === 'foule' && monde) monde.visible = false;
   if (G.mode === 'rr' || G.mode === 'im' || G.mode === 'foule') G.mode = Sauve.mode === 'royale' || Sauve.mode === 'bombe' || Sauve.mode === 'plateau' ? 'royale' : 'sniper';
-  jetonTirage++; G.tirage = false; G.finMoi = false; G.xpFait = 0; arreterRecherche(); if (G.podium && G.podium.decor && G.podium.decor.parent) G.podium.decor.parent.remove(G.podium.decor); G.podium = null; G.phase = 'menu'; G.echelle = 1; G.coureurs.forEach(r => r.g.visible = false); G.balles.forEach(b => { b.vivante = false; b.m.visible = false; });
+  jetonTirage++; G.tirage = false; G.finMoi = false; arreterRecherche(); if (G.podium && G.podium.decor && G.podium.decor.parent) G.podium.decor.parent.remove(G.podium.decor); G.podium = null; G.phase = 'menu'; G.echelle = 1; G.coureurs.forEach(r => r.g.visible = false); G.balles.forEach(b => { b.vivante = false; b.m.visible = false; });
   if (laser) laser.visible = pointLaser.visible = false; if (tireur) tireur.g.visible = true;
   if (document.pointerLockElement) document.exitPointerLock();
   camSaute = true; majEcrans();
@@ -8405,7 +8420,7 @@ function foPoint() { const K = FOULE; for (let k = 0; k < 40; k++) { const x = r
 function demarrerFoule(auto, role, ns) {
   retourMenu(); construireFoule();
   const K = FOULE, N = K.caches + K.pnj, S = Fo.S; role = auto ? 'cache' : role || (Math.random() < K.chanceSniper ? 'sniper' : 'cache');
-  G.mode = 'foule'; G.phase = 'foule'; G.auto = !!auto; G.spectateur = false; G.finMoi = false; G.xpFait = 0; G.role = 'runner'; G.t = 0; G.echelle = 1; G.ralenti = 0;
+  G.mode = 'foule'; G.phase = 'foule'; G.auto = !!auto; G.spectateur = false; G.finMoi = false; G.role = 'runner'; G.t = 0; G.echelle = 1; G.ralenti = 0;
   Object.assign(Fo, { P: [], etat: 'intro', role, t: 0, intro: K.intro, temps: K.dureeSniper, lab: '', finT: 0, gagne: false, sniperGagne: false, tues: 0, trouves: 0, lacet: role === 'sniper' ? Math.PI : 0, tang: role === 'sniper' ? -0.36 : 0.36, zoom: false, infoT: 0, traitT: 0, cdJ: 0, indT: K.indice, indice: '', pause: false, eclair: null, nomSniper: '' }); Fo.pan.t = 0; for (const w of Fo.wc) w.par = null;
   if (role === 'cache' && !(ns > 0)) ns = 1 + Math.floor(Math.random() * K.caches); if (role === 'sniper') ns = 0; Fo.nomSniper = nomDe(ns); const noms = []; for (let k = 0; k <= K.caches; k++) if (k !== ns) noms.push(k);      // six joueurs : le sniper tiré au sort, les cinq autres dans la foule
   S.balles = K.balles; S.cd = rnd(10, 18); S.patience = rnd(3, 8); S.b.g.visible = role !== 'sniper';
@@ -8914,7 +8929,7 @@ function rrPiocher(nq) {
 }
 const Rr = { g: null, J: [], sherif: null, arme: null, barillet: null, balleM: null, feu: null, lampe: null, etat: '', t: 0, k: -1, q: null, rep: [], iBon: 0, choix: -1, bon: false, tBot: 0, botBon: false, balle: 0, cran: 0, bouts: [], file: [], v: new THREE.Vector3(), v2: new THREE.Vector3(), v3: new THREE.Vector3(), main: new THREE.Vector3(), gain: 0, fait: {}, tension: false, enMain: false, chargee: false, plan: -1, chien: null, grue: null,
   ang: 0, ray: 3.1, angBut: 0, rayBut: 3.1, va: false, arrive: false, pas: 0, tArr: 0, aArme: 0, a0: 0, a1: 0, lacet: 0, tang: 0, camP: new THREE.Vector3(), camR: new THREE.Vector3(), coupe: true, hemi: null, iHemi: 0.78, iSoleil: 0.62, tClic: 0 };
-const CONFIG_RR = { temps: 10, chambres: 6, robotJuste: 0.62, gain: 50 };      // secondes pour répondre, chambres du barillet (une seule balle), part de bonnes réponses des robots, pièces du gagnant
+const CONFIG_RR = { temps: 10, chambres: 6, robotJuste: 0.62 };      // secondes pour répondre, chambres du barillet (une seule balle), part de bonnes réponses des robots (gains : voir GAINS)
 const RR_K = 3.2, RR_C = { b0: 1.5, c0: 7.0, fin: 8.4 };      // grossissement du revolver ; cinématique du chargement : début du gros plan, retour sur le visage, fin
 const RR_SIEGE = 1.75, RR_ANG4 = [Math.PI / 2, Math.PI, -Math.PI / 2, 0], RR_ANG8 = [0, 1, 2, 3, 4, 5, 6, 7].map(k => Math.PI / 2 + k * Math.PI / 4), RR_BAS = 0.47; let RR_ANG = RR_ANG4, RR_COIN = -Math.PI / 4, RR_COIN_R = 1.62;      // à 8 : un siège tous les 45 degrés, et le coin du cow-boy passe entre deux sièges, un peu plus loin
 //      // les quatre sièges autour de la table (toi au sud, puis à gauche, en face, à droite) ; le coin où le cow-boy s'arrête pour charger et faire tourner le revolver
@@ -9042,15 +9057,15 @@ function rrSilence() { Son.criStop(); Son.tensionStop(); Rr.tension = false; $('
 function melange(A, h = Math.random) { for (let i = A.length - 1; i > 0; i--) { const j = Math.floor(h() * (i + 1)); [A[i], A[j]] = [A[j], A[i]]; } return A; }
 function demarrerRoulette() {
   { const n8 = rrPlaces() === 8; RR_ANG = n8 ? RR_ANG8 : RR_ANG4; RR_COIN = n8 ? -Math.PI / 8 : -Math.PI / 4; RR_COIN_R = n8 ? 2.45 : 1.62; }
-  retourMenu(); Net.partie = Net.suiv; Net.suiv = null; G.entreNous = Net.partie ? !!Net.partie.vide : sansCombler(); construireRoulette(); if (Rr.hemi && soleil.intensity > 0) { Rr.iHemi = Rr.hemi.intensity; Rr.iSoleil = soleil.intensity; }
-  G.mode = 'rr'; G.phase = 'rr'; G.spectateur = false; G.finMoi = false; G.xpFait = 0;
+  retourMenu(); Net.partie = Net.suiv; Net.suiv = null; G.entreNous = Net.partie ? !!Net.partie.vide : sansCombler(); razRecolte(); construireRoulette(); if (Rr.hemi && soleil.intensity > 0) { Rr.iHemi = Rr.hemi.intensity; Rr.iSoleil = soleil.intensity; }
+  G.mode = 'rr'; G.phase = 'rr'; G.spectateur = false; G.finMoi = false;
   for (const b of Rr.bouts) if (b.m) (b.m.parent || Rr.g).remove(b.m); Rr.bouts = [];
   Rr.J.forEach((j, i) => { j.nom = nomDe(i); j.siege = i; j.humain = j.moi; j.vivant = true; j.tombe = 0; j.b.g.rotation.set(0, j.ry, 0); j.b.g.position.set(j.x, -RR_BAS, j.z); j.b.tete.visible = !j.moi; j.b.g.visible = true; j.bouche.visible = false; j.danse = false; j.lg.visible = true; j.b.jG.mesh.visible = j.b.jD.mesh.visible = false; });
   { const P = Net.partie, N = Rr.J.length; if (P) { Rr.piles = null; Rr.file = []; }
     for (let g = 0; g < N; g++) { const j = Rr.J[P ? (g - P.moi + N) % N : g]; if (P) { j.siege = g; j.nom = P.sieges[g].nom; j.humain = P.sieges[g].h; } j.niv = 0.4 + rrH() * 0.38; j.vit = 0.65 + rrH() * 0.95; }
     const NJ = nbJoueurs(N); Rr.J.forEach((j, i) => { j.absent = P ? !!(P.vide && !j.humain) : i >= NJ; if (j.absent) { j.vivant = false; j.b.g.visible = false; j.lg.visible = false; } }); }      /* « Ne pas combler » : les sièges sans joueur restent vides (en partie partagée, c'est le chef du salon qui décide) */
   rrSilence(); Musique.memo.mafia = 0; Rr.tMort = 0; Rr.carte = false; Rr.roulis = 0; Rr.phMort = 0; Rr.fantome = false; $('rr-sang').className = ''; Rr.tendu = false; $('rr').classList.remove('tendu', 'fini');
-  Rr.etat = 'cine1'; Rr.t = 0; Rr.k = -1; Rr.balle = Math.floor(rrH() * CONFIG_RR.chambres); Rr.cran = 0; Rr.gain = 0; Rr.arme.visible = false; Rr.feu.visible = false;
+  Rr.etat = 'cine1'; Rr.t = 0; Rr.k = -1; Rr.balle = Math.floor(rrH() * CONFIG_RR.chambres); Rr.cran = 0; Rr.arme.visible = false; Rr.feu.visible = false;
   Rr.fait = {}; Rr.recharge = false; Rr.prend = false; Rr.enMain = false; Rr.chargee = false; Rr.plan = -1; Rr.aArme = 0.6; Rr.barillet.rotation.x = 0;
   Rr.ang = -2.3; Rr.ray = 3.1; Rr.va = false; Rr.arrive = false; Rr.lacet = 0; Rr.tang = -0.06; Rr.coupe = true;
   Rr.nq = 0;
@@ -9098,9 +9113,9 @@ function rrFin() {
   g.danse = true; g.lg.visible = false; g.b.jG.mesh.visible = g.b.jD.mesh.visible = true; g.b.tete.visible = true; g.bouche.visible = false; Rr.aDanse = g.a + 0.95;      // il se lève et va danser à côté de la table
   Rr.arme.visible = false; Rr.va = false; $('rr').classList.remove('cine');
   $('rr-tour').textContent = g.moi ? 'Tu es le dernier en vie !' : g.nom + ' est le dernier en vie'; $('rr-q').textContent = ''; $('rr-rep').innerHTML = ''; $('rr-info').textContent = '';
-  if (g.moi) { Rr.gain = partGain(CONFIG_RR.gain); Sauve.pieces += Rr.gain; Butin.pieces += Rr.gain; sauver(); if ($('m-pieces')) $('m-pieces').textContent = nb(Sauve.pieces); Son.arrive(); Son.go(); }
+  if (g.moi) { recolter(GAINS.roulette[Rr.J.length === 8 ? 8 : 4]); if ($('m-pieces')) $('m-pieces').textContent = nb(Sauve.pieces); Son.arrive(); Son.go(); }
   $('rr-titre').textContent = g.moi ? 'Tu as gagné la partie !' : g.nom + ' a gagné la partie !'; $('rr-titre').classList.toggle('perdu', !g.moi); $('rr').classList.add('fini');
-  $('rr-fin-t').textContent = g.moi ? '' : 'Perdu';      /* gagné : c'est déjà écrit en haut de l'écran, pas deux fois (demande du user) */ if (g.moi) $('rr-fin-d').innerHTML = '<span class="fin-or">+' + (Rr.gain + (G.sim ? 0 : piecesPartie())) + ' pièces</span>' + (G.sim ? '' : '<span class="fin-xp">+' + gagnerXP(true, 'roulette') + ' XP</span>'); else $('rr-fin-d').innerHTML = G.sim ? '' : '<span class="fin-or">+' + piecesPartie() + ' pièces</span><span class="fin-xp">+' + gagnerXP(false, 'roulette') + ' XP</span>'; $('rr-fin').classList.remove('cache');
+  $('rr-fin-t').textContent = g.moi ? '' : 'Perdu';      /* gagné : c'est déjà écrit en haut de l'écran, pas deux fois (demande du user) */ $('rr-fin-d').innerHTML = lotsRecolte(); $('rr-fin').classList.remove('cache');
 }
 function rrSuivant() {      // après une bonne réponse ou un « clic » : au joueur suivant autour de la table
   if (Rr.J.filter(j => j.vivant).length <= 1) return rrFin();
@@ -9111,7 +9126,7 @@ function rrTirer() {
   const j = Rr.J[Rr.k], pan = Rr.cran === Rr.balle; Rr.cran++; Rr.etat = 'tir'; Rr.t = 0; Rr.pan = pan; rrSilence();
   if (!pan) { $('rr-info').textContent = j.moi ? 'Clic ! Tu as eu de la chance pour cette fois.' : 'Clic ! ' + j.nom + ' a eu de la chance pour cette fois.'; Son.bruit(0.03, 0.22); Son.bip(1900, 0.02, 'square', 0.14); Son.bip(700, 0.05, 'square', 0.08); setTimeout(() => Son.bip(330, 0.5, 'sine', 0.05, 150), 450); return; }
   // pan : la tête éclate en morceaux, le corps s'effondre sur la table, le cow-boy refera tourner le revolver
-  j.vivant = false; Rr.balle = Math.floor(rrH() * CONFIG_RR.chambres); Rr.cran = 0; Rr.feu.visible = true; G.secoue = 0.25;
+  j.vivant = false; if (!j.moi && Rr.J[0].vivant) recolter(GAINS.kill); Rr.balle = Math.floor(rrH() * CONFIG_RR.chambres); Rr.cran = 0; Rr.feu.visible = true; G.secoue = 0.25;
   const p = Rr.v.set(j.x, 1.52, j.z), O = Rr.g.position, cx = -Math.cos(j.a), cz = -Math.sin(j.a); j.b.tete.visible = false; j.bouche.visible = false;
   // une dernière pose, bras en avant : une fois le buste basculé, les mains se retrouvent à plat sur la table
   j.b.g.rotation.set(0, j.ry, 0); j.b.g.position.set(j.x, -RR_BAS, j.z);
@@ -9439,13 +9454,13 @@ function imHaut(tour, q) { $('im-tour').textContent = tour; $('im-q').textConten
 function imEtat(e) { Im.etat = e; Im.t = 0; Im.fait = {}; }
 function imVivants() { return Im.J.filter(j => j.vivant); }
 function demarrerImposteur() {
-  retourMenu(); G.entreNous = sansCombler(); construireImposteur(); if (Im.hemi && soleil.intensity > 0) { Im.iHemi = Im.hemi.intensity; Im.iSoleil = soleil.intensity; }
-  G.mode = 'im'; G.phase = 'im'; G.spectateur = false; G.finMoi = false; G.xpFait = 0;
+  retourMenu(); G.entreNous = sansCombler(); razRecolte(); construireImposteur(); if (Im.hemi && soleil.intensity > 0) { Im.iHemi = Im.hemi.intensity; Im.iSoleil = soleil.intensity; }
+  G.mode = 'im'; G.phase = 'im'; G.spectateur = false; G.finMoi = false;
   Im.J.forEach((j, i) => { j.nom = nomDe(i); j.vivant = true; j.tombe = 0; j.danse = false; j.mots = []; j.vote = -1; j.voix = 0; j.flair = rnd(0.5, 1.5); j.vit = rnd(0.7, 1.4); });
   { const NJ = nbJoueurs(Im.J.length); Im.J.forEach((j, i) => { j.absent = i >= NJ; if (j.absent) j.vivant = false; j.b.g.visible = !j.absent; j.lg.visible = !j.absent; }); }      /* « Ne pas combler » : les sièges en trop restent vides */
   const P = IM_MOTS[Math.floor(Math.random() * IM_MOTS.length)], inv = Math.random() < 0.5;
   Im.mot = inv ? P[2] : P[0]; Im.L = (inv ? P[3] : P[1]).split(' '); Im.motI = inv ? P[0] : P[2]; Im.LI = (inv ? P[1] : P[3]).split(' ');      // le mot de la majorité et ses indices ; celui de l'imposteur
-  Im.imp = Math.floor(Math.random() * imVivants().length); Im.dits = {}; Im.manche = 0; Im.k = -1; Im.cible = -1; Im.gain = 0; Im.auto = false;
+  Im.imp = Math.floor(Math.random() * imVivants().length); Im.dits = {}; Im.manche = 0; Im.k = -1; Im.cible = -1; Im.auto = false;
   Im.yaw = 0.4; Im.tour.position.y = 0.55; Im.arme.rotation.z = 0; Im.feu.visible = false; Im.secoue = 0; Im.coupe = true;
   $('im-noms').innerHTML = Im.J.map(j => '<span><b>' + imTxt(j.nom) + '</b><i></i><u></u></span>').join('');
   $('im-fin').classList.add('cache'); $('im').classList.remove('fini'); $('im').classList.add('cine'); imHaut('', ''); $('im-rep').innerHTML = ''; $('im-saisie').classList.add('cache'); $('im-mot').textContent = ''; $('im-titre').textContent = '';
@@ -9509,7 +9524,7 @@ function imCompter() {
 }
 function imTirer() { imEtat('tir'); Im.coupe = true; Im.nTir = 0; Im.tTir = IM_TIR.dos; Son.tensionStop(); }      // la rafale part ; la tête éclate un instant après (imEclater), le temps de la voir de dos
 function imEclater() {
-  const j = Im.J[Im.cible]; Son.criStop(); $('im-info').classList.remove('cri'); j.bouche.visible = false; j.vivant = false; Im.secoue = 0.5; Son.boum(false);
+  const j = Im.J[Im.cible]; Son.criStop(); $('im-info').classList.remove('cri'); j.bouche.visible = false; j.vivant = false; if (!j.moi && Im.J[0].vivant) recolter(GAINS.kill); Im.secoue = 0.5; Son.boum(false);
   const p = Im.v.set(j.x, 1.52, j.z), O = Im.g.position, cx = -Math.cos(j.a), cz = -Math.sin(j.a); j.b.tete.visible = false;
   j.b.g.rotation.set(0, j.ry, 0); j.b.g.position.set(j.x, -IM_BAS, j.z);
   j.mD.set(O.x + j.x + cx * 0.215 + cz * 0.26, O.y + 1.39, O.z + j.z + cz * 0.215 - cx * 0.26); j.mG.set(O.x + j.x + cx * 0.215 - cz * 0.26, O.y + 1.39, O.z + j.z + cz * 0.215 + cx * 0.26);
@@ -9523,11 +9538,10 @@ function imFin(civils) {
   const moi = Im.J[0], moiImp = Im.imp === 0, gagne = civils !== moiImp, imp = Im.J[Im.imp]; imEtat('fin'); Im.k = -1; Im.coupe = true;
   for (const q of Im.J) if (q.vivant && (civils ? q !== imp : q === imp)) { q.danse = true; q.lg.visible = false; q.b.jG.mesh.visible = q.b.jD.mesh.visible = true; }      // les gagnants encore en vie se lèvent et dansent
   $('im').classList.remove('cine'); $('im').classList.add('fini'); $('im-rep').innerHTML = ''; $('im-saisie').classList.add('cache'); imInfo(''); imNoms();
-  if (gagne) { Im.gain = partGain(CONFIG_IM.gain); Sauve.pieces += Im.gain; Butin.pieces += Im.gain; sauver(); if ($('m-pieces')) $('m-pieces').textContent = nb(Sauve.pieces); Son.arrive(); Son.go(); }
+  if (gagne) { recolter(GAINS.imposteur); if ($('m-pieces')) $('m-pieces').textContent = nb(Sauve.pieces); Son.arrive(); Son.go(); }
   $('im-titre').textContent = gagne ? 'Tu as gagné !' : civils ? 'Les innocents ont gagné' : imp.nom + ' a gagné'; $('im-titre').classList.toggle('perdu', !gagne);
   $('im-fin-t').textContent = gagne ? '' : 'Perdu';
-  if (gagne) $('im-fin-d').innerHTML = '<span class="fin-or">+' + (Im.gain + (G.sim ? 0 : piecesPartie())) + ' pièces</span>' + (G.sim ? '' : '<span class="fin-xp">+' + gagnerXP(true, 'imposteur') + ' XP</span>');
-  else $('im-fin-d').innerHTML = G.sim ? '' : '<span class="fin-or">+' + piecesPartie() + ' pièces</span><span class="fin-xp">+' + gagnerXP(false, 'imposteur') + ' XP</span>';
+  $('im-fin-d').innerHTML = lotsRecolte();
   $('im-fin').classList.remove('cache');
 }
 // les étiquettes au-dessus des têtes : le nom, les mots déjà dits, et les votes reçus quand on les compte
