@@ -365,23 +365,34 @@ div#lob-boutique{flex-direction:column;align-items:stretch;justify-content:flex-
 .ch-bas{position:absolute;right:6%;top:60%;width:46%;display:flex;align-items:center;gap:12px}
 /* l'écran de compte : les trois personnages sont énormes et sortent par le bas de l'écran (on ne voit pas leurs pieds), le titre au-dessus d'eux */
 #bv-gauche{position:relative;flex:1 1 0;align-self:stretch;margin:-6px 0 -6px calc(-1 * max(18px,env(safe-area-inset-left)))}
-#bv-gauche .ch-titre{position:absolute;left:0;right:0;top:4%;z-index:2;text-align:center;font-size:clamp(40px,8.200vw,92px);-webkit-text-stroke-width:12px;transform:rotate(-4deg);animation:bvtombe .55s cubic-bezier(.3,1.6,.5,1) both}
+#bv-gauche .ch-titre{position:absolute;left:9%;top:11%;z-index:2;font-size:clamp(36px,7.400vw,96px);-webkit-text-stroke-width:12px;transform:rotate(-6deg);transform-origin:0 50%;filter:drop-shadow(0 6px 0 var(--encre)) drop-shadow(0 0 2px #d08bff) drop-shadow(0 0 2px #d08bff) drop-shadow(0 0 20px #b05cffcc);animation:bvtombe .55s cubic-bezier(.3,1.6,.5,1) both}
+#bv-gauche .ch-titre svg{position:absolute;overflow:visible}
+.bv-cour{left:-.17em;top:-.4em;width:.56em;transform:rotate(-17deg)}
+.bv-etinc{right:-.5em;top:-.2em;width:.46em}
+/* Décor de nuit de l'écran de compte (maquette du user, 2026-12-28) : ciel violet, gros soleil jaune, montagnes, portiques, cerisiers, sol brillant qui reflète. */
+#lob-bienvenue .sc{background:linear-gradient(#120a3a 0%,#2a1172 26%,#6a22b4 50%,#c530a8 68%,#ff6fae 80%,#ffb27a 88%)}
+#lob-bienvenue .sc-monts,#lob-bienvenue .sc-collines,#lob-bienvenue .sc-soleil::before{display:none}
+#lob-bienvenue .sc-etoiles{opacity:.8}
+#lob-bienvenue .sc-soleil{left:27%;bottom:7%;width:auto;height:74%}
+#lob-bienvenue .sc-soleil::after{background:radial-gradient(circle at 50% 45%,#fff9b8 0,#ffe54d 45%,#ffc526 78%);box-shadow:0 0 0 10px #ffe24a38,0 0 0 26px #ffe24a1c,0 0 90px 36px #ffb04da0}
+.bv-decor{position:absolute;left:0;bottom:12%;width:100%;height:88%}
+#lob-bienvenue .sc-sol{height:12%;background:linear-gradient(#8f3be6,#3d1590 42%,#1c0a48);border-top:3px solid #ffc0f4;box-shadow:0 -2px 28px 5px #ff6fd0b0}
+#lob-bienvenue .sc-sol::after{content:"";position:absolute;left:24%;width:44%;top:0;bottom:0;background:radial-gradient(ellipse at 50% 0,#ffe24ab0,#ffe24a00 72%)}
 #bv-heros{position:absolute;inset:0}
-#bv-heros::before{content:"";position:absolute;left:0;right:0;top:20%;bottom:-20%;border-radius:50%;background:radial-gradient(closest-side,#fff3b070,#ffb34700)}
-#bv-heros span{position:absolute;bottom:-36%;height:112%;aspect-ratio:360/500;left:50%;transform:translateX(-50%);animation:bvhop .6s cubic-bezier(.3,1.6,.5,1) both}
-#bv-heros span:nth-child(1){left:19%;animation-delay:.12s}#bv-heros span:nth-child(2){left:81%;animation-delay:.22s}#bv-heros span:nth-child(3){height:122%;z-index:1}
-#bv-heros img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 18px #ffe68070);animation:bvvit 2.6s ease-in-out infinite;transform-origin:50% 100%}
+#bv-heros span{position:absolute;bottom:7%;height:60%;left:50%;transform:translateX(-50%);animation:bvhop .6s cubic-bezier(.3,1.6,.5,1) both;-webkit-box-reflect:below -2px linear-gradient(#0000 68%,#0007)}
+#bv-heros span:nth-child(1){left:17%;animation-delay:.12s}#bv-heros span:nth-child(2){left:83%;animation-delay:.22s}#bv-heros span:nth-child(3){z-index:1}
+#bv-heros img{display:block;height:100%;width:auto;animation:bvvit 2.6s ease-in-out infinite;transform-origin:50% 100%}
 #bv-heros span:nth-child(1) img{animation-delay:-.9s}#bv-heros span:nth-child(2) img{animation-delay:-1.7s}
 #lob-bienvenue{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:0;padding:6px max(18px,env(safe-area-inset-right)) 6px max(18px,env(safe-area-inset-left));pointer-events:auto;overflow:hidden}
 @keyframes bvvit{50%{transform:scaleY(1.03)}}
 @keyframes bvhop{from{opacity:0;transform:translateX(-50%) translateY(45%)}}
 @keyframes bvtombe{from{opacity:0;transform:translateY(-80%) rotate(-12deg)}}
 @keyframes bvcarte{from{opacity:0;transform:translateX(18%) scale(.92)}}
-#bv-carte{position:relative;z-index:3;flex:0 0 min(392px,54%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:14px 16px 8px;margin:8px;background:linear-gradient(165deg,#2e2f78,#1a1440 70%);border:4px solid var(--encre);border-radius:28px;box-shadow:0 0 0 4px var(--soleil),0 0 0 8px var(--encre),0 14px 0 4px #0b072380,0 0 70px 12px #ffb34750;animation:bvcarte .5s cubic-bezier(.2,1.4,.4,1) both}
+#bv-carte{position:relative;z-index:3;flex:0 0 min(360px,47%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:14px 16px 8px;margin:8px;background:linear-gradient(165deg,#2e2f78,#1a1440 70%);border:4px solid var(--encre);border-radius:28px;box-shadow:0 0 0 4px var(--soleil),0 0 0 8px var(--encre),0 14px 0 4px #0b072380,0 0 70px 12px #ffb34750;animation:bvcarte .5s cubic-bezier(.2,1.4,.4,1) both}
 #bv-carte h2{display:none;font-size:30px;text-align:center;color:#fff;-webkit-text-stroke:7px var(--encre);paint-order:stroke fill}
 #lob-bienvenue.simple #bv-carte h2{display:block}
 #bv-onglets{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:17px;background:#0c0829;border:3px solid var(--encre)}
-#bv-onglets button{border:0;border-radius:11px;background:none;min-height:36px;padding:2px 4px;font:400 16px var(--titre);letter-spacing:.4px;color:#aaa6e0;pointer-events:auto}
+#bv-onglets button{border:0;border-radius:11px;background:none;min-height:36px;padding:2px 2px;font:400 15px var(--titre);letter-spacing:.2px;white-space:nowrap;color:#aaa6e0;pointer-events:auto}
 #bv-onglets button.actif{background:linear-gradient(#ffe680,#ffc21f);color:var(--encre);box-shadow:0 3px 0 #b97f00}
 #bv-info{margin:0;min-height:17px;font-size:13px;line-height:17px;text-align:center;color:#ff9fb0}
 #bv-info.doux{color:#c9c6f0}
@@ -1177,8 +1188,19 @@ addEventListener('load', function () { setTimeout(chargeFin, 9000); });      // 
     <p class="aide" id="cp-info"></p>
     <div class="pm-choix" id="cp-bas"><button class="btn" id="cp-supprimer">Supprimer mon compte</button><button class="btn" id="cp-fermer">Fermer</button></div>
   </div></div>
-  <div id="lob-bienvenue" class="cache"><div class="sc fixe"><i class="sc-etoiles"></i><i class="sc-soleil"></i><i class="sc-monts"></i><i class="sc-collines"></i><i class="sc-sol"><i></i><i></i></i></div>
-    <div id="bv-gauche"><div class="ch-titre">Stick<em>Hub</em></div><div id="bv-heros"></div></div>
+  <div id="lob-bienvenue" class="cache"><div class="sc fixe"><i class="sc-etoiles"></i><i class="sc-soleil"></i><svg class="bv-decor" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="bvfil" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff6fd0" stop-opacity="0"/><stop offset="1" stop-color="#ffc4f2"/></linearGradient>
+<path id="bvet" d="M0-14Q2-2 14 0Q2 2 0 14Q-2 2-14 0Q-2-2 0-14z" fill="#fff"/>
+<g id="bvnu"><circle cx="-46" cy="14" r="30"/><circle r="42"/><circle cx="50" cy="-24" r="50"/><circle cx="108" cy="-4" r="42"/><circle cx="158" cy="12" r="30"/><rect x="-60" y="8" width="230" height="36" rx="18"/></g>
+<g id="bvto" fill="#2a0f5c"><path d="M-64-106q64 15 128 0v15q-64 13-128 0z"/><rect x="-46" y="-78" width="92" height="9"/><rect x="-37" y="-94" width="11" height="96"/><rect x="26" y="-94" width="11" height="96"/></g>
+<g id="bvce"><path d="M0 4q-8-52 10-94" stroke="#2a0f5c" stroke-width="13" fill="none"/><circle cx="-36" cy="-78" r="34" fill="#f260c0"/><circle cx="52" cy="-72" r="36" fill="#f260c0"/><circle cx="10" cy="-104" r="46" fill="#ff80d2"/><circle cx="16" cy="-132" r="26" fill="#ffb4e8"/></g></defs>
+<g stroke="url(#bvfil)" stroke-width="6" stroke-linecap="round"><path d="M70 190L190 100M300 350L430 250M1060 240L1230 110M1310 100L1430 16M620 120L700 60"/></g>
+<use href="#bvet" x="96" y="60" transform="translate(96 60) scale(1.3) translate(-96 -60)"/><use href="#bvet" x="1540" y="50"/><use href="#bvet" x="250" y="330" transform="translate(250 330) scale(.7) translate(-250 -330)"/><use href="#bvet" x="1420" y="130" transform="translate(1420 130) scale(.8) translate(-1420 -130)"/><use href="#bvet" x="760" y="210" transform="translate(760 210) scale(.6) translate(-760 -210)"/>
+<use href="#bvnu" x="-30" y="280" fill="#5b2bd0"/><use href="#bvnu" x="-70" y="310" fill="#9552f2"/><use href="#bvnu" x="1470" y="160" fill="#5b2bd0"/><use href="#bvnu" x="1510" y="195" fill="#9552f2"/><use href="#bvnu" x="1530" y="560" fill="#7a3ee0"/>
+<path fill="#7434c2" d="M0 800V650l120-90 90 60 140-130 130 110 110-70 150 120 130-150 150 130 120-60 140 100 120-80 100 60V800z"/>
+<path fill="#4a1c96" d="M0 800V725q100-70 200-20t220-30t240 20t260-40t260 30t220-20t200 30V800z"/>
+<use href="#bvto" x="110" y="790" transform="translate(110 790) scale(1.5) translate(-110 -790)"/><use href="#bvto" x="830" y="792" transform="translate(830 792) scale(1.25) translate(-830 -792)"/><use href="#bvto" x="1190" y="792"/>
+<use href="#bvce" x="14" y="800" transform="translate(14 800) scale(1.3) translate(-14 -800)"/><use href="#bvce" x="1580" y="800" transform="translate(1580 800) scale(1.4) translate(-1580 -800)"/></svg><i class="sc-sol"><i></i><i></i></i></div>
+    <div id="bv-gauche"><div class="ch-titre"><svg class="bv-cour" viewBox="-8 -6 116 86" aria-hidden="true"><g fill="#ffd23f" stroke="#1b2235" stroke-width="8" stroke-linejoin="round"><path d="M10 72L3 24l25 19L50 8l22 35 25-19-7 48z"/><circle cx="3" cy="22" r="7"/><circle cx="50" cy="7" r="7"/><circle cx="97" cy="22" r="7"/></g></svg>Stick<em>Hub</em><svg class="bv-etinc" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M12 58L32 16M46 70L84 42M58 94L96 90" stroke="#1b2235" stroke-width="19"/><path d="M12 58L32 16M46 70L84 42M58 94L96 90" stroke="#ffd23f" stroke-width="9"/></g></svg></div><div id="bv-heros"></div></div>
     <div id="bv-carte">
       <div class="bv-cpt" id="bv-onglets"><button id="bv-t-creer">Créer un compte</button><button id="bv-t-entrer">Connexion</button></div>
       <h2 id="bv-titre">Bienvenue !</h2>
@@ -8050,7 +8072,7 @@ const HEROS_BV = [
   { skin: 'samourai', coul: 0xff3b47, yeux: [[1.2, 0.5], [1.2, 0.5]], sourcils: 0, ry: 0,      // le samouraï grognon : poings sur les hanches, sourcils froncés, menton baissé
     pose: { hip: 0.85, g: [-0.24, 0], d: [0.24, 0], lean: 0.05, mD: [0.3, 0.96, 0.1], mG: [-0.3, 0.96, 0.1], tete: [0.16, 0, 0] } }];
 function photoHeros(H) {
-  try { const S = SKINS.find(S => S.id === H.skin); if (!S) return '';
+  try { const S = SKINS.find(S => S.id === H.skin); if (!S) return null;
     if (!renduPhoto) { renduPhoto = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); renduPhoto.setPixelRatio(1); renduPhoto.setClearColor(0, 0); renduPhoto.outputEncoding = rendu.outputEncoding; renduPhoto.toneMapping = rendu.toneMapping; }
     const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 864 / 1200, 0.1, 50); renduPhoto.setSize(864, 1200, false);
     sc.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.85)); const so = new THREE.DirectionalLight(0xffffff, 0.75); so.position.set(2, 4, 3); sc.add(so);
@@ -8058,8 +8080,16 @@ function photoHeros(H) {
     o.r = null; o.mode = 'sol'; o.t = 1.3; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = 0; o.aimY = undefined; o.regP = 0;
     for (let i = 0; i < 40; i++) { poseFiere(b, o, 'bv'); animer(b, o, 0.05); } poseTete(b, 'bv'); delete POSES.bv;
     b.yeux.forEach((y, i) => { y.scale.set(H.yeux[i][0], H.yeux[i][1], 1); if (H.sourcils) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.034, 0.03), matOeilNoir); t.position.set(y.position.x, y.position.y + 0.075 + 0.05 * H.yeux[i][1], y.position.z + 0.035); t.rotation.z = -Math.sign(y.position.x) * H.sourcils; b.tete.add(t); } });
-    cadrer(cam, sc); renduPhoto.render(sc, cam); return renduPhoto.domElement.toDataURL('image/png');
-  } catch (e) { console.warn('heros', e); return ''; } }
+    cam.position.set(0, 1.4, 5.8); cam.lookAt(0, 1.4, 0); cam.updateProjectionMatrix(); renduPhoto.render(sc, cam);      /* la même caméra pour les trois : ils gardent leurs tailles entre eux */
+    /* Le gros contour noir de la maquette (la silhouette tamponnée tout autour), puis l'image rognée au plus juste : les pieds sont au bas de l'image, ils se posent pile sur le sol. */
+    const src = renduPhoto.domElement, M = 14, W = 864 + 2 * M, Ht = 1200 + 2 * M, toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    const sil = toile(864, 1200); let x = sil.getContext('2d'); x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#140c2c'; x.fillRect(0, 0, 864, 1200);
+    const tout = toile(W, Ht); x = tout.getContext('2d'); for (let k = 0; k < 24; k++) x.drawImage(sil, M + Math.cos(k * Math.PI / 12) * 11, M + Math.sin(k * Math.PI / 12) * 11); x.drawImage(src, M, M);
+    const px = x.getImageData(0, 0, W, Ht).data; let x0 = W, x1 = 0, y0 = Ht, y1 = 0;
+    for (let j = 0; j < Ht; j += 2) for (let i = 0; i < W; i += 2) if (px[(j * W + i) * 4 + 3] > 20) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+    if (x1 <= x0) return null; const fin = toile(x1 - x0 + 2, y1 - y0 + 2); fin.getContext('2d').drawImage(tout, -x0, -y0);
+    return { u: fin.toDataURL('image/png'), h: fin.height / 1200 };
+  } catch (e) { console.warn('heros', e); return null; } }
 function bienvenue() { let choisie = '', entrer = false, occupe = false; try { choisie = localStorage.getItem('stickhub-langue') ? Langue : ''; } catch (e) {}
   const P = $('lob-bienvenue'), AIDE = '(Choisis ta langue)', info = t => { $('bv-info').textContent = t; $('bv-info').classList.toggle('doux', t === AIDE || t === '(Connexion...)'); };
   let garde = {}; try { garde = JSON.parse(sessionStorage.getItem('stickhub-bv') || '{}'); sessionStorage.removeItem('stickhub-bv'); } catch (e) {}      // changer de langue recharge le jeu : on garde ce qui était déjà écrit
@@ -8073,7 +8103,7 @@ function bienvenue() { let choisie = '', entrer = false, occupe = false; try { c
   const inscrirePseudo = async n => { prendre(n); for (let i = 0; Srv.occupe && i < 40; i++) await new Promise(r => setTimeout(r, 200)); await srvCompte();      /* le pseudo d'abord : s'il est pris, on le dit avant de créer le compte */
     if (Srv.etat === 'pris') { info('(Ce pseudo est déjà pris : choisis-en un autre.)'); return false; } if (Srv.etat !== 'ok') { info('(Serveur injoignable : vérifie ta connexion.)'); return false; } return true; };
   const lancer = async fn => { if (occupe) return; Son.init(); Son.tic(); occupe = true; maj(); try { await fn(); } catch (e) { info(compteErreur(e)); } occupe = false; maj(); };
-  maj(); $('bv-pseudo').value = garde.p || Sauve.pseudo || ''; $('bv-mail').value = garde.m || ''; setTimeout(() => { $('bv-heros').innerHTML = HEROS_BV.map(H => { const u = photoHeros(H); return u ? '<span><img alt="" src="' + u + '"></span>' : ''; }).join(''); }, 0);      /* après la fin du démarrage, encore derrière l'écran de chargement */
+  maj(); $('bv-pseudo').value = garde.p || Sauve.pseudo || ''; $('bv-mail').value = garde.m || ''; setTimeout(() => { $('bv-heros').innerHTML = HEROS_BV.map((H, i) => { const P = photoHeros(H); return P ? '<span style="height:' + (P.h * (i === 2 ? 71 : 64)).toFixed(1) + '%"><img alt="" src="' + P.u + '"></span>' : ''; }).join(''); }, 0);      /* après la fin du démarrage, encore derrière l'écran de chargement */
   P.classList.remove('cache');
   for (const [b, v] of [['bv-t-creer', false], ['bv-t-entrer', true]]) $(b).onclick = () => { if (occupe || entrer === v) return; Son.init(); Son.tic(); entrer = v; info(''); maj(); };      // les deux onglets : créer un compte, ou se connecter
   $('bv-sans').onclick = () => lancer(async () => { entrer = false; maj(); const n = pseudoOk(); if (!n) return; info('(Connexion...)'); if (!await inscrirePseudo(n) && Srv.etat === 'pris') return; fin(); });      /* serveur en panne : on peut quand même jouer */
