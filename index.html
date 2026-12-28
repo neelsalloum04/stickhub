@@ -7736,7 +7736,7 @@ const AMIS_DEMO = false, AMIS_MAX = 50;
 const Amis = { onglet: 'amis', invites: {}, msg: '' };
 /* Le serveur des amis (Supabase, fichier enligne/serveur.sql) : pseudos uniques, demandes d'amis, qui est en ligne.
    Actif seulement dans la version en ligne (AMIS_DEMO à false). Il gère aussi les invitations au salon (inviter, rejoindre, quitter, exclure) : les amis apparaissent dans le salon de chacun. Il ne fait PAS encore jouer dans la même partie. La clé ci-dessous est la clé publique, faite pour être dans la page. */
-const SERVEUR = { url: 'https://zhvbvagwfmivwsfggltg.supabase.co', cle: 'sb_publishable_yEXplnqim4SD3mi8V9VpUQ_ftYBy5K9' };
+const SERVEUR = { url: 'https://xrextttpfpthhxtotnbb.supabase.co', cle: 'sb_publishable_A9yjlHK4buYNk5ylLJwZ4A_oVLHo0gI' };
 const Srv = { on: !AMIS_DEMO && !!SERVEUR.url, enligne: {}, etat: '', occupe: false, invits: [], salon: null, salonVu: false, tPouls: 0 };      // invits : ceux qui m'invitent dans leur salon ; salon : { chef, moi_chef, membres } tel que le serveur le connaît
 async function srv(f, args) { const r = await fetch(SERVEUR.url + '/rest/v1/rpc/sh_' + f, { method: 'POST', headers: { apikey: SERVEUR.cle, Authorization: 'Bearer ' + SERVEUR.cle, 'Content-Type': 'application/json' }, body: JSON.stringify(args) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || 'serveur'); return j; }
 const srvMoi = o => Object.assign({ p_id: Sauve.srv.id, p_cle: Sauve.srv.cle }, o);
@@ -7929,7 +7929,7 @@ function bienvenue() { let choisie = ''; try { choisie = localStorage.getItem('s
     Son.tic(); champPseudo.value = n; champPseudo.dispatchEvent(new Event('change')); Sauve.bienvenue = 1; sauver(); $('lob-bienvenue').classList.add('cache'); setTimeout(() => { if (G.phase === 'menu' && !G.tirage && !G.recherche) decouvrirRoue(); }, 500); }; }
 const BIENVENUE_VOULUE = !Sauve.bienvenue && (location.hash !== '#test' || /[?&]bienvenue=1/.test(location.search));
 if (BIENVENUE_VOULUE) bienvenue();
-if (Srv.on) { srvCompte(); setInterval(() => { if (document.hidden) return; const vif = (Lobby.amis && Lobby.amis.length) || Srv.invits.length || Object.keys(Amis.invites).length || !$('lob-amis').classList.contains('cache'); if (++Srv.tPouls < (vif ? 1 : 4)) return; Srv.tPouls = 0;      // toutes les 4 s quand il se passe quelque chose au salon, toutes les 16 s sinon
+if (Srv.on) { setTimeout(srvCompte, 0); /* après la fin du chargement : le niveau du joueur se calcule avec des réglages écrits plus bas */ setInterval(() => { if (document.hidden) return; const vif = (Lobby.amis && Lobby.amis.length) || Srv.invits.length || Object.keys(Amis.invites).length || !$('lob-amis').classList.contains('cache'); if (++Srv.tPouls < (vif ? 1 : 4)) return; Srv.tPouls = 0;      // toutes les 4 s quand il se passe quelque chose au salon, toutes les 16 s sinon
   if (Sauve.srv && Srv.etat !== 'sans') srvPouls(); else srvCompte(); }, 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) srvPouls(); }); }
 // la photo d'une tenue : le bonhomme habillé, rendu à part sur un fond clair
 const photosSkin = {}, RANGS = ['', 'Rare', 'Épique', 'Légendaire'];
