@@ -2069,7 +2069,7 @@ function bonhomme(couleur, couteau, skin, lame) {
    Une tenue change la matière du corps du joueur et lui ajoute des accessoires : sur la tête (ils suivent la tête) et dans le dos (b.dos, posé sur la poitrine à chaque image par animer).
    Pour en ajouter une : une ligne dans SKINS (id, nom, prix en pièces, matière) et sa fonction habille(b, tete, dos, acc). */
 const SKINS = [
-  { id: 'ninja', nom: 'Ninja', prix: 100, rang: 1, detail: '(Bandeau rouge, regard dur et sabre dans le dos.)', mat: () => mat(0x23252e),
+  { id: 'ninja', yeuxBas: 0.03, nom: 'Ninja', prix: 100, rang: 1, detail: '(Bandeau rouge, regard dur et sabre dans le dos.)', mat: () => mat(0x23252e),
     habille(b, tete, dos, acc) {
       const rouge = mat(0xe0242f);
       acc(tete, new THREE.TorusGeometry(0.288, 0.04, 8, 26), rouge, 0, 0.13, 0).rotation.x = Math.PI / 2;
@@ -2161,13 +2161,13 @@ const SKINS = [
       for (const c of [-1, 1]) { const n = acc(j, new THREE.ConeGeometry(0.09, 0.15, 4), fonce, c * 0.085, 0.08, -0.11); n.rotation.z = c * Math.PI / 2; n.scale.z = 0.45; }      // le nœud dans le dos
       b.tours([b.jG, b.jD], 1, 0.74, blanc, 0.07, 0.2); b.tours([b.jG, b.jD], 1, 0.48, blanc, 0.085, 0.03, 0.07); b.pieds(fonce, 0.085, 1.55); b.tours([b.bG, b.bD], 1, 0.85, blanc, 0.06, 0.03);      // chaussettes à revers, souliers, bracelets
     } },
-  { id: 'pirate', nom: 'Pirate', rang: 1, neuf: true, teteNue: true, manche: 0xf5f5f0, mat: () => mat(0xf5f5f0),
+  { id: 'pirate', yeuxBas: 0.05, nom: 'Pirate', rang: 1, neuf: true, teteNue: true, manche: 0xf5f5f0, mat: () => mat(0xf5f5f0),
     habille(b, tete, dos, acc) {
       const rouge = mat(0xd81f2e), noir = mat(0x1a1b22), or = mat(0xffc72e), cuir = mat(0x6b4226), marine = mat(0x27324a);
       b.jG.mesh.material = marine; b.jD.mesh.material = marine;      // pantalon bleu marine sous la marinière
       acc(tete, new THREE.SphereGeometry(0.33, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), rouge, 0, 0.005, 0).rotation.x = -0.12;      // le bandana
       acc(tete, new THREE.SphereGeometry(0.06, 8, 6), rouge, 0.3, 0.1, -0.18); for (const c of [0, 1]) { const p = acc(tete, new THREE.BoxGeometry(0.055, 0.2, 0.015), rouge, 0.34 + c * 0.05, -0.02, -0.22 - c * 0.03); p.rotation.set(0.25, 0, -0.25 - c * 0.3); }      // son nœud et ses deux pans
-      const o = b.yeux[0]; o.visible = false; const f = acc(tete, new THREE.TorusGeometry(0.06, 0.017, 6, 12, Math.PI), noir, o.position.x, o.position.y + 0.035, 0.272, true); f.rotation.set(0, Math.sign(o.position.x) * 0.38, Math.PI);      // un œil fermé (un petit trait courbe), l'autre ouvert, pas de cache-œil
+      const o = b.yeux[0]; o.visible = false; const f = acc(tete, new THREE.TorusGeometry(0.06, 0.017, 6, 12, Math.PI), noir, o.position.x, o.position.y + 0.035 - 0.05, 0.276, true); f.rotation.set(0, Math.sign(o.position.x) * 0.38, Math.PI);      // un œil fermé (un petit trait courbe), l'autre ouvert, pas de cache-œil
       acc(tete, new THREE.TorusGeometry(0.045, 0.014, 6, 14), or, 0.315, -0.13, 0.02).rotation.y = Math.PI / 2;      // l'anneau d'or à l'oreille
       for (let i = 0; i < 4; i++) acc(dos, new THREE.CylinderGeometry(0.083, 0.083, 0.045, 12), rouge, 0, 0.19 - i * 0.11, 0, true);      // les rayures de la marinière
       acc(dos, new THREE.CylinderGeometry(0.1, 0.1, 0.06, 12), cuir, 0, -0.24, 0); acc(dos, new THREE.BoxGeometry(0.09, 0.08, 0.03), or, 0, -0.24, 0.095);      // le ceinturon et sa grosse boucle
@@ -2188,7 +2188,7 @@ const SKINS = [
       b.tours([b.bG, b.bD], 0, 0.5, blanc, 0.066, 0.3); b.tours([b.bG, b.bD], 1, 0.25, blanc, 0.072, 0.07);      // manches retroussées
       b.mains(mat(b.couleur), 0.08); b.pieds(noir, 0.088, 1.6);
     } },
-  { id: 'mineur', nom: 'Mineur', rang: 2, neuf: true, oeilNoir: true, mat: () => mat(0xf2811d),
+  { id: 'mineur', yeuxBas: 0.06, nom: 'Mineur', rang: 2, neuf: true, oeilNoir: true, mat: () => mat(0xf2811d),
     habille(b, tete, dos, acc) {
       const jaune = mat(0xffd23f), gris = mat(0x8e96a6), clair = mat(0xe9edf2), cuir = mat(0x5a3a22), noir = mat(0x1a1b22);
       tete.material = mat(0xf2c9a0);      // un visage couleur peau sous le casque
@@ -2219,7 +2219,7 @@ const SKINS = [
       b.tours([b.bG, b.bD], 0, 0.97, jaune, 0.068, 0.07); b.tours([b.jG, b.jD], 0, 0.97, jaune, 0.085, 0.08); b.tours([b.bG, b.bD], 1, 0.6, fonce, 0.066, 0.16); b.tours([b.jG, b.jD], 1, 0.6, fonce, 0.082, 0.2);      // coudes et genoux à rotule, manchons
       b.mains(fonce, 0.09); for (const J of [b.jG, b.jD]) b.att(J, 2, 3, 0.45, new THREE.BoxGeometry(0.16, 0.27, 0.12), fonce);      // pinces et gros pieds carrés
     } },
-  { id: 'chevalier', nom: 'Chevalier', rang: 3, neuf: true, teteNue: true, mat: () => SKINS.acier || (SKINS.acier = new THREE.MeshPhongMaterial({ color: 0xc9d2e0, emissive: 0x262b36, specular: 0xffffff, shininess: 80 })),
+  { id: 'chevalier', yeuxBas: 0.07, nom: 'Chevalier', rang: 3, neuf: true, teteNue: true, mat: () => SKINS.acier || (SKINS.acier = new THREE.MeshPhongMaterial({ color: 0xc9d2e0, emissive: 0x262b36, specular: 0xffffff, shininess: 80 })),
     habille(b, tete, dos, acc) {
       const acier = SKINS.acier, or = mat(0xffc72e), bleu = mat(0x2456c8), rouge = mat(0xd81f2e), sombre = mat(0x7d8798);
       acc(tete, new THREE.SphereGeometry(0.34, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.47), acier, 0, 0.03, 0).rotation.x = -0.1;      // le heaume ouvert : calotte, nasal, protège-joues
@@ -2261,7 +2261,7 @@ const SKINS = [
       b.tours([b.bG, b.bD], 1, 0.92, fer, 0.066, 0.05); b.tours([b.jD], 1, 0.9, fer, 0.078, 0.055);      // les menottes cassées, l'anneau à la cheville
       b.mains(mat(b.couleur), 0.08); b.pieds(noir, 0.085, 1.55);
     } },
-  { id: 'voyou', nom: 'Voyou', rang: 2, neuf: true, teteNue: true, mat: () => mat(0x23252e),
+  { id: 'voyou', yeuxBas: 0.04, nom: 'Voyou', rang: 2, neuf: true, teteNue: true, mat: () => mat(0x23252e),
     habille(b, tete, dos, acc) {
       const noir = mat(0x23252e), rouge = mat(0xe0242f), or = mat(0xffc72e), blanc = mat(0xfafafa), gris = mat(0x767c8a);
       b.jG.mesh.material = gris; b.jD.mesh.material = gris;      // jogging gris
@@ -2275,13 +2275,13 @@ const SKINS = [
       b.tours([b.jG, b.jD], 0, 0.5, gris, 0.088, 0.34); b.tours([b.jG, b.jD], 1, 0.45, gris, 0.082, 0.3); b.tours([b.jG, b.jD], 1, 0.82, blanc, 0.075, 0.05);
       b.mains(mat(b.couleur), 0.08); b.pieds(blanc, 0.105, 1.6); b.pieds(rouge, 0.06, 1.2, 0.25);      // grosses baskets blanches
     } },
-  { id: 'militaire', nom: 'Militaire', rang: 2, neuf: true, teteNue: true, mat: () => mat(0x66763c),
+  { id: 'militaire', yeuxBas: 0.06, nom: 'Militaire', rang: 2, neuf: true, teteNue: true, mat: () => mat(0x66763c),
     habille(b, tete, dos, acc) {
       const vert = mat(0x66763c), fonce = mat(0x3f4a26), brun = mat(0x6b5433), sable = mat(0xb9a36a), noir = mat(0x1a1b22);
       acc(tete, new THREE.SphereGeometry(0.34, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.45), fonce, 0, 0.03, 0).rotation.x = -0.1;      // le casque, sa sangle, ses taches
       acc(tete, new THREE.TorusGeometry(0.335, 0.02, 6, 26), brun, 0, 0.08, 0, true).rotation.x = Math.PI / 2 - 0.1;
       for (const [x, y, z] of [[0.15, 0.27, 0.1], [-0.18, 0.22, -0.12], [0, 0.31, -0.1]]) acc(tete, new THREE.SphereGeometry(0.09, 8, 6), vert, x, y, z, true).scale.y = 0.5;
-      for (const o of b.yeux) acc(tete, new THREE.BoxGeometry(0.1, 0.028, 0.01), noir, o.position.x * 1.15, -0.065, 0.275, true).rotation.y = Math.sign(o.position.x) * 0.4;      // deux traits de camouflage sous les yeux
+      for (const o of b.yeux) acc(tete, new THREE.BoxGeometry(0.1, 0.028, 0.01), noir, o.position.x * 1.15, -0.125, 0.262, true).rotation.y = Math.sign(o.position.x) * 0.4;      // deux traits de camouflage sous les yeux
       acc(dos, new THREE.CylinderGeometry(0.13, 0.115, 0.4, 12), fonce, 0, 0.04, 0).scale.z = 0.9;      // le gilet et ses poches
       for (const c of [-1, 0, 1]) acc(dos, new THREE.BoxGeometry(0.065, 0.09, 0.04), brun, c * 0.075, -0.06, 0.115);
       acc(dos, new THREE.CylinderGeometry(0.118, 0.118, 0.05, 12), sable, 0, -0.24, 0); acc(dos, new THREE.BoxGeometry(0.2, 0.26, 0.1), brun, 0, 0.08, -0.15);      // le ceinturon, le sac
@@ -2300,7 +2300,7 @@ const SKINS = [
       b.tours([b.bG, b.bD], 0, 0.3, tee, 0.072, 0.2); acc(dos, new THREE.CylinderGeometry(0.108, 0.108, 0.045, 12), brun, 0, -0.24, 0);      // les manches courtes, la ceinture
       b.tours([b.jG, b.jD], 1, 0.85, jean, 0.075, 0.05); b.pieds(blanc, 0.092, 1.6);
     } },
-  { id: 'fierte', nom: 'Fierté trans', rang: 2, neuf: true, teteNue: true, manche: 0x5bcefa, mat: () => mat(0xfafafa),
+  { id: 'fierte', yeuxBas: 0.05, nom: 'Fierté trans', rang: 2, neuf: true, teteNue: true, manche: 0x5bcefa, mat: () => mat(0xfafafa),
     habille(b, tete, dos, acc) {
       const bleu = mat(0x5bcefa), rose = mat(0xf5a9b8), blanc = mat(0xfafafa), R = [bleu, rose, blanc, rose, bleu];
       b.bG.mesh.material = bleu; b.bD.mesh.material = bleu; b.jG.mesh.material = rose; b.jD.mesh.material = rose;
@@ -2325,7 +2325,7 @@ const SKINS = [
       b.pieds(jaune, 0.105, 1.6);      // les tongs, puis le chapeau de paille
       acc(tete, new THREE.CylinderGeometry(0.47, 0.47, 0.022, 20), paille, 0, 0.15, 0).rotation.x = -0.12; acc(tete, new THREE.CylinderGeometry(0.25, 0.3, 0.19, 16), paille, 0, 0.24, -0.012).rotation.x = -0.12; acc(tete, new THREE.CylinderGeometry(0.303, 0.305, 0.045, 16), short, 0, 0.185, -0.006, true).rotation.x = -0.12;
     } },
-  { id: 'gorille', nom: 'Gorille', rang: 3, neuf: true, manche: 0x2a2c33, mat: () => mat(0x2a2c33),
+  { id: 'gorille', yeuxBas: 0.02, nom: 'Gorille', rang: 3, neuf: true, manche: 0x2a2c33, mat: () => mat(0x2a2c33),
     habille(b, tete, dos, acc) {
       const poil = mat(0x2a2c33), gris = mat(0x6d7180), sombre = mat(0x17181d);
       acc(tete, new THREE.SphereGeometry(0.2, 12, 8), poil, 0, 0.21, -0.06).scale.set(1.05, 1, 1.1);      // la crête du crâne, l'arcade, le museau, les narines, les oreilles
@@ -2383,7 +2383,7 @@ const SKINS = [
       b.tours([b.bG, b.bD], 1, 0.8, or, 0.062, 0.06); b.tours([b.jG, b.jD], 1, 0.8, or, 0.074, 0.06);
       for (const J of [b.jG, b.jD]) b.att(J, 0, 1, 1, new THREE.OctahedronGeometry(0.085), d);
     } },
-  { id: 'pharaon', nom: 'Pharaon', rang: 2, pass: true, teteNue: true, manche: 0xd9a066, mat: () => mat(0xd9a066),
+  { id: 'pharaon', yeuxBas: 0.05, nom: 'Pharaon', rang: 2, pass: true, teteNue: true, manche: 0xd9a066, mat: () => mat(0xd9a066),
     habille(b, tete, dos, acc) {
       const or = mat(0xffc72e), bleu = mat(0x1f4fc8), blanc = mat(0xfafafa);
       acc(tete, new THREE.SphereGeometry(0.335, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.45), or, 0, 0.02, 0).rotation.x = -0.1;      // la coiffe rayée et ses deux pans
@@ -2431,7 +2431,7 @@ const SKINS = [
       for (const M2 of [b.bG, b.bD, b.jG, b.jD]) for (const [j, k] of [[0, 0.3], [0, 0.75], [1, 0.4]]) b.att(M2, j, j + 1, k, new THREE.SphereGeometry(0.016, 6, 5), M.blanc, true).position.x;
       b.mains(M.cyan, 0.085); b.tours([b.bG, b.bD], 1, 0.82, M.or, 0.06, 0.05); b.tours([b.jG, b.jD], 1, 0.8, M.or, 0.072, 0.05); b.pieds(M.violet, 0.09, 1.55);
     } },
-  { id: 'pecheur', nom: 'Pêcheur', rang: 1, pass: true, teteNue: true, manche: 0xffd23f, mat: () => mat(0xffd23f),
+  { id: 'pecheur', yeuxBas: 0.02, nom: 'Pêcheur', rang: 1, pass: true, teteNue: true, manche: 0xffd23f, mat: () => mat(0xffd23f),
     habille(b, tete, dos, acc) {
       const jaune = mat(0xffd23f), bleu = mat(0x27457a), noir = mat(0x1a1b22);
       b.jG.mesh.material = bleu; b.jD.mesh.material = bleu;
@@ -2440,7 +2440,7 @@ const SKINS = [
       acc(dos, new THREE.TorusGeometry(0.1, 0.04, 6, 14), jaune, 0, 0.27, 0, true).rotation.x = Math.PI / 2;
       b.tours([b.bG, b.bD], 0, 0.5, jaune, 0.07, 0.3); b.tours([b.bG, b.bD], 1, 0.42, jaune, 0.068, 0.3); b.mains(mat(b.couleur), 0.08); b.tours([b.jG, b.jD], 1, 0.6, noir, 0.082, 0.28); b.pieds(noir, 0.095, 1.6);
     } },
-  { id: 'bucheron', nom: 'Bûcheron', rang: 2, pass: true, teteNue: true, manche: 0xc8202c, mat: () => mat(0xc8202c),
+  { id: 'bucheron', yeuxBas: 0.07, nom: 'Bûcheron', rang: 2, pass: true, teteNue: true, manche: 0xc8202c, mat: () => mat(0xc8202c),
     habille(b, tete, dos, acc) {
       const rouge = mat(0xc8202c), noir = mat(0x23252e), jean = mat(0x3f5f9a), brun = mat(0x6b4226), vert = mat(0x2f7d4a);
       b.jG.mesh.material = jean; b.jD.mesh.material = jean;
@@ -2463,7 +2463,7 @@ const SKINS = [
       b.tours([b.bG, b.bD], 0, 0.5, cuir, 0.07, 0.3); b.tours([b.bG, b.bD], 1, 0.4, cuir, 0.066, 0.28); b.tours([b.bG, b.bD], 1, 0.85, argent, 0.064, 0.05); b.mains(mat(b.couleur), 0.08); b.pieds(mat(0xe0242f), 0.1, 1.6); b.pieds(blanc, 0.06, 1.2, 0.2);
     } },
   // ----- dix tenues ajoutées le 2026-12-26 (chacune a son arme dans COUTEAUX et LAME_DE) -----
-  { id: 'pompier', nom: 'Pompier', rang: 1, neuf: true, teteNue: true, detail: '(Casque rouge, bandes jaunes et bouteille dans le dos.)', mat: () => mat(0x2a2f3a),
+  { id: 'pompier', yeuxBas: 0.09, nom: 'Pompier', rang: 1, neuf: true, teteNue: true, detail: '(Casque rouge, bandes jaunes et bouteille dans le dos.)', mat: () => mat(0x2a2f3a),
     habille(b, tete, dos, acc) {
       const rouge = mat(0xe0242f), jaune = mat(0xfff04a), nuit = mat(0x2a2f3a), or = mat(0xffc72e);
       acc(tete, new THREE.SphereGeometry(0.297, 14, 8, 0, 6.283, 0, 1.45), rouge, 0, 0.03, 0);
@@ -2474,7 +2474,7 @@ const SKINS = [
       acc(dos, new THREE.CylinderGeometry(0.07, 0.07, 0.3, 10), jaune, 0, 0.05, -0.17); acc(dos, new THREE.SphereGeometry(0.07, 8, 6), jaune, 0, 0.2, -0.17);
       b.tours([b.bG, b.bD], 1, 0.6, jaune, 0.066, 0.06); b.tours([b.jG, b.jD], 1, 0.6, jaune, 0.072, 0.06); b.mains(mat(0x16171c), 0.085); b.pieds(mat(0x16171c), 0.095, 1.6);
     } },
-  { id: 'samourai', nom: 'Samouraï', rang: 3, neuf: true, teteNue: true, detail: '(Casque à cornes d\'or, armure rouge et épaulières.)', mat: () => mat(0x8f1420),
+  { id: 'samourai', yeuxBas: 0.06, nom: 'Samouraï', rang: 3, neuf: true, teteNue: true, detail: '(Casque à cornes d\'or, armure rouge et épaulières.)', mat: () => mat(0x8f1420),
     habille(b, tete, dos, acc) {
       const noir = mat(0x23252e), or = mat(0xffc72e), rouge = mat(0xc41c2a), blanc = mat(0xfafafa);
       acc(tete, new THREE.SphereGeometry(0.297, 14, 8, 0, 6.283, 0, 1.4), noir, 0, 0.04, 0);
@@ -2532,7 +2532,7 @@ const SKINS = [
       acc(dos, new THREE.TorusGeometry(0.115, 0.05, 8, 16), rouge, 0, 0.27, 0).rotation.x = Math.PI / 2; acc(dos, new THREE.BoxGeometry(0.085, 0.26, 0.035), rouge, 0.1, 0.13, 0.15).rotation.z = -0.15;
       b.mains(rouge, 0.085); b.pieds(noir, 0.088, 1.5);
     } },
-  { id: 'dj', nom: 'DJ', rang: 2, neuf: true, teteNue: true, detail: '(Casque audio fluo, casquette à l\'envers et chaîne en or.)', mat: () => mat(0x1b1d26),
+  { id: 'dj', yeuxBas: 0.04, nom: 'DJ', rang: 2, neuf: true, teteNue: true, detail: '(Casque audio fluo, casquette à l\'envers et chaîne en or.)', mat: () => mat(0x1b1d26),
     habille(b, tete, dos, acc) {
       const noir = mat(0x1b1d26), fluo = mat(0x2ef2c8), rosef = mat(0xff2f8e), or = mat(0xffc72e);
       acc(tete, new THREE.SphereGeometry(0.296, 14, 8, 0, 6.283, 0, 1.3), rosef, 0, 0.04, 0); acc(tete, new THREE.BoxGeometry(0.27, 0.03, 0.2), rosef, 0, 0.12, -0.36);
@@ -2910,6 +2910,7 @@ function vetir(b, tete, g, S) {
   b.mains = (m, r) => { for (const B of [b.bG, b.bD]) b.att(B, 1, 2, 1, new THREE.SphereGeometry(r, 10, 8), m); };      // des gants
   b.tours = (membres, j, k, m, r, h, r2) => { for (const M of membres) b.att(M, j, j + 1, k, new THREE.CylinderGeometry(r2 || r, r, h, 10), m); };      // un anneau autour d'un bras ou d'une jambe
   const dos = b.dos = new THREE.Group(); g.add(dos); S.habille(b, tete, dos, acc);
+  if (S.yeuxBas) for (const o of b.yeux) { o.position.y -= S.yeuxBas; o.position.z = Math.sqrt(0.09 - o.position.x * o.position.x - o.position.y * o.position.y) - 0.0225; }      /* un chapeau ne doit jamais toucher les yeux (demande du user, 2026-12-28) : sous un couvre-chef bas, les yeux descendent un peu sur la tête (yeuxBas, mesuré tenue par tenue) */
 }
 
 /* ---------- squelette articulé ----------
