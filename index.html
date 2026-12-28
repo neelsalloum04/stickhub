@@ -608,11 +608,9 @@ div#lob-pieces{position:absolute;inset:0;z-index:8;display:flex;flex-direction:c
 .pp-carte .ps-or small.vide{background:none;border-color:#0000;color:var(--soleil);-webkit-text-stroke:4px var(--encre);paint-order:stroke fill;font-size:14px}
 .pp-carte .bq-neuf{top:auto;bottom:25%}
 .pp-carte.top{box-shadow:0 0 0 5px var(--soleil),0 8px 0 5px var(--encre)}
-/* le bouton « Regarder une pub » (+500 pièces, autant de fois qu'on veut) : boutique, page Pièces, et « Pas assez de pièces » */
-.btn.b-pub{width:auto;min-height:42px;display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 12px;font-size:16px;white-space:nowrap;background:linear-gradient(#5cf0a8,#22c07a)}
-.b-pub svg{width:26px;height:21px;flex:none}.b-pub em{font-style:normal;display:flex;align-items:center;gap:4px}.b-pub .piece{width:18px;height:18px}
-.inv .b-pub{display:none}
-@media (max-height:460px){#mq-carte{gap:6px;padding:10px 18px 12px}#mq-dessin svg{height:52px}#mq-carte .btn{min-height:38px}#mq-carte #mq-oui{min-height:42px;font-size:19px}}
+/* le bouton « Regarder une pub » (+500 pièces, autant de fois qu'on veut) : seulement sur l'accueil, sous Amis (demande du user, 2026-12-28) */
+#b-pub{position:absolute;right:0;top:calc(100% + 58px);width:auto;min-height:42px;display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 12px;font-size:16px;white-space:nowrap;border-radius:16px;background:linear-gradient(#5cf0a8,#22c07a)}
+#b-pub svg{width:26px;height:21px;flex:none}#b-pub em{font-style:normal;display:flex;align-items:center;gap:4px}#b-pub .piece{width:18px;height:18px}
 #pp-info{position:relative;color:#fff;text-align:center;margin:0 0 10px}
 /* le Stick Pass : même esprit que la boutique, fond rose et violet, une seule rangée de 100 récompenses */
 div#lob-pass{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;pointer-events:auto;overflow:hidden;background:radial-gradient(120% 90% at 50% 35%,#d2489a,#6a1f86 55%,#1c0f33)}
@@ -1096,6 +1094,7 @@ addEventListener('load', function () { setTimeout(chargeFin, 9000); });      // 
     <div id="lob-xp"><b id="lx-niv">1</b><div><span id="lx-txt">Niveau 1</span><div id="lx-barre"><u id="lx-plein"></u></div></div></div>
     <div class="pieces"><span class="piece"></span><span id="m-pieces">0</span><button class="plus-pieces" aria-label="Acheter des pièces">+</button></div>
     <button id="b-amis" aria-label="Amis"><svg viewBox="0 0 32 32"><circle cx="21.5" cy="11" r="4.6" fill="#cfd6e6" stroke="#1b2235" stroke-width="2.4"/><path d="M14 27c0-6 3.4-9 7.5-9s7.5 3 7.5 9z" fill="#cfd6e6" stroke="#1b2235" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="11.5" r="5.4" fill="#fff" stroke="#1b2235" stroke-width="2.6"/><path d="M3 28c0-7 4-10.5 9-10.5S21 21 21 28z" fill="#fff" stroke="#1b2235" stroke-width="2.6" stroke-linejoin="round"/></svg><span>Amis</span><i id="ba-nb">0</i><u id="ba-dem" class="cache">1</u></button>
+    <button class="btn" id="b-pub"><svg viewBox="0 0 32 26" aria-hidden="true"><rect x="2" y="2" width="28" height="22" rx="5" fill="#fff" stroke="#1b2235" stroke-width="3"/><path d="M13 8l8 5-8 5z" fill="#ff5a4d" stroke="#1b2235" stroke-width="2" stroke-linejoin="round"/></svg><span>Regarder une pub</span><em>+500<i class="piece"></i></em></button>
     <div id="lob-butin" class="cache"></div>
   </div>
   <div id="lob-places">
@@ -1128,7 +1127,7 @@ addEventListener('load', function () { setTimeout(chargeFin, 9000); });      // 
     <p id="am-note"></p>
   </div>
   <div id="lob-pieces" class="cache"><div id="pp-fond"></div>
-    <div id="pp-haut"><h2>Pièces</h2><div class="pieces"><span class="piece"></span><span id="pp-pieces">0</span></div><button class="btn b-pub"><svg viewBox="0 0 32 26" aria-hidden="true"><rect x="2" y="2" width="28" height="22" rx="5" fill="#fff" stroke="#1b2235" stroke-width="3"/><path d="M13 8l8 5-8 5z" fill="#ff5a4d" stroke="#1b2235" stroke-width="2" stroke-linejoin="round"/></svg><span>Regarder une pub</span><em>+500<i class="piece"></i></em></button><button class="btn" id="pp-fermer">Fermer</button></div>
+    <div id="pp-haut"><h2>Pièces</h2><div class="pieces"><span class="piece"></span><span id="pp-pieces">0</span></div><button class="btn" id="pp-fermer">Fermer</button></div>
     <div id="pp-liste" class="bq-rangee"></div>
     <p class="aide" id="pp-info"></p>
   </div>
@@ -1137,7 +1136,7 @@ addEventListener('load', function () { setTimeout(chargeFin, 9000); });      // 
     <div id="ps-liste" class="bq-rangee"></div>
     <div id="ps-bas"><button class="btn" id="ps-btn"></button><p class="aide" id="ps-info"></p></div>
   </div>
-  <div id="lob-manque" class="cache"><div id="mq-carte"><h3>Pas assez de pièces</h3><div id="mq-dessin"></div><p id="mq-texte"></p><button class="btn" id="mq-oui">Acheter des pièces</button><button class="btn b-pub"><svg viewBox="0 0 32 26" aria-hidden="true"><rect x="2" y="2" width="28" height="22" rx="5" fill="#fff" stroke="#1b2235" stroke-width="3"/><path d="M13 8l8 5-8 5z" fill="#ff5a4d" stroke="#1b2235" stroke-width="2" stroke-linejoin="round"/></svg><span>Regarder une pub</span><em>+500<i class="piece"></i></em></button><button class="btn" id="mq-non">Plus tard</button></div></div>
+  <div id="lob-manque" class="cache"><div id="mq-carte"><h3>Pas assez de pièces</h3><div id="mq-dessin"></div><p id="mq-texte"></p><button class="btn" id="mq-oui">Acheter des pièces</button><button class="btn" id="mq-non">Plus tard</button></div></div>
   <div id="lob-decouvre" class="cache"><div id="dc-carte"><i id="dc-gratuit">Gratuit</i><div id="dc-scene"><i id="dc-rayons"></i><i class="dc-et e1"></i><i class="dc-et e2"></i><i class="dc-et e3"></i><i class="dc-et e4"></i><i class="dc-et e5"></i><div id="dc-dessin"></div></div><div id="dc-droite"><h3>Tirage du jour</h3><p id="dc-texte">Un cadeau <b>gratuit</b> chaque jour !</p><div id="dc-lots"></div><button class="btn" id="dc-oui">Ouvrir mon cadeau</button><button class="btn" id="dc-non">Plus tard</button></div></div></div>
   <div id="lob-roue" class="cache"><div id="ro-fond"></div>
     <div id="ro-haut"><h2>Tirage du jour</h2><button class="btn" id="ro-fermer">Fermer</button></div>
@@ -1152,7 +1151,7 @@ addEventListener('load', function () { setTimeout(chargeFin, 9000); });      // 
     <div id="cm-liste"></div>
   </div>
   <div id="lob-boutique" class="cache"><div id="bq-fond"></div>
-    <div id="bq-haut"><h2 id="bq-titre">Boutique</h2><div class="pieces"><span class="piece"></span><span id="bq-pieces">0</span><button class="plus-pieces" aria-label="Acheter des pièces">+</button></div><button class="btn b-pub"><svg viewBox="0 0 32 26" aria-hidden="true"><rect x="2" y="2" width="28" height="22" rx="5" fill="#fff" stroke="#1b2235" stroke-width="3"/><path d="M13 8l8 5-8 5z" fill="#ff5a4d" stroke="#1b2235" stroke-width="2" stroke-linejoin="round"/></svg><span>Regarder une pub</span><em>+500<i class="piece"></i></em></button><button class="btn" id="b-boutique-fermer">Fermer</button></div>
+    <div id="bq-haut"><h2 id="bq-titre">Boutique</h2><div class="pieces"><span class="piece"></span><span id="bq-pieces">0</span><button class="plus-pieces" aria-label="Acheter des pièces">+</button></div><button class="btn" id="b-boutique-fermer">Fermer</button></div>
     <div id="bq-liste"></div>
     <p class="aide" id="bq-info"></p>
   <div id="bq-vue" class="cache"><canvas id="bq-vue-c"></canvas>
@@ -7778,10 +7777,9 @@ function lancerRoue() { const L = ROUE.lots[tirerLot()], d = L.t ? objetsRoue(L,
 function regarderPubs(n, apres) { const P = $('ro-pub'); let k = 1, t = ROUE.pubS; P.classList.remove('cache'); const aff = () => { $('ro-pub-n').textContent = 'Pub ' + k + ' / ' + n; $('ro-pub-t').textContent = t; }; aff();
   Roue.pubT = setInterval(() => { if (--t <= 0) { if (++k > n) { clearInterval(Roue.pubT); Roue.pubT = null; P.classList.add('cache'); apres(); return; } t = ROUE.pubS; } aff(); }, 1000); }
 const PUB_PIECES = 500;      // une pub regardée = 500 pièces, sans limite (demande du user, 2026-12-28)
-$('lob-roue').parentNode.appendChild($('ro-pub'));      // l'écran de pub sert aussi à la boutique : on le sort de la fenêtre du tirage
-for (const b of document.querySelectorAll('.b-pub')) b.addEventListener('click', () => { if (Roue.pubT || Roue.tourne) return; Son.init(); Son.tic(); regarderPubs(1, () => {
-  Sauve.pieces += PUB_PIECES; sauver(); Son.arrive(); for (const k of ['m-pieces', 'bq-pieces', 'pp-pieces']) $(k).textContent = nb(Sauve.pieces);
-  $('lob-manque').classList.add('cache'); $('pp-info').textContent = $('bq-info').textContent = '(+500 pièces ! Tu peux regarder une autre pub.)'; }); });
+$('lob-roue').parentNode.appendChild($('ro-pub'));      // l'écran de pub sert aussi au bouton de l'accueil : on le sort de la fenêtre du tirage
+$('b-pub').addEventListener('click', () => { if (Roue.pubT || Roue.tourne) return; Son.init(); Son.tic(); regarderPubs(1, () => {
+  Sauve.pieces += PUB_PIECES; sauver(); Son.arrive(); $('m-pieces').textContent = nb(Sauve.pieces); infoLobby('(+500 pièces ! Tu peux regarder une autre pub.)'); }); });
 $('ro-tourner').addEventListener('click', () => { if (Roue.tourne || Roue.pubT) return; Son.init(); Son.tic(); const E = etatRoue(); if (E.gratuit) lancerRoue(); else regarderPubs(E.pubs, lancerRoue); });
 // À l'ouverture du jeu : s'il y a un tirage gratuit à prendre, une fenêtre le présente, UNE fois par tirage (demande du user, 2026-12-27). Fermée sans tirer : elle ne revient pas, il faut toucher « Tirage du jour ». Après un tirage, elle reviendra à l'ouverture du jeu quand le suivant sera prêt (24 h).
 // Sauve.vuRoue retient pour quel tirage elle a déjà été montrée (l'heure du dernier tirage fait, ou 1 si aucun). Pas pendant les essais (#test).
@@ -8188,7 +8186,7 @@ function afficherXP(x) { const N = nivDeXP(x), xp = Math.round(x - xpPour(N)), b
   $('lx-niv').textContent = N; $('lob-niv').textContent = N; $('lx-txt').innerHTML = 'Niveau ' + N + '<i>' + xp + ' / ' + bes + ' XP</i>'; $('lx-plein').style.width = Math.min(100, 100 * xp / bes) + '%'; }
 function montrerButin() { const P = Butin.pieces, X = Butin.xp, p1 = Sauve.pieces, x1 = Sauve.xp || 0, p0 = p1 - P, x0 = x1 - X, c = $('lob-butin'); Butin.pieces = Butin.xp = 0; Butin.joue = true;
   $('m-pieces').textContent = nb(p0); afficherXP(x0);
-  c.innerHTML = '<u>Partie terminée</u>' + (P ? '<span id="bu-p"><span class="piece"></span>+' + nb(P) + '</span>' : '') + (X ? '<span id="bu-x">+' + nb(X) + ' XP</span>' : ''); c.style.top = ($('b-amis').offsetTop + $('b-amis').offsetHeight + 10) + 'px'; c.classList.remove('cache', 'vu'); void c.offsetWidth; c.classList.add('vu');
+  c.innerHTML = '<u>Partie terminée</u>' + (P ? '<span id="bu-p"><span class="piece"></span>+' + nb(P) + '</span>' : '') + (X ? '<span id="bu-x">+' + nb(X) + ' XP</span>' : ''); c.style.top = ($('b-pub').offsetTop + $('b-pub').offsetHeight + 10) + 'px'; c.classList.remove('cache', 'vu'); void c.offsetWidth; c.classList.add('vu');
   const t0 = performance.now() + 700, D = 1600, pas = () => { const k = Math.min(1, Math.max(0, (performance.now() - t0) / D)), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k); $('m-pieces').textContent = nb(Math.round(p0 + (p1 - p0) * e)); afficherXP(x0 + (x1 - x0) * e);
     if (k < 1 && G.phase === 'menu') requestAnimationFrame(pas); else { Butin.joue = false; $('m-pieces').textContent = nb(Sauve.pieces); majBoutonPass(); setTimeout(() => { c.classList.remove('vu'); setTimeout(() => { if (!Butin.joue) c.classList.add('cache'); }, 500); }, 1800); } };
   requestAnimationFrame(pas); }
