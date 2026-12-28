@@ -1511,7 +1511,7 @@ const Butin = { pieces: 0, xp: 0, joue: false };      // ce que la partie en cou
 if (Sauve.raz !== 3) { Sauve.skins = []; Sauve.couteaux = []; Sauve.danses = []; Sauve.skin = Sauve.couteau = Sauve.danse = ''; Sauve.pass = false; Sauve.passPris = 0; Sauve.xp = 0; Sauve.roue = null; Sauve.pieces = 0; Sauve.vuRoue = 0; Sauve.raz = 3; sauver(); }      /* (2026-12-27 : troisième remise à zéro demandée par le user : tenues, couteaux, danses, pass, niveau, pièces, tirage du jour ; le pseudo et les amis restent) */      /* (2026-12-26 : seconde remise à zéro demandée, niveau et tirage du jour compris) */      // demande du joueur (2026-12-25) : compte vidé une fois, plus rien d'acheté
 if (Array.isArray(Sauve.danses)) Sauve.danses = Sauve.danses.filter(d => d !== 'dab' && d !== 'dhaltere'); if (Sauve.danse === 'dab' || Sauve.danse === 'dhaltere') Sauve.danse = '';      // (les danses Dab et Haltérophile n'existent plus)
 if (!Array.isArray(Sauve.couteaux)) Sauve.couteaux = []; if (!Sauve.couteaux.includes(Sauve.couteau)) Sauve.couteau = '';
-if (!Array.isArray(Sauve.skins)) Sauve.skins = []; Sauve.skins = Sauve.skins.filter(k => k !== 'viking' && k !== 'foot' && k !== 'medecin');      /* (les tenues Viking, Footballeur et Médecin n'existent plus) */ if (!Sauve.skins.includes(Sauve.skin)) Sauve.skin = '';      // (une tenue portée doit avoir été achetée)
+if (!Array.isArray(Sauve.skins)) Sauve.skins = []; Sauve.skins = Sauve.skins.filter(k => k !== 'viking' && k !== 'foot' && k !== 'medecin' && k !== 'chevalier' && k !== 'sorcier');      /* (les tenues Viking, Footballeur, Médecin, Chevalier et Sorcier n'existent plus) */ if (!Sauve.skins.includes(Sauve.skin)) Sauve.skin = '';      // (une tenue portée doit avoir été achetée)
 // Les noms : ton pseudo pour toi (joueur numéro 0), un pseudo tiré au hasard pour chacun des 10 robots.
 const NOMS_ROBOTS = ['Kiki', 'Zouzou', 'Momo', 'Pépito', 'Lulu', 'Tonton', 'Bibi', 'Nono', 'Titi', 'Fifi', 'Gégé', 'Loulou', 'Mimi', 'Dédé', 'Coco', 'Jojo', 'Riri', 'Pilou', 'Zaza', 'Toto'].sort(() => Math.random() - 0.5).slice(0, 10);
 const propre = t => String(t || '').replace(/[^\p{L}\p{N} _\-.]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12);
@@ -2219,23 +2219,6 @@ const SKINS = [
       b.tours([b.bG, b.bD], 0, 0.97, jaune, 0.068, 0.07); b.tours([b.jG, b.jD], 0, 0.97, jaune, 0.085, 0.08); b.tours([b.bG, b.bD], 1, 0.6, fonce, 0.066, 0.16); b.tours([b.jG, b.jD], 1, 0.6, fonce, 0.082, 0.2);      // coudes et genoux à rotule, manchons
       b.mains(fonce, 0.09); for (const J of [b.jG, b.jD]) b.att(J, 2, 3, 0.45, new THREE.BoxGeometry(0.16, 0.27, 0.12), fonce);      // pinces et gros pieds carrés
     } },
-  { id: 'chevalier', yeuxBas: 0.07, nom: 'Chevalier', rang: 3, neuf: true, teteNue: true, mat: () => SKINS.acier || (SKINS.acier = new THREE.MeshPhongMaterial({ color: 0xc9d2e0, emissive: 0x262b36, specular: 0xffffff, shininess: 80 })),
-    habille(b, tete, dos, acc) {
-      const acier = SKINS.acier, or = mat(0xffc72e), bleu = mat(0x2456c8), rouge = mat(0xd81f2e), sombre = mat(0x7d8798);
-      acc(tete, new THREE.SphereGeometry(0.34, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.47), acier, 0, 0.03, 0).rotation.x = -0.1;      // le heaume ouvert : calotte, nasal, protège-joues
-      acc(tete, new THREE.BoxGeometry(0.04, 0.24, 0.03), acier, 0, 0.06, 0.325); acc(tete, new THREE.TorusGeometry(0.34, 0.022, 6, 26), or, 0, 0.07, 0, true).rotation.set(Math.PI / 2 - 0.1, 0, 0);
-      for (const c of [-1, 1]) acc(tete, new THREE.BoxGeometry(0.03, 0.26, 0.2), acier, c * 0.325, -0.04, 0.02);
-      for (let i = 0; i < 5; i++) { const a = -0.5 + i * 0.5; acc(tete, new THREE.SphereGeometry(0.095 - i * 0.008, 10, 8), rouge, 0, 0.38 * Math.cos(a) + 0.05, -0.38 * Math.sin(a)); }      // le panache rouge
-      acc(dos, new THREE.CylinderGeometry(0.15, 0.115, 0.46, 12), acier, 0, 0.01, 0).scale.z = 0.88;      // la cuirasse, le tabard bleu et sa croix d'or
-      acc(dos, new THREE.BoxGeometry(0.15, 0.34, 0.02), bleu, 0, 0.03, 0.128, true); acc(dos, new THREE.BoxGeometry(0.035, 0.2, 0.012), or, 0, 0.05, 0.141, true); acc(dos, new THREE.BoxGeometry(0.11, 0.035, 0.012), or, 0, 0.09, 0.141, true);
-      acc(dos, new THREE.CylinderGeometry(0.125, 0.125, 0.05, 12), or, 0, -0.23, 0).scale.z = 0.88;
-      for (const c of [-1, 1]) { acc(dos, new THREE.SphereGeometry(0.105, 12, 8), acier, c * 0.185, 0.21, 0).scale.y = 0.8; acc(dos, new THREE.TorusGeometry(0.085, 0.018, 6, 14), or, c * 0.185, 0.16, 0, true).rotation.x = Math.PI / 2; }      // les épaulières
-      const cape = b.cape = new THREE.Group(); cape.position.set(0, 0.27, -0.12); dos.add(cape);      // la cape bleue
-      acc(cape, new THREE.BoxGeometry(0.44, 0.78, 0.025), bleu, 0, -0.39, 0); acc(cape, new THREE.BoxGeometry(0.46, 0.05, 0.03), or, 0, -0.78, 0, true);
-      b.mains(acier, 0.09); b.tours([b.bG, b.bD], 1, 0.65, sombre, 0.068, 0.2, 0.06); b.tours([b.bG, b.bD], 0, 0.98, or, 0.066, 0.05);      // gantelets, coudières
-      for (const J of [b.jG, b.jD]) b.att(J, 0, 1, 1, new THREE.SphereGeometry(0.09, 10, 8), acier);      // genouillères, jambières, solerets
-      b.tours([b.jG, b.jD], 1, 0.6, sombre, 0.082, 0.26, 0.074); b.pieds(acier, 0.095, 1.65);
-    } },
   { id: 'police', nom: 'Police', rang: 1, neuf: true, teteNue: true, mat: () => mat(0x22346b),
     habille(b, tete, dos, acc) {
       const bleu = mat(0x22346b), noir = mat(0x15161c), or = mat(0xffc72e), nuit = mat(0x18223f);
@@ -2487,18 +2470,6 @@ const SKINS = [
       acc(dos, new THREE.CylinderGeometry(0.137, 0.137, 0.07, 10), blanc, 0, -0.23, 0);
       acc(dos, new THREE.CylinderGeometry(0.075, 0.075, 0.02, 12), or, 0, 0.06, -0.15, true).rotation.x = Math.PI / 2;
       b.tours([b.bG, b.bD], 1, 0.6, noir, 0.068, 0.26); b.tours([b.jG, b.jD], 1, 0.55, or, 0.074, 0.26); b.pieds(noir, 0.085, 1.6);
-    } },
-  { id: 'sorcier', nom: 'Sorcier', rang: 2, neuf: true, teteNue: true, detail: '(Grand chapeau pointu et robe étoilée.)', mat: () => mat(0x4b2a9a),
-    habille(b, tete, dos, acc) {
-      const violet = mat(0x4b2a9a), or = mat(0xffc72e), blanc = mat(0xf6f7fb);
-      acc(tete, new THREE.CylinderGeometry(0.43, 0.43, 0.03, 18), violet, 0, 0.19, 0); const ch = acc(tete, new THREE.ConeGeometry(0.265, 0.64, 14), violet, 0.04, 0.52, 0); ch.rotation.z = -0.12;
-      acc(tete, new THREE.CylinderGeometry(0.27, 0.27, 0.05, 14), or, 0, 0.225, 0);
-      for (const [x, y, z] of [[0.1, 0.42, 0.2], [-0.07, 0.56, 0.15], [0.12, 0.66, 0.06]]) acc(tete, new THREE.OctahedronGeometry(0.035), or, x, y, z, true);
-      /* (plus de barbe : demande du user, 2026-12-28) */
-      for (const c of [-1, 1]) acc(tete, new THREE.BoxGeometry(0.16, 0.05, 0.04), blanc, c * 0.115, 0.14, 0.255, true).rotation.z = c * 0.25;
-      acc(dos, new THREE.CylinderGeometry(0.15, 0.235, 0.64, 12), violet, 0, -0.1, 0).scale.z = 0.85; acc(dos, new THREE.CylinderGeometry(0.168, 0.176, 0.05, 12), or, 0, -0.12, 0).scale.z = 0.85;
-      for (const [x, y] of [[-0.08, 0.1], [0.07, -0.02], [-0.05, -0.28], [0.1, -0.3]]) acc(dos, new THREE.OctahedronGeometry(0.03), or, x, y, 0.15 + (0.1 - y) * 0.07, true);
-      b.tours([b.bG, b.bD], 1, 0.62, violet, 0.095, 0.22, 0.062); b.pieds(violet, 0.08, 2.1);
     } },
   { id: 'licorne', nom: 'Licorne', rang: 3, neuf: true, oeilNoir: true, detail: '(Corne d\'or, crinière arc-en-ciel et sabots dorés.)', mat: () => mat(0xfdfdff),
     habille(b, tete, dos, acc) {
