@@ -165,7 +165,8 @@ h1,h2{font-family:var(--titre);font-weight:400;margin:0;line-height:1;text-wrap:
 #rr-sang.noir{opacity:1;background:#0a0000;transition:opacity .5s}
 #rr-sang.fantome{opacity:0;transition:opacity .6s}
 #im{position:fixed;inset:0;z-index:20;pointer-events:none;font-family:inherit}
-#im button{pointer-events:auto}
+#im button,#im input{pointer-events:auto}
+#im-champ{-webkit-user-select:text;user-select:text;touch-action:manipulation}
 #im.cine::before,#im.cine::after{content:'';position:absolute;left:0;right:0;height:11%;background:#000}
 #im.cine::before{top:0}
 #im.cine::after{bottom:0}
@@ -209,6 +210,11 @@ h1,h2{font-family:var(--titre);font-weight:400;margin:0;line-height:1;text-wrap:
 #im-noms span.mort b{opacity:.55;text-decoration:line-through}
 #im-noms span.cible b{background:#e8453a;color:#fff}
 #im-bas{z-index:2}
+/* sur téléphone, quand c'est à moi d'écrire : la case se met en haut, sinon le clavier la cache */
+#im.tape #im-q{display:none}
+#im.tape #im-haut,#im.tape #im-bas{width:min(520px,calc(100% - 330px))}
+#im.tape #im-bas{bottom:auto;top:calc(max(8px,env(safe-area-inset-top)) + 60px)}
+#im.tape #im-saisie{order:-1}
 #im.cine #im-info.cri{font-size:26px;opacity:1}
 #im-fin{max-width:240px}
 #im-fin span b{font-size:15px}
@@ -9749,7 +9755,7 @@ function demarrerImposteur() {
   { const V = imVivants(); Im.imp = Im.J.indexOf(V[Math.floor(imH() * V.length)]); } Im.dits = {}; Im.manche = 0; Im.k = -1; Im.cible = -1; Im.auto = false;
   Im.yaw = 0.4; Im.tour.position.y = 0.55; Im.arme.rotation.z = 0; Im.feu.visible = false; Im.secoue = 0; Im.coupe = true;
   $('im-noms').innerHTML = Im.J.map(j => '<span><b>' + imTxt(j.nom) + '</b><i></i><u></u></span>').join('');
-  $('im-fin').classList.add('cache'); $('im').classList.remove('fini'); $('im').classList.add('cine'); imHaut('', ''); $('im-rep').innerHTML = ''; $('im-saisie').classList.add('cache'); $('im-mot').textContent = ''; $('im-titre').textContent = '';
+  $('im-fin').classList.add('cache'); $('im').classList.remove('fini'); $('im').classList.add('cine'); imHaut('', ''); $('im-rep').innerHTML = ''; imCacheSaisie(); $('im-mot').textContent = ''; $('im-titre').textContent = '';
   imEtat('cine'); $('im-info').classList.remove('cri'); imInfo(PN ? '' : '(Touche l\'écran pour passer)'); $('im-temps').firstChild.style.width = '100%';
   camSaute = true; majEcrans();
 }
@@ -9767,7 +9773,7 @@ function imTourner() {
   Im.manche++; const V = imVivants(), g = V[Math.floor(imH() * V.length)]; Im.k = Im.J.indexOf(g); Im.cible = -1;
   Im.a0 = Im.yaw; Im.a1 = -g.a + Math.PI * 2 * (3 + Math.floor(Math.random() * 2)); while (Im.a1 < Im.a0 + 14) Im.a1 += Math.PI * 2;
   for (const j of Im.J) { j.vote = -1; j.voix = 0; } imNoms();
-  $('im').classList.remove('cine'); imEtat('tourne'); imHaut('Manche ' + Im.manche, 'La mitraillette choisit qui commence...'); imInfo(''); $('im-rep').innerHTML = ''; $('im-saisie').classList.add('cache');
+  $('im').classList.remove('cine'); imEtat('tourne'); imHaut('Manche ' + Im.manche, 'La mitraillette choisit qui commence...'); imInfo(''); $('im-rep').innerHTML = ''; imCacheSaisie();
   $('im-mot').innerHTML = 'Ton mot : <b>' + imTxt(imMonMot(Im.J[0])) + '</b>';
   Im.file = []; for (let n = 0; n < Im.J.length; n++) { const q = Im.J[(Im.k + n) % Im.J.length]; if (q.vivant) Im.file.push(q); }
   Im.ip = -1;
@@ -9779,16 +9785,17 @@ function imParler() {
   $('im-temps').firstChild.style.width = '100%';
   if (j.moi && !Im.auto) {
     imH(); imHaut('À toi : dis un mot', 'Un mot qui fait penser à « ' + imMonMot(j) + ' », sans le dire.'); imInfo('(Écris ton mot, puis touche Dire.)');
-    $('im-rep').innerHTML = ''; $('im-champ').value = ''; $('im-saisie').classList.remove('cache'); try { $('im-champ').focus({ preventScroll: true }); } catch (e) {}
-  } else { imHaut('Au tour de ' + j.nom, '...'); imInfo('(' + j.nom + ' réfléchit...)'); $('im-rep').innerHTML = ''; $('im-saisie').classList.add('cache'); const hB = imH(); Im.tBot = Pj.tour && j.humain ? 1e9 : Math.min(CONFIG_IM.tempsMot - 2, (IM_BOT.temps[0] + hB * (IM_BOT.temps[1] - IM_BOT.temps[0])) * j.vit) * (Im.J[0].vivant || Pj.tour ? 1 : 0.6); }      // un robot prend le temps d'une vraie personne : réfléchir, puis taper son mot
+    $('im-rep').innerHTML = ''; $('im-champ').value = ''; $('im-saisie').classList.remove('cache'); $('im').classList.toggle('tape', tactile); if (!tactile) try { $('im-champ').focus({ preventScroll: true }); } catch (e) {}      /* (au doigt : c'est le toucher qui ouvre le clavier ; un focus automatique l'en empêcherait sur iPhone) */
+  } else { imHaut('Au tour de ' + j.nom, '...'); imInfo('(' + j.nom + ' réfléchit...)'); $('im-rep').innerHTML = ''; imCacheSaisie(); const hB = imH(); Im.tBot = Pj.tour && j.humain ? 1e9 : Math.min(CONFIG_IM.tempsMot - 2, (IM_BOT.temps[0] + hB * (IM_BOT.temps[1] - IM_BOT.temps[0])) * j.vit) * (Im.J[0].vivant || Pj.tour ? 1 : 0.6); }      // un robot prend le temps d'une vraie personne : réfléchir, puis taper son mot
 }
+function imCacheSaisie() { $('im-saisie').classList.add('cache'); $('im').classList.remove('tape'); if (document.activeElement === $('im-champ')) { $('im-champ').blur(); if (tactile) window.scrollTo(0, 0); } }      // (le clavier se referme, et la page revient à sa place)
 function imDire(mot, rien, force) {
   const j = Im.J[Im.k]; if (Im.etat !== 'parle' || Im.dit || !j) return;
   mot = rien ? '...' : imTxt(mot).trim().slice(0, 16); const n = rien ? '' : imNorme(mot);
   if (!n && !rien) { if (j.moi) imInfo('(Écris d\'abord un mot.)'); return; }
   if (j.moi && !force && (n === imNorme(imMonMot(j)))) { imInfo('(Tu ne peux pas dire ton mot.)'); return; }
   if (Pj.tour && j.moi) pjReponds('m' + Im.manche + '-' + j.siege, rien ? '' : mot);
-  Im.dit = true; Im.t = 0; j.mots.push(mot); if (n) Im.dits[n] = 1; $('im-saisie').classList.add('cache'); $('im-rep').innerHTML = ''; $('im-champ').blur();
+  Im.dit = true; Im.t = 0; j.mots.push(mot); if (n) Im.dits[n] = 1; imCacheSaisie(); $('im-rep').innerHTML = ''; $('im-champ').blur();
   imHaut(rien ? (j.moi ? 'Trop tard' : j.nom) : j.moi ? 'Tu as dit' : j.nom + ' dit', rien ? (j.moi ? 'Tu n\'as rien dit.' : 'n\'a rien dit.') : imMaj(mot)); imInfo(''); imNoms(); Son.bip(j.moi ? 700 : 560, 0.09, 'triangle', 0.1); Son.bip(j.moi ? 940 : 760, 0.1, 'triangle', 0.08);
 }
 // le vote : chaque robot soupçonne ceux dont les mots collent mal avec le sien
@@ -9798,7 +9805,7 @@ function imVoter() {
     const L = imMaListe(j).map(imNorme), autre = (Im.J.indexOf(j) === Im.imp ? Im.L : Im.LI).map(imNorme); let pire = -1, sp = -1e9;
     for (const q of V) { if (q === j) continue; let s = imGauss() * IM_BOT.doute / j.flair; for (const m of q.mots) { const n = imNorme(m); s += L.includes(n) ? -0.6 : autre.includes(n) ? IM_BOT.flair : 0.5; } if (s > sp) { sp = s; pire = Im.J.indexOf(q); } }
     j.vote = pire; }
-  $('im-temps').firstChild.style.width = '100%'; $('im-saisie').classList.add('cache');
+  $('im-temps').firstChild.style.width = '100%'; imCacheSaisie();
   if (moi.vivant && !Im.auto) { imHaut('Qui est l\'imposteur ?', 'Vote contre un joueur.'); imInfo('(Celui qui a le plus de votes est éliminé.)'); $('im-rep').innerHTML = V.filter(q => !q.moi).map(q => '<button class="btn" data-v="' + Im.J.indexOf(q) + '">' + imTxt(q.nom) + '</button>').join(''); }
   else { imHaut('Le vote', 'Les joueurs votent...'); imInfo(''); $('im-rep').innerHTML = ''; }
 }
@@ -9824,7 +9831,7 @@ function imEclater() {
 function imFin(civils) {
   const moi = Im.J[0], moiImp = Im.imp === 0, gagne = civils !== moiImp, imp = Im.J[Im.imp]; imEtat('fin'); Im.k = -1; Im.coupe = true;
   for (const q of Im.J) if (q.vivant && (civils ? q !== imp : q === imp)) { q.danse = true; q.lg.visible = false; q.b.jG.mesh.visible = q.b.jD.mesh.visible = true; }      // les gagnants encore en vie se lèvent et dansent
-  $('im').classList.remove('cine'); $('im').classList.add('fini'); $('im-rep').innerHTML = ''; $('im-saisie').classList.add('cache'); imInfo(''); imNoms();
+  $('im').classList.remove('cine'); $('im').classList.add('fini'); $('im-rep').innerHTML = ''; imCacheSaisie(); imInfo(''); imNoms();
   if (gagne) { recolter(GAINS.imposteur); if ($('m-pieces')) $('m-pieces').textContent = nb(Sauve.pieces); Son.arrive(); Son.go(); }
   $('im-titre').textContent = gagne ? 'Tu as gagné !' : civils ? 'Les innocents ont gagné' : imp.nom + ' a gagné'; $('im-titre').classList.toggle('perdu', !gagne);
   $('im-fin-t').textContent = gagne ? '' : 'Perdu';
@@ -10183,7 +10190,7 @@ var ZM = 1; { const m = () => { ZM = +getComputedStyle($('menu')).zoom || 1; }; 
   const paysage = () => { if (!tactile || essais > 2 && !matchMedia('(orientation:portrait)').matches) return; essais++;
     try { const el = document.documentElement, v = () => { try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
       if (document.fullscreenElement) v(); else { const p = (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); if (p && p.then) p.then(v, () => {}); } } catch (e) {} };
-  addEventListener('pointerup', paysage, true); }
+  addEventListener('pointerup', e => { if (e.target && e.target.tagName === 'INPUT') return; paysage(); }, true); }      // (jamais en touchant une case à remplir : ça refermerait le clavier)
 construireMonde(Math.floor(Math.random() * CONFIG.cartes.length));
 majEcrans();
 requestAnimationFrame(image);
