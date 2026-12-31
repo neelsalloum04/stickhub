@@ -6521,7 +6521,7 @@ function majDecap(r, dt) {
   // elle tombe : là, le sang gicle
   une('tombe', !!D.hv, () => {
     Son.coupe(); Son.bruit(0.4, 0.7); Son.bip(62, 0.4, 'sine', 0.5, 34); Son.boum(false); G.secoue = 0.55; G.ralenti = 0.6;
-    D.moignon.getWorldPosition(_dn); jetSang(_dn, 0, 1, 0, 55, 6.5, 0.9, 22); jetSang(_dn, gx * 0.5, 0.85, gz * 0.5, 20, 4.5, 0.6, 22);      // la grande giclée : droit du cou vers le haut (demande du user : plus de sang qui vole autour)
+    D.moignon.getWorldPosition(_dn); jetSang(_dn, 0, 1, 0, 80, 9, 0.8, 22, 2.2); jetSang(_dn, gx * 0.5, 0.85, gz * 0.5, 25, 6, 0.6, 22, 2);      // la grande giclée : droit du cou vers le haut (demande du user : plus de sang qui vole autour)
     const f = $('flash'); if (f) { f.classList.remove('vu'); void f.offsetWidth; f.classList.add('vu'); }
     msg(r.joueur ? 'Sniper décapité !' : G.role === 'sniper' ? 'Décapité !' : r.nom + ' décapite le sniper !', 2400, true);
   });
@@ -6535,7 +6535,7 @@ function majDecap(r, dt) {
     const kg = lisse((t - K.genoux) / 0.5), kb = lisse((t - K.bascule) / 0.55); D.genou = kg; D.pli = 0.3 * kb;
     une('genoux', t >= K.genoux + 0.4, () => { Son.bruit(0.14, 0.25); Son.bip(78, 0.14, 'sine', 0.3, 48); G.secoue = 0.12; });
     tireur.g.position.set(sx, A.y + 0.14 * kb, sz); tireur.g.rotation.set(kb * 1.25 + (kb >= 1 ? 0 : Math.sin(t * 5) * 0.03 * kg), Math.atan2(-ux, -uz), Math.sin(t * 3.3) * 0.06 * (1 - kb) * Math.min(1, (t - K.tombe) * 2));
-    if (t < K.tombe + 4) { D.tS -= dt; if (D.tS <= 0) { D.tS = 0.04; D.moignon.getWorldPosition(_dn); const f = Math.max(0.12, 1 - (t - K.tombe) / 4), bat = 0.55 + 0.45 * Math.sin(t * 10); _dv.set(0, 1, 0).applyQuaternion(D.moignon.getWorldQuaternion(_dq)); jetSang(_dn, _dv.x, _dv.y, _dv.z, kb >= 1 ? 1 : 3, (kb >= 1 ? 1.6 : 5.2) * f * bat, 0.35); } }      // la fontaine suit le cou : vers le haut tant qu'il est debout, vers l'avant quand il est couché
+    if (t < K.tombe + 4) { D.tS -= dt; if (D.tS <= 0) { D.tS = 0.04; D.moignon.getWorldPosition(_dn); const f = Math.max(0.12, 1 - (t - K.tombe) / 4), bat = 0.55 + 0.45 * Math.sin(t * 10); _dv.set(0, 1, 0).applyQuaternion(D.moignon.getWorldQuaternion(_dq)); jetSang(_dn, _dv.x, _dv.y, _dv.z, kb >= 1 ? 2 : 5, (kb >= 1 ? 2.4 : 8) * f * bat, 0.4, 20, 2); } }      // la fontaine suit le cou : vers le haut tant qu'il est debout, vers l'avant quand il est couché
     une('flaque', kb >= 1, () => { D.moignon.getWorldPosition(_dn); flaqueSang(_dn.x, A.y, _dn.z, 1.7); Son.bruit(0.18, 0.3); Son.bip(70, 0.2, 'sine', 0.38, 40); G.secoue = 0.2; });
     if (t < K.danse) r.main = _dm.set(r.x + cx * 0.28, A.y + 0.8, r.z + cz * 0.28);
   }
@@ -6874,9 +6874,9 @@ function goreBout(b, dt) {      // ce qui ne vole pas : la flaque grandit, le co
 }
 // Sniper vs Runner, Hélicoptère vs Runner, Battle Royale : le sang gicle en gouttes qui retombent, s'écrasent en taches et restent par terre ; une flaque s'étale sous celui qui meurt
 // un jet de sang qui sort d'un point précis (le cou coupé) et part dans un sens donné : les gouttes naissent sur la plaie, pas autour
-function jetSang(p, ax, ay, az, n, force, ecart, vie) {
+function jetSang(p, ax, ay, az, n, force, ecart, vie, gros) {
   if (!SANG || G.sim) return; G.morceaux = G.morceaux || [];
-  for (let i = 0; i < n; i++) { const e = rnd(0.25, 0.6), m = new THREE.Mesh(geoMorc.bout, mat(GORE.rouge[i % 4])), f = force * rnd(0.45, 1); m.scale.setScalar(e); m.position.set(p.x + rnd(-0.04, 0.04), p.y + rnd(-0.02, 0.04), p.z + rnd(-0.04, 0.04)); monde.add(m);
+  for (let i = 0; i < n; i++) { const e = rnd(0.25, 0.6) * (gros || 1), m = new THREE.Mesh(geoMorc.bout, mat(GORE.rouge[i % 4])), f = force * rnd(0.45, 1); m.scale.setScalar(e); m.position.set(p.x + rnd(-0.04, 0.04), p.y + rnd(-0.02, 0.04), p.z + rnd(-0.04, 0.04)); monde.add(m);
     G.morceaux.push({ m, R: 0.1 * e, e, sang: true, vie: (vie || 20) + rnd(0, 4), v: new THREE.Vector3(ax * f + rnd(-ecart, ecart), ay * f + rnd(-ecart, ecart) * 0.5, az * f + rnd(-ecart, ecart)), w: new THREE.Vector3() }); }
 }
 function giclerSang(x, y, z, n, dx, dz, force, vie) {
@@ -7449,7 +7449,7 @@ function chuteMissile(p, d, W, ou) {
 // Demande du user (2026-12-31) : on voit TOUJOURS ce que vise le tireur, qu'il soit un robot, un ami, ou moi. Sniper : un laser et son point rouge. Hélicoptère : un petit rond là où le missile va tomber.
 const _v0 = new THREE.Vector3(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
 function majVisee(S, vue) {
-  const moi = !!S.joueur, montre = G.phase === 'jeu' && !S.coupe && (moi || (S.dist ? !!S.but : !!S.cible && S.cible.etat === 'course')), heli = !!G.helico, tg = Math.tan(camera.fov * Math.PI / 360);
+  const moi = !!S.joueur, montre = G.phase === 'jeu' && !S.coupe && (!G.helico || moi || (S.dist ? !!S.but : !!S.cible && S.cible.etat === 'course')) /* demande du user : en Sniper vs Runner le laser reste affiché tout le temps pour ceux qui courent, que le sniper soit un joueur ou un robot, qu'il vise ou non */, heli = !!G.helico, tg = Math.tan(camera.fov * Math.PI / 360);
   laser.visible = pointLaser.visible = false; if (cercleVise) cercleVise.visible = false; if (!montre) return;
   if (heli) {
     let vu = false; const vol = moi ? null : G.balles.find(b => b.vivante && b.but);      // un missile est en l'air : pour ceux qui courent, le rond reste là où il va tomber
