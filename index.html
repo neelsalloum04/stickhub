@@ -1372,6 +1372,7 @@ const CONFIG = {
   robotSniper: {
     suivi: 7.0,            // vitesse à laquelle sa visée rattrape la cible
     tempsVisee: 0.34,      // temps sur la cible avant de tirer (court : il tire souvent, comme un joueur)
+    laser: 0.32,           // part de cette imprécision quand il tire pile sur son laser (réglé pour toucher autant qu'avant)
     erreur: 0.06,          // imprécision (en radians) : il tire beaucoup, mais il rate aussi, comme un joueur         // imprécision (en radians)
     anticipation: [0.55, 1.05]
   },
@@ -3375,6 +3376,7 @@ function poserTireur(lacet, bas, recul, feu, dt, t = tireur, fusil = fusilTour()
 /* =====================================================================
    CONSTRUCTION D'UNE CARTE
    ===================================================================== */
+const N_LASER = 24;
 let tireur = null, tourHaut = null, fusil = null, flamme = null, laser = null, pointLaser = null, cercleVise = null, cielM = null, soleilM = null, nuages = null;
 
 function habiller(B, th) {
@@ -3421,7 +3423,7 @@ function arche(th, p, fx, fz, y, W, txt, fond) {
    (un mur et un toit) : dessous, on ne risque rien. Le premier coureur qui atteint le bouton au bout de la piste appuie dessus : l'hélicoptère explose, il gagne.
    L'hélicoptère gagne s'il touche tout le monde avant.
    ===================================================================== */
-const HELICO = { toujoursPilote: false, toujoursCoureur: true, erreurBot: 2.8, suiviBot: 8, allure: 1.25, cine: 8.2, gene: 0.45, duree: 120, avance: 42, hauteur: 27, hauteurFin: 17, recul: 14, gain: 50 };      // avance : mètres devant le coureur de tête ; recul : mètres derrière le bouton, à la fin ; erreurBot : le pilote robot tire dès que son missile est rechargé (même cadence que le joueur, jamais plus vite), en échange il vise un peu moins juste
+const HELICO = { vie: 200, degats: 100, acheve: 7, /* le pilote robot cherche d'abord à finir un coureur déjà touché */ /* un coureur : 200 de vie, un missile en retire 100, il en faut donc deux (demande du user, 2026-12-31) */ toujoursPilote: false, toujoursCoureur: true, erreurBot: 0.3, suiviBot: 8, allure: 1.25, cine: 8.2, gene: 0.45, duree: 120, avance: 42, hauteur: 27, hauteurFin: 17, recul: 14, gain: 50 };      // avance : mètres devant le coureur de tête ; recul : mètres derrière le bouton, à la fin ; erreurBot : le pilote robot tire dès que son missile est rechargé (même cadence que le joueur, jamais plus vite), en échange il vise un peu moins juste
 const CARTE_HELI = 99, CARTE_HELICO = { nom: 'La Piste', theme: 'base', musique: 'canyon', largeur: 10, helico: true, special: 'Ligne droite et abris anti-missiles', parcours: [
   ['plat', 12], ['plat', 26, { abris: 2 }], ['plat', 22, { abris: 1 }], ['plat', 26, { abris: 2 }], ['plat', 20, { abris: 1 }], ['plat', 26, { abris: 2 }],
   ['plat', 22, { abris: 1 }], ['plat', 26, { abris: 2 }], ['plat', 20, { abris: 1 }], ['plat', 24, { abris: 2 }], ['fin']] };
@@ -3869,13 +3871,14 @@ function construireMonde(ci) {
   tourHaut.add(tireur.g); monde.updateMatrixWorld(true);
   for (let i = 0; i < 30; i++) poserTireur(0, 0.25, 0, false, 0.03);
 
-  laser = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0xff2030, transparent: true, opacity: 0.85 }));
+  { const g = new THREE.BufferGeometry(), ix = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N_LASER + 1) * 6), 3)); for (let i = 0; i < N_LASER; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(ix);
+    laser = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xff2030, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false, fog: false })); }      // un ruban : une simple ligne ferait un pixel, invisible sur un téléphone
   laser.frustumCulled = false; monde.add(laser);
-  pointLaser = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff2030 })); monde.add(pointLaser);
+  pointLaser = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff2030, fog: false })); monde.add(pointLaser);
   laser.visible = pointLaser.visible = false;
   // Hélicoptère vs Runner : pas de laser, mais un petit cercle rouge posé à l'endroit exact où tomberait un missile tiré maintenant
   cercleVise = new THREE.Group(); { const mt = new THREE.MeshBasicMaterial({ color: 0xff2030, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false });
-    const an = new THREE.Mesh(new THREE.RingGeometry(0.72, 0.95, 28), mt), pt = new THREE.Mesh(new THREE.CircleGeometry(0.16, 14), mt); an.rotation.x = pt.rotation.x = -Math.PI / 2; cercleVise.add(an, pt); }
+    const an = new THREE.Mesh(new THREE.RingGeometry(0.72, 0.95, 28), mt), pt = new THREE.Mesh(new THREE.CircleGeometry(0.16, 14), mt); an.rotation.x = pt.rotation.x = -Math.PI / 2; const bl = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.1, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false })); bl.rotation.x = -Math.PI / 2; cercleVise.add(an, pt, bl); for (const m of cercleVise.children) { m.material.depthTest = false; m.renderOrder = 50; } }      // (toujours visible, même derrière un abri ou derrière l'hélicoptère du pilote)
   cercleVise.visible = false; monde.add(cercleVise);
   if (c.helico) construireHeli(); else He.g = null;
   decor(c, th);
@@ -4902,13 +4905,13 @@ function souffler(p, W, de, kG) {
 const degats = [];
 function chiffre(r, d, bleu) {
   let q = degats.find(k => k.r === r && k.t < 0.12 && k.bleu === bleu);
-  if (!q) { q = degats.find(k => k.t >= 1); if (!q) { if (degats.length >= 14) return; q = { el: document.createElement('div'), t: 9 }; q.el.className = 'deg'; $('hud').appendChild(q.el); degats.push(q); } q.r = r; q.bleu = bleu; q.t = 0; q.n = 0; q.x = r.x + rnd(-0.25, 0.25); q.y = r.y + 2.1; q.z = r.z + rnd(-0.25, 0.25); q.el.style.color = bleu === 'tete' ? '#ffc21a' : bleu ? '#7fd8ff' : '#cfd4dc'; q.el.style.fontSize = bleu === 'tete' ? '1.45em' : ''; }      // gris au corps, doré et plus gros dans la tête, bleu sur la protection
-  q.n += d; q.t = Math.min(q.t, 0.05); q.el.textContent = String(Math.max(1, Math.round(q.n)));
+  if (!q) { q = degats.find(k => k.t >= 1); if (!q) { if (degats.length >= 14) return; q = { el: document.createElement('div'), t: 9 }; q.el.className = 'deg'; $('hud').appendChild(q.el); degats.push(q); } q.r = r; q.bleu = bleu; q.t = 0; q.n = 0; q.x = r.x + rnd(-0.25, 0.25); q.y = r.y + 2.1; q.z = r.z + rnd(-0.25, 0.25); q.el.style.color = bleu === 'missile' ? '#ff4257' : bleu === 'tete' ? '#ffc21a' : bleu ? '#7fd8ff' : '#cfd4dc'; q.el.style.fontSize = bleu === 'missile' ? '1.25em' : bleu === 'tete' ? '1.45em' : ''; }      // gris au corps, doré et plus gros dans la tête, bleu sur la protection
+  q.n += d; q.t = Math.min(q.t, 0.05); q.el.textContent = (bleu === 'missile' ? '-' : '') + Math.max(1, Math.round(q.n));
 }
 function majChiffres(dt) {
   for (const q of degats) {
     if (q.t >= 1) continue; q.t += dt / 0.9;
-    if (q.t >= 1 || G.mode !== 'royale') { q.t = 1; q.el.style.display = 'none'; continue; }
+    if (q.t >= 1 || (G.mode !== 'royale' && !enHelico()) || G.phase === 'menu') { q.t = 1; q.el.style.display = 'none'; continue; }
     _vi.set(q.x, q.y + q.t * 1.3, q.z).project(camera);
     if (_vi.z > 1 || _vi.z < -1) { q.el.style.display = 'none'; continue; }
     const e = 1 + 0.5 * Math.max(0, 1 - q.t * 6);
@@ -6586,6 +6589,7 @@ function tomber(r) {
 function eliminer(r, dir) {
   if (pjPasTireur()) return;      // partie commune : un seul téléphone annonce chaque élimination
   if (G.mode !== 'royale' && G.role === 'sniper' && !G.auto) recolter(GAINS.kill);      // sniper ou pilote : chaque coureur touché
+  if (enHelico() && !G.sim) chiffre(r, HELICO.degats, 'missile');
   if (r.joueur) r.g.visible = true;
   r.etat = 'mort'; r.tMort = 0; G.touches++; r.rang = G.coureurs.filter(c => c.etat === 'course').length + 1; filKill(r); pjMort(r, dir);
   // projeté dans le sens de la balle, un peu vers le haut et de côté : il décolle, sans exagérer
@@ -6726,18 +6730,28 @@ function tirer(dir, S = G.sniper) {
     b.vel.copy(b.d).multiplyScalar(W.vitesse); b.p.copy(S.pos).addScaledVector(b.d, 1.5);
     b.m.material = matBalleDe(W.balle[2]); b.m.scale.set(W.balle[0], W.balle[0], W.balle[1]);
     b.m.visible = true; b.m.quaternion.setFromUnitVectors(_axeZ, b.d);
+    b.but = null; if (W.id === 'missile' && !G.sim) { const ou = new THREE.Vector3(); if (chuteMissile(b.p, b.d, W, ou)) b.but = ou; }
   }
   S.recul = W.recul; S.flash = 0.08;
   if (!G.sim) Son.arme(W, G.role !== 'sniper');
 }
 // explosion (bazooka, canon) : tous les coureurs dans le rayon sont éjectés, loin du point d'impact
 const explosions = [];
-function exploser(p, R) {
+// Hélicoptère vs Runner : un missile retire 100, il en faut deux pour éliminer un coureur
+function toucherMissile(r, dir) {
+  if (pjPasTireur() || r.etat !== 'course') return; r.pv = (r.pv === undefined ? HELICO.vie : r.pv) - HELICO.degats;
+  if (r.pv <= 0) return eliminer(r, dir);
+  if (Pj.on) pjEv({ e: 'tm', v: r.glob, n: r.pv, d: [pjA(dir.x), pjA(dir.z)] }); secouerMissile(r, dir.x, dir.z); }
+function secouerMissile(r, dx, dz) {      // touché mais debout : bousculé, sonné un instant, et le « -100 » s'envole
+  if (!r.dist) { const h = Math.hypot(dx, dz) || 1; r.vx += dx / h * 3; r.vz += dz / h * 3; r.vy = 4; r.auSol = false; r.tAir = 1; r.sonne = Math.max(r.sonne, 0.3); }
+  if (G.sim) return; chiffre(r, HELICO.degats, 'missile'); miettes(r.x, r.y + 1.3, r.z, SANG ? 0x8c0606 : 0xff4257, 8);
+  if (r.joueur) { const f = $('flash'); f.classList.remove('vu'); void f.offsetWidth; f.classList.add('vu'); Son.bip(180, 0.1, 'square', 0.1, 90); } else if (G.role === 'sniper') Son.touche(); }
+function exploser(p, R, direct) {
   if (G.phase === 'jeu') for (const r of G.coureurs) {
     if (r.etat !== 'course' || r.chute > 0) continue;
     _c.set(r.x - p.x, r.y + 1 - p.y, r.z - p.z); if (_c.length() > R) continue;
     if (enHelico()) { _a.copy(G.sniper.pos).sub(p).normalize().multiplyScalar(0.35).add(p); _b.set(r.x, r.y + 1, r.z); if (premierBloc(_a, _b) !== null) continue; }      // derrière le mur ou sous le toit d'un abri : le souffle ne passe pas
-    if (_c.lengthSq() < 0.01) _c.set(0, 0, -1); eliminer(r, _c);
+    if (_c.lengthSq() < 0.01) _c.set(0, 0, -1); if (enHelico()) { if (r !== direct) toucherMissile(r, _c); } else eliminer(r, _c);
   }
   if (G.sim) return;
   miettes(p.x, p.y + 0.3, p.z, 0xff8a1f, 12); miettes(p.x, p.y + 0.3, p.z, 0xffe23f, 8); Son.boum(G.role !== 'sniper');
@@ -6762,13 +6776,14 @@ function majUnSniper(S, dt) {
   if (!S.cible || S.cible.etat !== 'course' || S.cible.chute > 0 || S.changeT <= 0 || S.cacheT > 0.7) {
     let mieux = null, score = -1e9;
     for (const r of enCourse) { let pris = 0; if (G.snipers.length > 1) for (const S2 of G.snipers) if (S2 !== S && S2.cible === r) pris = 7;      // les snipers se partagent les cibles
-      const s = (visible(r, S) ? 10 : 0) - pris + (r.prog / G.longueur) * 5 + rnd(0, 4) + (r === S.cible ? 1.5 : 0) + (W.portee && Math.hypot(r.x - S.pos.x, r.z - S.pos.z) < W.portee ? 9 : 0); if (s > score) { score = s; mieux = r; } }
+      const s = (visible(r, S) ? 10 : 0) - pris + (r.prog / G.longueur) * 5 + rnd(0, 4) + (r === S.cible ? 1.5 : 0) + (r.pv ? HELICO.acheve : 0) + (W.portee && Math.hypot(r.x - S.pos.x, r.z - S.pos.z) < W.portee ? 9 : 0); if (s > score) { score = s; mieux = r; } }
     if (mieux !== S.cible) S.tenue = 0;
     S.cible = mieux; S.changeT = rnd(1.4, 2.6); S.cacheT = 0; S.anticipe = rnd(B.anticipation[0], B.anticipation[1]);
   }
   const r = S.cible, dist = Math.hypot(r.x - S.pos.x, r.z - S.pos.z, S.pos.y - r.y - 1.2), vol = dist / W.vitesse;
   _a.set(r.x + r.vx * vol * S.anticipe, r.y + (W.souffle ? 0.3 : 1.2) + r.vyVis * vol * S.anticipe + 0.5 * (W.grav || 0) * vol * vol, r.z + r.vz * vol * S.anticipe);
   const rafale = G.helico && W.id === 'missile'; if (rafale) { if (!S.err) S.err = new THREE.Vector3(); _a.set(r.x, r.y + 1.3, r.z).add(S.err); }      // (il vise le coureur lui-même : le missile tombe un peu avant, donc devant le coureur qui court vers l'hélicoptère. C'est ce réglage qui touche, mesuré)      // pilote robot : son erreur de visée est dans le point qu'il suit, et il tire pile dans l'axe de sa visée, là où est le cercle rouge
+  else if (!W.grav && !W.souffle) { if (!S.err) S.err = new THREE.Vector3(); _a.add(S.err); }      // sniper robot : lui aussi se trompe dans sa visée, puis tire pile là où est son laser (avant, la balle partait à côté du laser)
   S.vise.lerp(_a, 1 - Math.exp(-B.suivi * (rafale ? HELICO.suiviBot : 1) * dt));
   S.dir.copy(S.vise).sub(S.pos).normalize();
   const vu = visible(r, S);
@@ -6776,13 +6791,15 @@ function majUnSniper(S, dt) {
   const gene = (G.gene || 1) * (rafale ? HELICO.erreurBot : 1);      // le pilote robot tire dès qu'il a rechargé, sans attendre de bien voir sa cible, mais à la même cadence que le joueur (le user a refusé un bot qui tire plus vite : « il cheate »)
   if (S.recharge <= 0 && (rafale || S.tenue >= B.tempsVisee * W.viseeRobot * gene) && (W.grav || S.vise.distanceTo(_a) < (W.souffle ? W.souffle * 0.8 : W.auto ? 2.4 : 1.7)) && !(W.portee && dist > W.portee)) {
     _b.copy(W.souffle ? _a : S.vise); _b.x += gauss() * B.erreur * gene * dist; _b.y += gauss() * B.erreur * gene * dist * 0.6; _b.z += gauss() * B.erreur * gene * dist * 0.5;      // (missile : il tire sur le point calculé, pas sur sa visée qui traîne derrière un coureur rapide. Sinon il ne tirait presque jamais)
-    if (rafale) { tirer(S.dir, S); S.err.set(gauss() * B.erreur * gene * dist, 0, gauss() * B.erreur * gene * dist); } else tirer(_b.sub(S.pos), S);
+    if (rafale) { tirer(S.dir, S); S.err.set(gauss() * B.erreur * gene * dist, 0, gauss() * B.erreur * gene * dist); }
+    else if (!W.grav && !W.souffle) { tirer(S.dir, S); const e = B.erreur * B.laser * gene * dist; S.err.set(gauss() * e, gauss() * e * 0.6, gauss() * e * 0.5); }
+    else tirer(_b.sub(S.pos), S);
     S.tenue = B.tempsVisee * W.viseeRobot * gene * (W.auto ? 1 : 0.75); S.anticipe = rnd(B.anticipation[0], B.anticipation[1]);
   }
 }
 
 function majBalles(dt) {
-  if (G.mode !== 'royale' && !G.sim) majEffetsTir(dt);      // le mode classique anime la même grosse explosion
+  if (G.mode !== 'royale' && !G.sim) { majEffetsTir(dt); majChiffres(dt); }      // le mode classique anime la même grosse explosion
   for (const e of explosions) if (e.t > 0) { e.t -= dt; const u = 1 - Math.max(0, e.t) / 0.35; e.m.scale.setScalar(e.R * (0.35 + 0.65 * u)); e.m.material.opacity = 0.85 * (1 - u); if (e.t <= 0) e.m.visible = false; }
   for (const b of G.balles) {
     if (!b.vivante) continue;
@@ -6794,7 +6811,7 @@ function majBalles(dt) {
     if (G.phase === 'jeu') for (const r of G.coureurs) { if (r.etat !== 'course' || r.chute > 0) continue; const t = segCoureur(_a, _b, r); if (t !== null && t < tMin) { tMin = t; quoi = 'coureur'; qui = r; } }
     if (quoi) {
       b.p.lerpVectors(_a, _b, tMin); b.vivante = false; b.m.visible = false;
-      if (W.souffle) { if (qui) eliminer(qui, b.d); exploser(b.p, W.souffle); }
+      if (W.souffle) { if (qui) { if (enHelico()) toucherMissile(qui, b.d); else eliminer(qui, b.d); } exploser(b.p, W.souffle, qui); }
       else if (qui) eliminer(qui, b.d); else { miettes(b.p.x, b.p.y, b.p.z, 0xffffff, W.plombs || W.auto ? 2 : 5); if (!G.sim && !W.auto) Son.bip(160, 0.05, 'square', 0.03); }
     } else {
       b.p.copy(_b); b.dist += b.vel.length() * dt; if (b.dist > 600 || b.p.y < G.yBas - 60) { b.vivante = false; b.m.visible = false; }
@@ -7415,22 +7432,33 @@ function majDecor(dt) {
     if (tireur.g.visible) animer(tireur, o, dt);
   } else poserTireur(Math.atan2(S.dir.x, S.dir.z), -Math.asin(borne(S.dir.y, -1, 1)), S.recul, S.flash > 0, dt);
   if (!G.podium) for (let k = 1; k < G.snipers.length; k++) { const S2 = G.snipers[k]; S2.recul *= Math.exp(-9 * dt); S2.flash -= dt; poserTireur(Math.atan2(S2.dir.x, S2.dir.z), -Math.asin(borne(S2.dir.y, -1, 1)), S2.recul, S2.flash > 0, dt, S2.b, S2.fusil, S2.flamme); }
-  const montre = G.role === 'runner' && G.phase === 'jeu' && S.cible && S.cible.etat === 'course' && !S.coupe && !vue;
-  laser.visible = pointLaser.visible = !!montre && !G.helico;
-  if (cercleVise) { let vu = false;
-    if (montre && G.helico) { const W = S.arme, h = 1 / 45; _a.copy(S.pos).addScaledVector(S.dir, 1.5); _c.copy(S.dir).multiplyScalar(W.vitesse);      // la même chute que le vrai missile, pas à pas, jusqu'au premier sol ou toit touché
-      for (let i = 0; i < 400 && !vu; i++) { _c.y -= (W.grav || 0) * h; _b.copy(_a).addScaledVector(_c, h); const k = premierBloc(_a, _b); if (k !== null) { _a.lerpVectors(_a, _b, k); vu = true; } else { _a.copy(_b); if (_a.y < G.yBas - 12) break; } }
-      if (vu) cercleVise.position.set(_a.x, _a.y + 0.06, _a.z); }
-    cercleVise.visible = vu; if (vu) cercleVise.scale.setScalar(1 + Math.sin(G.t * 9) * 0.06); }
-  let surMoi = false;
-  if (montre && !G.helico) {
-    _a.copy(S.pos).addScaledVector(S.dir, S.pos.distanceTo(S.vise));
-    const k = premierBloc(S.pos, _a); if (k !== null) _a.lerpVectors(S.pos, _a, k);
-    const p = laser.geometry.attributes.position; p.setXYZ(0, S.pos.x, S.pos.y - 0.3, S.pos.z + 1.5); p.setXYZ(1, _a.x, _a.y, _a.z); p.needsUpdate = true;
-    pointLaser.position.copy(_a);
-    const j = G.joueur; surMoi = j && j.etat === 'course' && Math.hypot(_a.x - j.x, _a.z - j.z, _a.y - j.y - 1.2) < 2.2;
+  majVisee(S, vue);
+}
+// où tombera un missile qui part de « p » dans la direction « d » : la même chute que le vrai, pas à pas, jusqu'au premier sol ou toit touché. Le point est rangé dans « ou » (faux : dans le vide).
+function chuteMissile(p, d, W, ou) {
+  const h = 1 / 45; _a.copy(p); _c.copy(d).multiplyScalar(W.vitesse);
+  for (let i = 0; i < 400; i++) { _c.y -= (W.grav || 0) * h; _b.copy(_a).addScaledVector(_c, h); const k = premierBloc(_a, _b); if (k !== null) { ou.lerpVectors(_a, _b, k); return true; } _a.copy(_b); if (_a.y < G.yBas - 12) return false; }
+  return false; }
+// Demande du user (2026-12-31) : on voit TOUJOURS ce que vise le tireur, qu'il soit un robot, un ami, ou moi. Sniper : un laser et son point rouge. Hélicoptère : un petit rond là où le missile va tomber.
+const _v0 = new THREE.Vector3(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
+function majVisee(S, vue) {
+  const moi = !!S.joueur, montre = G.phase === 'jeu' && !S.coupe && (moi || (S.dist ? !!S.but : !!S.cible && S.cible.etat === 'course')), heli = !!G.helico, tg = Math.tan(camera.fov * Math.PI / 360);
+  laser.visible = pointLaser.visible = false; if (cercleVise) cercleVise.visible = false; if (!montre) return;
+  if (heli) {
+    let vu = false; const vol = moi ? null : G.balles.find(b => b.vivante && b.but);      // un missile est en l'air : pour ceux qui courent, le rond reste là où il va tomber
+    if (vol) { _v0.copy(vol.but); vu = true; } else vu = chuteMissile(_v1.copy(S.pos).addScaledVector(S.dir, 1.5), S.dir, S.arme, _v0);
+    if (vu) { cercleVise.visible = true; cercleVise.position.set(_v0.x, _v0.y + 0.06, _v0.z); cercleVise.scale.setScalar(Math.max(1, camera.position.distanceTo(_v0) * tg * 0.036) * (1 + Math.sin(G.t * 9) * 0.06)); }
+    return;
   }
-  const j = G.joueur;
+  // le sniper : tout droit, jusqu'au premier mur ou au premier coureur
+  _v1.copy(S.pos).addScaledVector(S.dir, 1.5); _v0.copy(S.pos).addScaledVector(S.dir, 420); let u = premierBloc(_v1, _v0); if (u === null) u = 1;
+  for (const r of G.coureurs) { if (r.etat !== 'course' || r.chute > 0) continue; const k = segCoureur(_v1, _v0, r); if (k !== null && k < u) u = k; }
+  _v0.lerpVectors(_v1, _v0, u); pointLaser.visible = u < 1; pointLaser.position.copy(_v0); pointLaser.scale.setScalar(Math.max(1, camera.position.distanceTo(_v0) * tg * 0.014 / 0.17));
+  const dedans = moi || vue; if (dedans && S.zoom && S.arme.lunette) return;      // dans la lunette : le point suffit
+  if (dedans) _v1.set(0.2, -0.2, -1).applyQuaternion(camera.quaternion).add(camera.position); else _v1.set(S.pos.x, S.pos.y - 0.3, S.pos.z).addScaledVector(S.dir, 1.5);
+  const P = laser.geometry.attributes.position, l = tg * 2.6 / Math.max(200, innerHeight); _v2.copy(_v0).sub(_v1).normalize();
+  for (let i = 0; i <= N_LASER; i++) { const q = i / N_LASER, x = _v1.x + (_v0.x - _v1.x) * q, y = _v1.y + (_v0.y - _v1.y) * q, z = _v1.z + (_v0.z - _v1.z) * q; _v3.set(camera.position.x - x, camera.position.y - y, camera.position.z - z); const e = Math.max(0.6, _v3.length()) * l; _v3.cross(_v2).normalize().multiplyScalar(e); P.setXYZ(i * 2, x + _v3.x, y + _v3.y, z + _v3.z); P.setXYZ(i * 2 + 1, x - _v3.x, y - _v3.y, z - _v3.z); }
+  P.needsUpdate = true; laser.visible = true;
 }
 
 /* =====================================================================
@@ -8175,6 +8203,7 @@ function pjRecu(m) { const c = pjCle(m.de), g = Pj.noms.findIndex(n => pjCle(n) 
     case 'pl': { const q = Pj.R[m.g], W = m.w < 0 ? GRENADE : ARMES_ROYALE[m.w]; if (!q || !W || q.etat !== 'course' || q.joueur) break; const [x, y, z] = m.d; if (m.w < 0 && Pj.hote && q.grenade > 0) q.grenade--; creerPlomb(q, W, x, y, z, m.l || undefined, !!m.i); q.tVise = 0.45; q.visA = Math.atan2(x, z); q.cmd.ax = x; q.cmd.ay = y; q.cmd.az = z; if (m.w >= 0) { q.recul = Math.min(1.3, 0.45 + W.recul * 0.45); flammeBouche(q, W); if (!q.tSonT || G.t - q.tSonT > 0.05) { q.tSonT = G.t; Son.tirEn(q, W); } } break; }
     case 'cp': { const q = Pj.R[m.g]; if (q && !q.joueur && q.etat === 'course') { q.frT = CONFIG.royale.couteau.duree; q.fdx = m.x; q.fdz = m.z; q.frVus.length = 0; q.g.rotation.y = Math.atan2(m.x, m.z); } break; }
     case 'ct': { const q = Pj.R[m.v]; if (Pj.hote && r && q && q.etat === 'course' && r.etat === 'course') { Pj.appl = false; couteauTouche(r, q, m.x, m.z); } break; }
+    case 'tm': { const q = Pj.R[m.v]; if (q && q.etat === 'course') { q.pv = m.n; secouerMissile(q, m.d[0], m.d[1]); } break; }
     case 'ts': if (G.sniper && G.sniper.dist && G.phase === 'jeu') { const S = G.sniper; tirer(new THREE.Vector3(m.d[0], m.d[1], m.d[2]), S); } break;
     case 'boit': if (Pj.hote && r && r[m.k] > 0) { r.boitT = 0; boire(r, m.k); } break;
     case 'jette': if (Pj.hote && r) { Pj.appl = false; jeterObjet(r, m.k); } break;
