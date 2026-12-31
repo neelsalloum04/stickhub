@@ -1347,6 +1347,7 @@ function lotsRecolte() { return G.sim ? '' : '<span class="fin-or">+' + Recolte.
 const CONFIG = {
   geneSnipers: [1, 1.08, 1.25, 1.42],      // grands formats : chaque sniper robot vise un peu moins vite et un peu moins bien (sinon la course est perdue d'avance), un chiffre par format
   format: -1,             // (essais) force un format de Sniper vs Runner : 0 = 10 contre 1, 1 = 20 contre 2, 2 = 50 contre 5, 3 = 100 contre 10 ; -1 = celui choisi à l'accueil
+  toujoursSniper: true,     // Sniper vs Runner, partie seul : le joueur est le sniper à tous les coups (demande du user) ; entre amis le tirage reste au hasard
   chanceSniper: 0.34,     // chance que ce soit toi le sniper au tirage (1 sur 11 serait le vrai hasard à 11 joueurs)
   cinematique: 6,         // durée du survol de la carte avant le départ
   decompte: 3,
@@ -7687,7 +7688,7 @@ function lancerPartie() {
   if (Sauve.mode === 'royale') { const va = () => { jetonTirage++; G.tirage = false; demarrerRoyale(0); }; if (direct) va(); else rechercherJoueurs(va, nbJoueurs(CONFIG.royale.joueurs), CONFIG.royale.recherche); return; }
   if (!direct && !G.trouve && !Pj.lance) { rechercherJoueurs(() => { G.trouve = true; lancerPartie(); G.trouve = false; }, nbJoueurs(COULEURS.length), RECHERCHE.classique); return; }      // une seule carte : pas de tirage
   const jeton = ++jetonTirage, carte = Pj.on ? Pj.m.ci : Math.floor(Math.random() * CONFIG.cartes.length), royale = Sauve.mode === 'royale';
-  const NPJ = nbJoueurs(COULEURS.length), ns = Pj.on ? pjLoc(Pj.m.ns) : modeHelico() && HELICO.toujoursCoureur ? 1 + Math.floor(Math.random() * (NPJ - 1)) : modeHelico() && HELICO.toujoursPilote || Math.random() < (sansCombler() ? 1 / NPJ : CONFIG.chanceSniper) ? 0 : 1 + Math.floor(Math.random() * (NPJ - 1));      // (Hélicoptère vs Runner : pour l'instant le joueur est coureur à tous les coups, demande du user)
+  const NPJ = nbJoueurs(COULEURS.length), ns = Pj.on ? pjLoc(Pj.m.ns) : modeHelico() && HELICO.toujoursCoureur ? 1 + Math.floor(Math.random() * (NPJ - 1)) : modeHelico() && HELICO.toujoursPilote || !modeHelico() && CONFIG.toujoursSniper || Math.random() < (sansCombler() ? 1 / NPJ : CONFIG.chanceSniper) ? 0 : 1 + Math.floor(Math.random() * (NPJ - 1));      // (Hélicoptère vs Runner : pour l'instant le joueur est coureur à tous les coups, demande du user)
   retourMenu(); jetonTirage = jeton; G.tirage = true; G.couleurSniper = COULEURS[ns][1]; majEcrans();
   const apres = (ms, f) => setTimeout(() => { if (jeton === jetonTirage) f(); }, ms);
   if (modeHelico()) {      // Hélicoptère vs Runner : une seule piste et une seule arme, on ne tire au sort que le pilote
