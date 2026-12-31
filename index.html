@@ -3139,7 +3139,7 @@ function animer(b, o, dt) {
   let nx = T[3] + ux * OS.dos, ny = T[4] + uy * OS.dos + resp, nz = T[5] + uz * OS.dos; const lc = Math.hypot(nx - T[3], ny - T[4], nz - T[5]); nx = T[3] + (nx - T[3]) / lc * OS.dos; ny = T[4] + (ny - T[4]) / lc * OS.dos; nz = T[5] + (nz - T[5]) / lc * OS.dos;
   T[6] = nx; T[7] = ny; T[8] = nz; majMembre(b.torse);
   const pitch = o.regP || 0;
-  b.tete.position.set(nx + ux * OS.cou, ny + uy * OS.cou, nz + uz * OS.cou);
+  b.tete.position.set(nx + ux * OS.cou, ny + uy * OS.cou, nz + uz * OS.cou); if (b.moignon) b.moignon.position.set(nx + ux * 0.02, ny + uy * 0.02, nz + uz * 0.02);      /* le cou coupé du sniper : la coupe rouge suit le corps */
   if (b.dos) {      // la tenue : ce qui est porté dans le dos suit la poitrine ; la cape se soulève avec la vitesse, les pans du bandeau flottent, le voyant clignote
     b.dos.position.set(T[3], T[4], T[5]); b.dos.rotation.set(Math.asin(borne(uz, -1, 1)), 0, -Math.asin(borne(ux, -1, 1)));
     const v = Math.min(1, (o.vit || 0) / 6); if (b.jupe) b.jupe.position.set(T[0], T[1], T[2]);
@@ -6508,7 +6508,7 @@ function majDecap(r, dt) {
   une('glisse', t >= K.glisse, () => {
     const T = tireur.tete, m = T.clone(); T.getWorldPosition(m.position); T.getWorldQuaternion(m.quaternion); m.scale.setScalar(ech * T.scale.y); monde.add(m); D.tete = m; T.visible = false; D.h0 = m.position.clone(); D.q0 = m.quaternion.clone();
     const rT = T.geometry ? (T.geometry.boundingSphere || (T.geometry.computeBoundingSphere(), T.geometry.boundingSphere)).radius : 0.26; D.rT = rT * m.scale.x;
-    const mg = new THREE.Mesh(geoBoule, mat(GORE.rouge[2])); mg.scale.set(0.13, 0.05, 0.13); mg.position.copy(T.position); mg.position.y -= 0.25; T.parent.add(mg); D.moignon = mg;
+    const mg = new THREE.Mesh(geoBoule, mat(GORE.rouge[2])); mg.scale.set(0.13, 0.05, 0.13); mg.position.copy(T.position); mg.position.y -= 0.25; T.parent.add(mg); D.moignon = mg; tireur.moignon = mg;
     const m2 = new THREE.Mesh(geoBoule, mat(GORE.rouge[2])); m2.scale.set(rT * 0.55, rT * 0.2, rT * 0.55); m2.position.y = -rT * 0.88; m.add(m2);      // la coupe, rouge, dessous
     Son.bruit(0.05, 0.5); Son.bip(180, 0.9, 'sine', 0.07, 90);
   });
@@ -6532,9 +6532,9 @@ function majDecap(r, dt) {
     D.tG -= dt; if (D.tG <= 0 && Math.hypot(v.x, v.z) > 0.25) { D.tG = 0.08; jetSang(_dv.set(M.position.x, M.position.y - D.rT * 0.7, M.position.z), 0, 0, 0, 1, 0, 0.25); }      // la tête qui roule laisse des gouttes sous elle
     une('flaqueT', Math.hypot(v.x, v.z) < 0.2 && v.y === 0, () => flaqueSang(M.position.x, A.y, M.position.z, 0.6));
     // le corps sans tête : le cou crache une fontaine, il tombe à genoux, puis bascule en avant et ne bouge plus
-    const kg = lisse((t - K.genoux) / 0.5), kb = lisse((t - K.bascule) / 0.55); D.genou = kg; D.pli = 0.3 * kb;
+    const kg = lisse((t - K.genoux) / 0.5), kb = lisse((t - K.bascule) / 0.55); D.genou = kg * (1 - kb); D.pli = 0;      /* il tombe à genoux, puis s'étale à plat ventre de tout son long, jambes tendues : on voit bien le corps par terre (demande du user) */
     une('genoux', t >= K.genoux + 0.4, () => { Son.bruit(0.14, 0.25); Son.bip(78, 0.14, 'sine', 0.3, 48); G.secoue = 0.12; });
-    tireur.g.position.set(sx, A.y + 0.14 * kb, sz); tireur.g.rotation.set(kb * 1.25 + (kb >= 1 ? 0 : Math.sin(t * 5) * 0.03 * kg), Math.atan2(-ux, -uz), Math.sin(t * 3.3) * 0.06 * (1 - kb) * Math.min(1, (t - K.tombe) * 2));
+    tireur.g.position.set(sx + ux * 0.35 * kb, A.y + 0.1 * kb, sz + uz * 0.35 * kb); tireur.g.rotation.set(kb * 1.5 + (kb >= 1 ? 0 : Math.sin(t * 5) * 0.03 * kg), Math.atan2(-ux, -uz), Math.sin(t * 3.3) * 0.06 * (1 - kb) * Math.min(1, (t - K.tombe) * 2));
     une('flaque', kb >= 1, () => { D.moignon.getWorldPosition(_dn); flaqueSang(_dn.x, A.y, _dn.z, 1.7); Son.bruit(0.18, 0.3); Son.bip(70, 0.2, 'sine', 0.38, 40); G.secoue = 0.2; });
     if (t < K.danse) r.main = _dm.set(r.x + cx * 0.28, A.y + 0.8, r.z + cz * 0.28);
   }
