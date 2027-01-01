@@ -7440,6 +7440,7 @@ function majDecor(dt) {
     if (tireur.g.visible) animer(tireur, o, dt);
   } else poserTireur(Math.atan2(S.dir.x, S.dir.z), -Math.asin(borne(S.dir.y, -1, 1)), S.recul, S.flash > 0, dt);
   if (!G.podium) for (let k = 1; k < G.snipers.length; k++) { const S2 = G.snipers[k]; S2.recul *= Math.exp(-9 * dt); S2.flash -= dt; poserTireur(Math.atan2(S2.dir.x, S2.dir.z), -Math.asin(borne(S2.dir.y, -1, 1)), S2.recul, S2.flash > 0, dt, S2.b, S2.fusil, S2.flamme); }
+  if (vue !== majVisee.vue) { majVisee.vue = vue; majLunette(); }      /* on quitte les yeux du sniper (il gagne, la manche finit) : sa lunette et son viseur s'enlèvent tout de suite */
   majVisee(S, vue);
 }
 // où tombera un missile qui part de « p » dans la direction « d » : la même chute que le vrai, pas à pas, jusqu'au premier sol ou toit touché. Le point est rangé dans « ou » (faux : dans le vide).
@@ -10288,7 +10289,7 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
-<script>(function () { var V = '148730f2cc', t0 = 0;
+<script>(function () { var V = '76b97d7722', t0 = 0;
   function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
   function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
     fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
