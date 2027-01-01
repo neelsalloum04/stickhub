@@ -3425,7 +3425,7 @@ function arche(th, p, fx, fz, y, W, txt, fond) {
    (un mur et un toit) : dessous, on ne risque rien. Le premier coureur qui atteint le bouton au bout de la piste appuie dessus : l'hélicoptère explose, il gagne.
    L'hélicoptère gagne s'il touche tout le monde avant.
    ===================================================================== */
-const HELICO = { vie: 200, degats: 100, acheve: 7, /* le pilote robot cherche d'abord à finir un coureur déjà touché */ /* un coureur : 200 de vie, un missile en retire 100, il en faut donc deux (demande du user, 2026-12-31) */ toujoursPilote: false, toujoursCoureur: true, erreurBot: 0.3, suiviBot: 8, allure: 1.25, cine: 8.2, gene: 0.45, duree: 120, avance: 42, hauteur: 27, hauteurFin: 17, recul: 14, gain: 50 };      // avance : mètres devant le coureur de tête ; recul : mètres derrière le bouton, à la fin ; erreurBot : le pilote robot tire dès que son missile est rechargé (même cadence que le joueur, jamais plus vite), en échange il vise un peu moins juste
+const HELICO = { vie: 200, degats: 100, acheve: 7, /* le pilote robot cherche d'abord à finir un coureur déjà touché */ /* un coureur : 200 de vie, un missile en retire 100, il en faut donc deux (demande du user, 2026-12-31) */ toujoursPilote: true, toujoursCoureur: false, erreurBot: 0.3, suiviBot: 8, allure: 1.25, cine: 8.2, gene: 0.45, duree: 120, avance: 42, hauteur: 27, hauteurFin: 17, recul: 14, gain: 50 };      // avance : mètres devant le coureur de tête ; recul : mètres derrière le bouton, à la fin ; erreurBot : le pilote robot tire dès que son missile est rechargé (même cadence que le joueur, jamais plus vite), en échange il vise un peu moins juste
 const CARTE_HELI = 99, CARTE_HELICO = { nom: 'La Piste', theme: 'base', musique: 'canyon', largeur: 10, helico: true, special: 'Ligne droite et abris anti-missiles', parcours: [
   ['plat', 12], ['plat', 26, { abris: 2 }], ['plat', 22, { abris: 1 }], ['plat', 26, { abris: 2 }], ['plat', 20, { abris: 1 }], ['plat', 26, { abris: 2 }],
   ['plat', 22, { abris: 1 }], ['plat', 26, { abris: 2 }], ['plat', 20, { abris: 1 }], ['plat', 24, { abris: 2 }], ['fin']] };
@@ -10289,7 +10289,7 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
-<script>(function () { var V = '76b97d7722', t0 = 0;
+<script>(function () { var V = 'ec80a6ac0e', t0 = 0;
   function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
   function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
     fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
