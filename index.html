@@ -816,7 +816,8 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 #manette u{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff;border:4px solid var(--encre)}
 #b-feu{right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:112px;height:112px;background:var(--danger);color:#fff;font-size:26px}
 #b-feu.vide{filter:grayscale(.8);opacity:.7}
-#b-zoom{right:calc(max(16px,env(safe-area-inset-right)) + 122px);bottom:max(18px,env(safe-area-inset-bottom));width:86px;height:86px;background:#fff;font-size:15px;padding:4px}
+#b-zoom{right:calc(max(16px,env(safe-area-inset-right)) + 122px);bottom:max(18px,env(safe-area-inset-bottom));width:86px;height:86px;background:#fff;font-size:30px;padding:4px}
+#b-feu svg{width:86%;height:86%}
 #charge{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 124px);width:112px;height:14px;border:3px solid var(--encre);border-radius:8px;background:#fff;overflow:hidden}
 #charge u{display:block;height:100%;background:var(--danger);width:100%}
 #score{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font:400 20px var(--titre);background:var(--papier);border:3px solid var(--encre);border-radius:12px;padding:3px 10px}
@@ -1097,8 +1098,8 @@ addEventListener('load', function () { setTimeout(chargeFin, 9000); });      // 
   <div id="jeu-sniper" class="cache">
     <div id="score">0 éjecté sur 10</div>
     <div id="charge"><u></u></div>
-    <button class="rond" id="b-zoom">Lunette</button>
-    <button class="rond" id="b-feu">Feu</button>
+    <button class="rond" id="b-zoom">x1</button>
+    <button class="rond" id="b-feu"></button>
   </div>
   <button class="btn cache" id="b-rea"></button>
   <div id="b5" class="cache"><div id="b5-score"><span class="b5-v" id="b5-vn"></span><b id="b5-nous">0</b><span id="b5-temps">1:40</span><b id="b5-eux">0</b><span class="b5-v" id="b5-ve"></span></div><div id="b5-role"></div></div>
@@ -1372,7 +1373,7 @@ const CONFIG = {
   },
   robotSniper: {
     suivi: 7.0,            // vitesse à laquelle sa visée rattrape la cible
-    tempsVisee: 0.34,      // temps sur la cible avant de tirer (court : il tire souvent, comme un joueur)
+    tempsVisee: 0.1,       // temps sur la cible avant de tirer (court : il tire souvent, comme un joueur)
     laser: 0.32,           // part de cette imprécision quand il tire pile sur son laser (réglé pour toucher autant qu'avant)
     erreur: 0.06,          // imprécision (en radians) : il tire beaucoup, mais il rate aussi, comme un joueur         // imprécision (en radians)
     anticipation: [0.55, 1.05]
@@ -6771,13 +6772,13 @@ function majUnSniper(S, dt) {
   S.recharge -= dt; if (S.dist) { pjSniper(S, dt); return; }
   if (S.joueur) { if (gachette && S.arme.auto && S.recharge <= 0) feu(); return; }   // sa visée est calculée à chaque image par viseeJoueur
   const enCourse = G.coureurs.filter(r => r.etat === 'course' && r.chute <= 0);
-  if (!enCourse.length) { S.cible = null; return; }
+  if (!enCourse.length) { S.cible = null; if (S.zoom) { S.zoom = 0; if (vueSniper()) majLunette(); } return; }
   S.changeT -= dt;
   if (!S.cible || S.cible.etat !== 'course' || S.cible.chute > 0 || S.changeT <= 0 || S.cacheT > 0.7) {
     let mieux = null, score = -1e9;
     for (const r of enCourse) { let pris = 0; if (G.snipers.length > 1) for (const S2 of G.snipers) if (S2 !== S && S2.cible === r) pris = 7;      // les snipers se partagent les cibles
       const s = (visible(r, S) ? 10 : 0) - pris + (r.prog / G.longueur) * 5 + rnd(0, 4) + (r === S.cible ? 1.5 : 0) + (r.pv ? HELICO.acheve : 0) + (W.portee && Math.hypot(r.x - S.pos.x, r.z - S.pos.z) < W.portee ? 9 : 0); if (s > score) { score = s; mieux = r; } }
-    if (mieux !== S.cible) S.tenue = 0;
+    if (mieux !== S.cible) { S.tenue = 0; S.dezoom = S.cible ? 0.45 : 0.8; }      /* il change de cible : il sort de sa lunette un instant pour la chercher, comme un joueur */
     S.cible = mieux; S.changeT = rnd(1.4, 2.6); S.cacheT = 0; S.anticipe = rnd(B.anticipation[0], B.anticipation[1]);
   }
   const r = S.cible, dist = Math.hypot(r.x - S.pos.x, r.z - S.pos.z, S.pos.y - r.y - 1.2), vol = dist / W.vitesse;
@@ -6787,9 +6788,10 @@ function majUnSniper(S, dt) {
   S.vise.lerp(_a, 1 - Math.exp(-B.suivi * (rafale ? HELICO.suiviBot : 1) * dt));
   S.dir.copy(S.vise).sub(S.pos).normalize();
   const vu = visible(r, S);
+  S.dezoom = Math.max(0, (S.dezoom || 0) - dt); { const zv = !W.lunette || S.dezoom > 0 ? 0 : dist > 75 ? 2 : 1; if (zv !== (S.zoom || 0)) { S.zoom = zv; if (vueSniper()) majLunette(); } }      /* robot sniper : il vise dans sa lunette (x2, x3 de loin), on le voit quand on regarde par ses yeux */
   if (vu) { S.tenue += dt; S.cacheT = 0; } else { S.tenue = 0; S.cacheT += dt; }
   const gene = (G.gene || 1) * (rafale ? HELICO.erreurBot : 1);      // le pilote robot tire dès qu'il a rechargé, sans attendre de bien voir sa cible, mais à la même cadence que le joueur (le user a refusé un bot qui tire plus vite : « il cheate »)
-  if (S.recharge <= 0 && (rafale || S.tenue >= B.tempsVisee * W.viseeRobot * gene) && (W.grav || S.vise.distanceTo(_a) < (W.souffle ? W.souffle * 0.8 : W.auto ? 2.4 : 1.7)) && !(W.portee && dist > W.portee)) {
+  if (S.recharge <= 0 && (rafale || S.tenue >= B.tempsVisee * W.viseeRobot * gene) && (W.grav || S.vise.distanceTo(_a) < (W.souffle ? W.souffle * 0.8 : W.auto ? 2.4 : 2.6)) && !(W.portee && dist > W.portee)) {
     _b.copy(W.souffle ? _a : S.vise); _b.x += gauss() * B.erreur * gene * dist; _b.y += gauss() * B.erreur * gene * dist * 0.6; _b.z += gauss() * B.erreur * gene * dist * 0.5;      // (missile : il tire sur le point calculé, pas sur sa visée qui traîne derrière un coureur rapide. Sinon il ne tirait presque jamais)
     if (rafale) { tirer(S.dir, S); S.err.set(gauss() * B.erreur * gene * dist, 0, gauss() * B.erreur * gene * dist); }
     else if (!W.grav && !W.souffle) { tirer(S.dir, S); const e = B.erreur * B.laser * gene * dist; S.err.set(gauss() * e, gauss() * e * 0.6, gauss() * e * 0.5); }
@@ -7307,7 +7309,7 @@ function majCamera(dt) {
     return;
   } else if (vueSniper()) {
     // spectateur dans les yeux du sniper : on voit ce qu'il vise, fusil en main
-    champ += (CONFIG.sniper.champ - champ) * Math.min(1, dt * 14); camera.fov = champ; camera.near = champ < 30 ? 2 : 0.1; camera.updateProjectionMatrix();
+    champ += ((S.zoom && !enHelico() ? S.arme.champs[S.zoom - 1] : CONFIG.sniper.champ) - champ) * Math.min(1, dt * 14); camera.fov = champ; camera.near = champ < 30 ? 2 : 0.1; camera.updateProjectionMatrix();      /* il zoome dans sa lunette comme un joueur : on le voit viser */
     camera.position.copy(S.pos); regard.copy(S.pos).add(S.dir); if (enHelico()) { camera.position.addScaledVector(S.dir, -10); camera.position.y += 4.5; regard.copy(S.pos).addScaledVector(S.dir, 30); } camera.lookAt(regard); camSaute = false;
     cadrerOmbre(Z.cx, 0, Z.cz, Z.ray + 12);
     return;
@@ -7416,7 +7418,7 @@ function majDecor(dt) {
     return;
   }
   const S = G.sniper; arme.scale.setScalar(1);
-  const vue = !!S && vueSniper(), enMain = !!S && ((G.role === 'sniper' && (G.phase === 'decompte' || G.phase === 'jeu') && !(S.zoom && S.arme.lunette)) || vue) && !S.coupe;
+  const vue = !!S && vueSniper(), enMain = !!S && ((G.role === 'sniper' && (G.phase === 'decompte' || G.phase === 'jeu')) || vue) && !(S.zoom && S.arme.lunette && !(vue && enHelico())) && !S.coupe;
   if (S && G.role === 'runner' && !S.coupe && !G.podium && tireur) tireur.g.visible = !vue;
   arme.visible = enMain && !enHelico();
   if (!S || G.phase === 'menu') return;
@@ -7510,12 +7512,18 @@ function majEcrans() {
   if (G.phase === 'menu' && (Butin.pieces || Butin.xp) && !Butin.joue && !G.sim && !G.auto) montrerButin();
   majLunette();
 }
+/* le bouton de tir est une image, sans mot (demande du user) : un fusil qui tire, ou une roquette pour l'hélicoptère */
+const ICONE_FEU = {
+  fusil: '<svg viewBox="0 0 64 44"><g stroke="#1b2235" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M49 14l6-8 1 8 7-3-5 7 5 6-7-2-1 7-5-7z" fill="#ffd23f"/><path d="M3 22l13-5h32v7H28l-3 5h-6l1-5h-6l-8 9H2z" fill="#fff"/><path d="M21 15v-4h17v4" fill="#fff"/><path d="M27 24l-2 11h6l2-11" fill="#fff"/></g></svg>',
+  roquette: '<svg viewBox="0 0 64 64"><g stroke="#1b2235" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M17 40L5 59l19-12c-5 1-8-2-7-7z" fill="#ffd23f"/><path d="M14 32l6-12 10 2M32 50l12-6-2-10" fill="#ff8a1f"/><path d="M18 46c-3-14 8-32 40-40-8 32-26 43-40 40z" fill="#fff"/><circle cx="41" cy="23" r="5.5" fill="#6cc7ff"/></g></svg>'
+};
+function iconeFeu() { const b = $('b-feu'), q = enHelico() ? 'roquette' : 'fusil'; if (b.dataset.ic !== q) { b.dataset.ic = q; b.innerHTML = ICONE_FEU[q]; } }
 function majLunette() {
-  const sn = G.role === 'sniper' && (G.phase === 'decompte' || G.phase === 'jeu') && G.sniper && !G.sniper.coupe, z = sn ? G.sniper.zoom : 0;
-  const lun = sn && z && G.sniper.arme.lunette;
+  const moi = G.role === 'sniper' && (G.phase === 'decompte' || G.phase === 'jeu') && G.sniper && !G.sniper.coupe, vue = vueSniper(), sn = moi || vue, z = sn ? G.sniper.zoom || 0 : 0;
+  const lun = sn && z && G.sniper.arme.lunette && !(vue && enHelico());
   $('lunette').classList.toggle('cache', !lun);
-  $('croix').classList.toggle('cache', !((sn && !lun) || vueSniper() || fpRoyale()));
-  $('b-zoom').textContent = !sn ? 'Lunette' : !G.sniper.arme.lunette ? (z ? 'Ne plus viser' : 'Viser') : z === 1 ? 'Lunette x2' : z === 2 ? 'Sans lunette' : 'Lunette';
+  $('croix').classList.toggle('cache', !((sn && z && !lun) || fpRoyale()));      /* demande du user : sans zoom (x1), pas de viseur du tout */
+  $('b-zoom').textContent = 'x' + ((moi ? z : 0) + 1);      /* le zoom en cours : x1 (sans zoom), x2, x3 */
 }
 // la petite carte du Battle Royale : l'île, le cercle de la tempête, les coffres encore fermés, et toi
 const BAT_PAS = CONFIG.royale.batiments.bloc;
@@ -7583,7 +7591,7 @@ function majHud() {
   else { const t = Math.max(0, Math.ceil(G.temps)); $('temps').textContent = t; $('temps').classList.toggle('vite', t <= 10); }
   if (G.role === 'runner' && G.joueur) $('souffle').firstElementChild.style.width = (G.joueur.souffle * 100) + '%';
   else if (G.sniper) {
-    const k = 1 - borne(G.sniper.recharge / G.sniper.rechMax, 0, 1), txt = G.sniper.arme.chargeur > 1 ? String(G.sniper.munitions) : 'Feu'; if ($('b-feu').textContent !== txt) $('b-feu').textContent = txt;
+    const k = 1 - borne(G.sniper.recharge / G.sniper.rechMax, 0, 1), plus = G.sniper.arme.chargeur > 1; if (plus) { const txt = String(G.sniper.munitions); if ($('b-feu').textContent !== txt) { $('b-feu').textContent = txt; $('b-feu').dataset.ic = ''; } } else iconeFeu();
     $('charge').firstElementChild.style.width = (k * 100) + '%';
     $('b-feu').classList.toggle('vide', k < 1 && G.sniper.rechMax > 0.3);
   }
@@ -8115,7 +8123,7 @@ const pjFlags = r => (r.auSol ? 1 : 0) | (r.plonge ? 2 : 0) | (r.grimpe ? 4 : 0)
 const pjA = x => Math.round(x * 50) / 50;
 function pjEnvoiMoi() { const j = G.joueur, S = G.sniper, m = { e: 'h', g: Pj.moi };
   if (j && j.etat === 'course') m.v = [pjA(j.x), pjA(j.y), pjA(j.z), pjA(G.mode === 'royale' && G.vue ? G.vue.lacet + Math.PI : j.g.rotation.y), pjFlags(j), Math.max(0, PJ_ARMES.indexOf(j.arme)), j.iArme === undefined ? -1 : j.iArme, Math.round(j.prog * 10) / 10, j.ia.n];
-  else if (S && S.joueur) m.s = [S.dir.x, S.dir.y, S.dir.z].map(x => Math.round(x * 1000) / 1000);
+  else if (S && S.joueur) { m.s = [S.dir.x, S.dir.y, S.dir.z].map(x => Math.round(x * 1000) / 1000); m.s.push(S.zoom || 0); }
   pjFlux(m, 'h'); }
 function pjPhoto() { const c = [], m = [], roy = G.mode === 'royale', T = G.tempete, P = G.plateau, S = G.sniper;
   for (const r of G.coureurs) { if (r.etat === 'mort') { m.push(r.glob); continue; } c.push(r.glob, pjA(r.x), pjA(r.y), pjA(r.z), pjA(r.g.rotation.y), pjFlags(r), Math.max(0, PJ_ARMES.indexOf(r.arme === undefined ? null : r.arme)), roy ? Math.ceil(r.vie) : Math.round(r.prog * 10) / 10, roy ? Math.ceil(r.bouclier) : r.ia.n); }
@@ -8130,7 +8138,7 @@ function pjPlace(r, de, T, v, vieux) { const F = r.file; if (r.pjDe !== de) { F.
 function pjEquipe(r, ia) { const W = PJ_ARMES[ia] || null; if ((r.arme || null) !== W) equiper(r, W, 0); }
 // l'état d'un autre joueur, reçu directement de son téléphone
 function pjRecuMoi(m) { const g = Pj.noms.findIndex(n => pjCle(n) === pjCle(m.de)); if (g < 0 || g !== m.g) return; const h = pjHeure(m.de, m.T);
-  if (m.s && G.sniper && G.sniper.dist) { G.sniper.but = m.s; return; } const r = Pj.R[g]; if (!m.v || !r || r.joueur || r.etat !== 'course') return;
+  if (m.s && G.sniper && G.sniper.dist) { G.sniper.but = m.s; const zv = m.s[3] || 0; if (zv !== (G.sniper.zoom || 0)) { G.sniper.zoom = zv; if (vueSniper()) majLunette(); } return; } const r = Pj.R[g]; if (!m.v || !r || r.joueur || r.etat !== 'course') return;
   if (!r.dist && Pj.hote) r.dist = true; r.tDirect = pjT(); pjPlace(r, m.de, m.T, m.v, h); r.prog = m.v[7]; r.ia.n = m.v[8]; if (G.mode === 'royale') { pjEquipe(r, m.v[5]); r.iArme = m.v[6]; r.gMain = r.arme === GRENADE_MAIN || r.arme === REPULSE_MAIN; } }
 // la photo de l'hôte
 function pjRecuPhoto(m) { const f = m.f, h = pjHeure(m.de, m.T), roy = G.mode === 'royale', vient = Pj.attend; Pj.attend = false;
@@ -10280,7 +10288,7 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
-<script>(function () { var V = 'a331141a2c', t0 = 0;
+<script>(function () { var V = '148730f2cc', t0 = 0;
   function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
   function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
     fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
