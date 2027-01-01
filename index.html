@@ -3425,7 +3425,7 @@ function arche(th, p, fx, fz, y, W, txt, fond) {
    (un mur et un toit) : dessous, on ne risque rien. Le premier coureur qui atteint le bouton au bout de la piste appuie dessus : l'hélicoptère explose, il gagne.
    L'hélicoptère gagne s'il touche tout le monde avant.
    ===================================================================== */
-const HELICO = { vie: 200, degats: 100, acheve: 7, /* le pilote robot cherche d'abord à finir un coureur déjà touché */ /* un coureur : 200 de vie, un missile en retire 100, il en faut donc deux (demande du user, 2026-12-31) */ toujoursPilote: true, toujoursCoureur: false, erreurBot: 0.3, suiviBot: 8, allure: 1.25, cine: 8.2, gene: 0.45, duree: 120, avance: 42, hauteur: 27, hauteurFin: 17, recul: 14, gain: 50 };      // avance : mètres devant le coureur de tête ; recul : mètres derrière le bouton, à la fin ; erreurBot : le pilote robot tire dès que son missile est rechargé (même cadence que le joueur, jamais plus vite), en échange il vise un peu moins juste
+const HELICO = { vie: 100, degats: 100, /* demande du user (2027-01-01) : plus de deux vies, un missile suffit ; en échange le missile met environ 3 secondes à arriver */ acheve: 7, /* le pilote robot cherche d'abord à finir un coureur déjà touché */ /* un coureur : 200 de vie, un missile en retire 100, il en faut donc deux (demande du user, 2026-12-31) */ toujoursPilote: true, toujoursCoureur: false, erreurBot: 0.3, avanceBot: 0.45, suiviBot: 8, allure: 1.25, cine: 8.2, gene: 0.45, duree: 120, avance: 42, hauteur: 27, hauteurFin: 17, recul: 14, gain: 50 };      // avance : mètres devant le coureur de tête ; recul : mètres derrière le bouton, à la fin ; erreurBot : le pilote robot tire dès que son missile est rechargé (même cadence que le joueur, jamais plus vite), en échange il vise un peu moins juste
 const CARTE_HELI = 99, CARTE_HELICO = { nom: 'La Piste', theme: 'base', musique: 'canyon', largeur: 10, helico: true, special: 'Ligne droite et abris anti-missiles', parcours: [
   ['plat', 12], ['plat', 26, { abris: 2 }], ['plat', 22, { abris: 1 }], ['plat', 26, { abris: 2 }], ['plat', 20, { abris: 1 }], ['plat', 26, { abris: 2 }],
   ['plat', 22, { abris: 1 }], ['plat', 26, { abris: 2 }], ['plat', 20, { abris: 1 }], ['plat', 24, { abris: 2 }], ['fin']] };
@@ -3465,7 +3465,7 @@ function vignetteHeli(i) { const ci = HELI_IDS[i]; if (IMAGES[ci]) return '<div 
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 92"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + h + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs><rect width="132" height="92" fill="url(#g)"/><g fill="#fff" opacity=".85"><ellipse cx="24" cy="22" rx="14" ry="5"/><ellipse cx="108" cy="34" rx="12" ry="4"/></g><path d="M36 92 L60 30 L72 30 L96 92 Z" fill="#596275" stroke="' + bord + '" stroke-width="3" stroke-linejoin="round"/>' + ab + '<g stroke="#1b2235" stroke-width="2" transform="translate(4 14)"><ellipse cx="94" cy="16" rx="11" ry="6" fill="#4a5a7a"/><rect x="74" y="14" width="12" height="3" fill="#4a5a7a"/><rect x="80" y="7" width="30" height="2.4" rx="1.2" fill="#23252e"/></g></svg>';
   return '<div class="case carte"><img alt="" src="data:image/svg+xml,' + encodeURIComponent(svg) + '"><b>' + c.nom + '</b></div>'; }
 const carteHeliHasard = () => HELI_IDS[Math.floor(Math.random() * HELI_IDS.length)];
-const MISSILE = { id: 'missile', nom: 'Missiles', cadence: 2.0, chargeur: 1, rechargement: 2.0, vitesse: 30, grav: 7, dispersion: 0, champs: [24], lunette: false, viseeRobot: 1.15, son: 'pouf', balle: [0.34, 1.5, 0xff4257], bouche: -1.2, recul: 1.3, souffle: 3.0, fumee: true };
+const MISSILE = { id: 'missile', nom: 'Missiles', cadence: 2.0, chargeur: 1, rechargement: 2.0, vitesse: 11.5, grav: 1.03, /* même courbe qu'avant (vitesse 30, grav 7) mais 2,6 fois plus lente : environ 3 s de vol, il faut tirer là où le coureur SERA */ dispersion: 0, champs: [24], lunette: false, viseeRobot: 1.15, son: 'pouf', balle: [0.34, 1.5, 0xff4257], bouche: -1.2, recul: 1.3, souffle: 3.0, fumee: true };
 const He = { g: null, p: new THREE.Vector3(0, 15, -34), mort: false, t: 0, bouton: null, neuf: true, anim: [], debris: [], plan: -1, capC: 0, piq: 0 };
 const modeHelico = () => Sauve.mode === 'helico';
 function enHelico() { return !!G.helico && G.mode === 'sniper'; }
@@ -6590,7 +6590,6 @@ function tomber(r) {
 function eliminer(r, dir) {
   if (pjPasTireur()) return;      // partie commune : un seul téléphone annonce chaque élimination
   if (G.mode !== 'royale' && G.role === 'sniper' && !G.auto) recolter(GAINS.kill);      // sniper ou pilote : chaque coureur touché
-  if (enHelico() && !G.sim) chiffre(r, HELICO.degats, 'missile');
   if (r.joueur) r.g.visible = true;
   r.etat = 'mort'; r.tMort = 0; G.touches++; r.rang = G.coureurs.filter(c => c.etat === 'course').length + 1; filKill(r); pjMort(r, dir);
   // projeté dans le sens de la balle, un peu vers le haut et de côté : il décolle, sans exagérer
@@ -6783,7 +6782,7 @@ function majUnSniper(S, dt) {
   }
   const r = S.cible, dist = Math.hypot(r.x - S.pos.x, r.z - S.pos.z, S.pos.y - r.y - 1.2), vol = dist / W.vitesse;
   _a.set(r.x + r.vx * vol * S.anticipe, r.y + (W.souffle ? 0.3 : 1.2) + r.vyVis * vol * S.anticipe + 0.5 * (W.grav || 0) * vol * vol, r.z + r.vz * vol * S.anticipe);
-  const rafale = G.helico && W.id === 'missile'; if (rafale) { if (!S.err) S.err = new THREE.Vector3(); _a.set(r.x, r.y + 1.3, r.z).add(S.err); }      // (il vise le coureur lui-même : le missile tombe un peu avant, donc devant le coureur qui court vers l'hélicoptère. C'est ce réglage qui touche, mesuré)      // pilote robot : son erreur de visée est dans le point qu'il suit, et il tire pile dans l'axe de sa visée, là où est le cercle rouge
+  const rafale = G.helico && W.id === 'missile'; if (rafale) { if (!S.err) S.err = new THREE.Vector3(); const av = dist / W.vitesse * HELICO.avanceBot; _a.set(r.x + r.vx * av, r.y + 1.3, r.z + r.vz * av).add(S.err); }      /* missile lent : le pilote robot tire en avance, là où le coureur sera */      // (il vise le coureur lui-même : le missile tombe un peu avant, donc devant le coureur qui court vers l'hélicoptère. C'est ce réglage qui touche, mesuré)      // pilote robot : son erreur de visée est dans le point qu'il suit, et il tire pile dans l'axe de sa visée, là où est le cercle rouge
   else if (!W.grav && !W.souffle) { if (!S.err) S.err = new THREE.Vector3(); _a.add(S.err); }      // sniper robot : lui aussi se trompe dans sa visée, puis tire pile là où est son laser (avant, la balle partait à côté du laser)
   S.vise.lerp(_a, 1 - Math.exp(-B.suivi * (rafale ? HELICO.suiviBot : 1) * dt));
   S.dir.copy(S.vise).sub(S.pos).normalize();
@@ -10289,7 +10288,7 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
-<script>(function () { var V = 'ec80a6ac0e', t0 = 0;
+<script>(function () { var V = '2a43c2416d', t0 = 0;
   function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
   function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
     fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
