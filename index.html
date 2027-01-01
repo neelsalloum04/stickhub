@@ -10280,5 +10280,13 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
+<script>(function () { var V = 'a331141a2c', t0 = 0;
+  function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
+  function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
+    fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
+      if (!x || x === V || x.length > 20 || !calme()) return; var d = ['', 0]; try { d = (sessionStorage.getItem('sh-maj') || '|0').split('|'); } catch (e) {}
+      if (d[0] === x && Date.now() - d[1] < 180000) return; try { sessionStorage.setItem('sh-maj', x + '|' + Date.now()); } catch (e) {} location.replace(location.pathname + '?v=' + x + location.hash); }).catch(function () {}); }
+  setTimeout(voir, 3000); setInterval(voir, 60000); document.addEventListener('visibilitychange', function () { if (!document.hidden) voir(); });
+})();</script>
 </body>
 </html>
