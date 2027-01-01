@@ -1347,7 +1347,7 @@ function lotsRecolte() { return G.sim ? '' : '<span class="fin-or">+' + Recolte.
 const CONFIG = {
   geneSnipers: [1, 1.08, 1.25, 1.42],      // grands formats : chaque sniper robot vise un peu moins vite et un peu moins bien (sinon la course est perdue d'avance), un chiffre par format
   format: -1,             // (essais) force un format de Sniper vs Runner : 0 = 10 contre 1, 1 = 20 contre 2, 2 = 50 contre 5, 3 = 100 contre 10 ; -1 = celui choisi à l'accueil
-  toujoursSniper: true,     // Sniper vs Runner, partie seul : le joueur est le sniper à tous les coups (demande du user) ; entre amis le tirage reste au hasard
+  toujoursSniper: false,    // Sniper vs Runner, partie seul : le joueur est le sniper à tous les coups (demande du user) ; entre amis le tirage reste au hasard
   chanceSniper: 0.34,     // chance que ce soit toi le sniper au tirage (1 sur 11 serait le vrai hasard à 11 joueurs)
   cinematique: 6,         // durée du survol de la carte avant le départ
   decompte: 3,
