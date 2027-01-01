@@ -3425,7 +3425,7 @@ function arche(th, p, fx, fz, y, W, txt, fond) {
    (un mur et un toit) : dessous, on ne risque rien. Le premier coureur qui atteint le bouton au bout de la piste appuie dessus : l'hélicoptère explose, il gagne.
    L'hélicoptère gagne s'il touche tout le monde avant.
    ===================================================================== */
-const HELICO = { vie: 100, degats: 100, /* demande du user (2027-01-01) : plus de deux vies, un missile suffit ; en échange le missile met environ 3 secondes à arriver */ acheve: 7, /* le pilote robot cherche d'abord à finir un coureur déjà touché */ /* un coureur : 200 de vie, un missile en retire 100, il en faut donc deux (demande du user, 2026-12-31) */ toujoursPilote: true, toujoursCoureur: false, erreurBot: 0.3, avanceBot: 0.45, suiviBot: 8, allure: 1.25, cine: 8.2, gene: 0.45, duree: 120, avance: 42, hauteur: 27, hauteurFin: 17, recul: 14, gain: 50 };      // avance : mètres devant le coureur de tête ; recul : mètres derrière le bouton, à la fin ; erreurBot : le pilote robot tire dès que son missile est rechargé (même cadence que le joueur, jamais plus vite), en échange il vise un peu moins juste
+const HELICO = { vie: 100, degats: 100, /* demande du user (2027-01-01) : plus de deux vies, un missile suffit ; en échange le missile met environ 3 secondes à arriver */ acheve: 7, /* le pilote robot cherche d'abord à finir un coureur déjà touché */ /* un coureur : 200 de vie, un missile en retire 100, il en faut donc deux (demande du user, 2026-12-31) */ toujoursPilote: true, toujoursCoureur: false, erreurBot: 0.3, avanceBot: 0.33, suiviBot: 8, allure: 1.25, cine: 8.2, gene: 0.45, duree: 120, avance: 42, hauteur: 27, hauteurFin: 17, recul: 14, gain: 50 };      // avance : mètres devant le coureur de tête ; recul : mètres derrière le bouton, à la fin ; erreurBot : le pilote robot tire dès que son missile est rechargé (même cadence que le joueur, jamais plus vite), en échange il vise un peu moins juste
 const CARTE_HELI = 99, CARTE_HELICO = { nom: 'La Piste', theme: 'base', musique: 'canyon', largeur: 10, helico: true, special: 'Ligne droite et abris anti-missiles', parcours: [
   ['plat', 12], ['plat', 26, { abris: 2 }], ['plat', 22, { abris: 1 }], ['plat', 26, { abris: 2 }], ['plat', 20, { abris: 1 }], ['plat', 26, { abris: 2 }],
   ['plat', 22, { abris: 1 }], ['plat', 26, { abris: 2 }], ['plat', 20, { abris: 1 }], ['plat', 24, { abris: 2 }], ['fin']] };
@@ -3465,7 +3465,7 @@ function vignetteHeli(i) { const ci = HELI_IDS[i]; if (IMAGES[ci]) return '<div 
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 92"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + h + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs><rect width="132" height="92" fill="url(#g)"/><g fill="#fff" opacity=".85"><ellipse cx="24" cy="22" rx="14" ry="5"/><ellipse cx="108" cy="34" rx="12" ry="4"/></g><path d="M36 92 L60 30 L72 30 L96 92 Z" fill="#596275" stroke="' + bord + '" stroke-width="3" stroke-linejoin="round"/>' + ab + '<g stroke="#1b2235" stroke-width="2" transform="translate(4 14)"><ellipse cx="94" cy="16" rx="11" ry="6" fill="#4a5a7a"/><rect x="74" y="14" width="12" height="3" fill="#4a5a7a"/><rect x="80" y="7" width="30" height="2.4" rx="1.2" fill="#23252e"/></g></svg>';
   return '<div class="case carte"><img alt="" src="data:image/svg+xml,' + encodeURIComponent(svg) + '"><b>' + c.nom + '</b></div>'; }
 const carteHeliHasard = () => HELI_IDS[Math.floor(Math.random() * HELI_IDS.length)];
-const MISSILE = { id: 'missile', nom: 'Missiles', cadence: 2.0, chargeur: 1, rechargement: 2.0, vitesse: 11.5, grav: 1.03, /* même courbe qu'avant (vitesse 30, grav 7) mais 2,6 fois plus lente : environ 3 s de vol, il faut tirer là où le coureur SERA */ dispersion: 0, champs: [24], lunette: false, viseeRobot: 1.15, son: 'pouf', balle: [0.34, 1.5, 0xff4257], bouche: -1.2, recul: 1.3, souffle: 3.0, fumee: true };
+const MISSILE = { id: 'missile', nom: 'Missiles', cadence: 2.0, chargeur: 1, rechargement: 2.0, vitesse: 7.1, grav: 0.395, /* même courbe qu'avant (vitesse 30, grav 7) mais 4,2 fois plus lente : environ 5 s de vol (demande du user), il faut tirer là où le coureur SERA */ dispersion: 0, champs: [24], lunette: false, viseeRobot: 1.15, son: 'pouf', balle: [0.34, 1.5, 0xff4257], bouche: -1.2, recul: 1.3, souffle: 3.0, fumee: true };
 const He = { g: null, p: new THREE.Vector3(0, 15, -34), mort: false, t: 0, bouton: null, neuf: true, anim: [], debris: [], plan: -1, capC: 0, piq: 0 };
 const modeHelico = () => Sauve.mode === 'helico';
 function enHelico() { return !!G.helico && G.mode === 'sniper'; }
@@ -6744,7 +6744,7 @@ function toucherMissile(r, dir) {
   if (Pj.on) pjEv({ e: 'tm', v: r.glob, n: r.pv, d: [pjA(dir.x), pjA(dir.z)] }); secouerMissile(r, dir.x, dir.z); }
 function secouerMissile(r, dx, dz) {      // touché mais debout : bousculé, sonné un instant, et le « -100 » s'envole
   if (!r.dist) { const h = Math.hypot(dx, dz) || 1; r.vx += dx / h * 3; r.vz += dz / h * 3; r.vy = 4; r.auSol = false; r.tAir = 1; r.sonne = Math.max(r.sonne, 0.3); }
-  if (G.sim) return; chiffre(r, HELICO.degats, 'missile'); miettes(r.x, r.y + 1.3, r.z, SANG ? 0x8c0606 : 0xff4257, 8);
+  if (G.sim) return; miettes(r.x, r.y + 1.3, r.z, SANG ? 0x8c0606 : 0xff4257, 8);
   if (r.joueur) { const f = $('flash'); f.classList.remove('vu'); void f.offsetWidth; f.classList.add('vu'); Son.bip(180, 0.1, 'square', 0.1, 90); } else if (G.role === 'sniper') Son.touche(); }
 function exploser(p, R, direct) {
   if (G.phase === 'jeu') for (const r of G.coureurs) {
@@ -10288,7 +10288,7 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
-<script>(function () { var V = '2a43c2416d', t0 = 0;
+<script>(function () { var V = '3bc46ce4ba', t0 = 0;
   function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
   function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
     fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
