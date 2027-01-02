@@ -192,7 +192,14 @@ h1,h2{font-family:var(--titre);font-weight:400;margin:0;line-height:1;text-wrap:
 #im-haut{width:min(520px,calc(100% - 330px))}
 #im-mot{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));background:#1b2235;color:#fff;border-radius:12px;padding:5px 12px;font-size:12px;font-weight:800;line-height:1.2;text-align:center}
 #im-mot:empty{display:none}
-#im-mot b{display:block;font-size:17px;color:#ffd23f}
+/* le mot secret : montré en grand au milieu de l'écran au début, puis gardé bien lisible dans le coin (demande du user, 2027-01-02) */
+#im-mot{background:linear-gradient(#2a3350,#1b2235);border:3px solid #ffd23f;border-radius:14px;box-shadow:0 4px 0 #0c101c;padding:6px 14px 5px;font-size:12px;letter-spacing:.04em;max-width:150px}
+#im-carte{display:none;position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);padding:14px 20px 18px;text-align:center;background:linear-gradient(90deg,transparent,#0c101ce6 18%,#0c101ce6 82%,transparent);color:#fff;font:400 clamp(15px,2.6vw,22px)/1 var(--titre);letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+#im.devoile #im-carte{display:block;animation:imcarte .45s cubic-bezier(.2,1.5,.4,1) both}
+#im-carte b{display:block;margin-top:10px;font:400 clamp(44px,10vw,92px)/1 var(--titre);letter-spacing:.02em;text-transform:none;color:#ffd23f;-webkit-text-stroke:9px #1b2235;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #0c101c)}
+#im.devoile #im-haut,#im.devoile #im-noms{display:none}
+@keyframes imcarte{from{opacity:0;scale:.5}to{opacity:1;scale:1}}
+#im-mot b{display:block;font:400 22px/1.1 var(--titre);color:#ffd23f;overflow-wrap:anywhere}
 #im-saisie{display:flex;gap:6px}
 #im-champ{flex:1;min-width:0;min-height:44px;border:3px solid var(--encre);border-radius:14px;font:inherit;font-size:17px;font-weight:800;padding:4px 12px;text-align:center;background:#fff;color:var(--encre);box-shadow:0 3px 0 var(--encre)}
 #im-saisie .btn{min-height:44px;font-size:16px;padding:4px 18px}
@@ -1250,6 +1257,7 @@ addEventListener('load', function () { setTimeout(chargeFin, 9000); });      // 
   <div id="im-noms"></div>
   <div id="im-titre"></div>
   <div id="im-mot"></div>
+<div id="im-carte"></div>
   <div id="im-haut"><b id="im-tour"></b><div id="im-temps"><u></u></div><p id="im-q"></p></div>
   <div id="im-bas"><div id="im-info"></div><div id="im-saisie" class="cache"><input id="im-champ" type="text" maxlength="16" placeholder="Ton mot" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn choisi" id="im-ok">Dire</button></div><div id="im-rep"></div></div>
   <div id="im-fin" class="cache"><b id="im-fin-t"></b><span id="im-fin-d"></span><div class="groupe"><button class="btn choisi" id="im-rejouer">Rejouer</button><button class="btn" id="im-retour">Retour au menu</button></div></div>
@@ -9796,7 +9804,7 @@ function imPoser(q, dt) {
 }
 function imInfo(t) { $('im-info').textContent = t; }
 function imHaut(tour, q) { $('im-tour').textContent = tour; $('im-q').textContent = q; }
-function imEtat(e) { Im.etat = e; Im.t = 0; Im.fait = {}; }
+function imEtat(e) { Im.etat = e; Im.t = 0; Im.fait = {}; $('im').classList.toggle('devoile', e === 'mot'); }      // (devoile : le mot secret est montré en grand au milieu de l'écran)
 function imVivants() { return Im.J.filter(j => j.vivant).sort((a, b) => a.siege - b.siege); }      // dans l'ordre commun des sièges
 function demarrerImposteur() {
   retourMenu(); Net.partie = Net.suiv; Net.suiv = null; G.entreNous = sansCombler(); razRecolte(); construireImposteur(); if (Im.hemi && soleil.intensity > 0) { Im.iHemi = Im.hemi.intensity; Im.iSoleil = soleil.intensity; }
@@ -9901,7 +9909,7 @@ function majImposteur(dt) {
     hTour = 0.55 + 0.42 * borne((t - 1.2) / 1.3, 0, 1); Im.tour.position.y = hTour; Im.yaw += dt * (t < 2.5 ? 0.5 : 2.4);
     une('monte', t > 1.2, () => { Son.bip(90, 1.3, 'sawtooth', 0.07, 140); Son.bruit(0.25, 0.1); }); une('pret', t > 2.5, () => { Son.bip(1300, 0.05, 'square', 0.1); Son.bruit(0.05, 0.2); });
     une('titre', t > 2.6, () => imInfo('Qui est l\'imposteur ?'));
-    if (t > 5.4) { imEtat('mot'); $('im').classList.remove('cine'); imHaut('Ton mot secret', imMonMot(Im.J[0])); imInfo('(Un seul joueur a un autre mot. Personne ne sait qui, même pas lui.)'); Son.bip(660, 0.15, 'triangle', 0.12); Im.coupe = true; }
+    if (t > 5.4) { imEtat('mot'); $('im').classList.remove('cine'); imHaut('Ton mot secret', imMonMot(Im.J[0])); $('im-carte').innerHTML = 'Ton mot secret<b>' + imTxt(imMonMot(Im.J[0])) + '</b>'; imInfo('(Un seul joueur a un autre mot. Personne ne sait qui, même pas lui.)'); Son.bip(660, 0.15, 'triangle', 0.12); Im.coupe = true; }
   } else if (et === 'mot') { Im.yaw += dt * 0.5; if (t > 4.2) imTourner(); }
   else if (et === 'tourne') {
     const u = borne(t / 3.0, 0, 1), av = Im.yaw; Im.yaw = Im.a0 + (Im.a1 - Im.a0) * (1 - Math.pow(1 - u, 3));
@@ -10299,7 +10307,7 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
-<script>(function () { var V = '0993f2e1d3', t0 = 0;
+<script>(function () { var V = '8ca6b16773', t0 = 0;
   function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
   function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
     fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
