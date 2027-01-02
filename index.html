@@ -1556,7 +1556,7 @@ const Butin = { pieces: 0, xp: 0, joue: false };      // ce que la partie en cou
 if (Sauve.raz !== 3) { Sauve.skins = []; Sauve.couteaux = []; Sauve.danses = []; Sauve.skin = Sauve.couteau = Sauve.danse = ''; Sauve.pass = false; Sauve.passPris = 0; Sauve.xp = 0; Sauve.roue = null; Sauve.pieces = 0; Sauve.vuRoue = 0; Sauve.raz = 3; sauver(); }      /* (2026-12-27 : troisième remise à zéro demandée par le user : tenues, couteaux, danses, pass, niveau, pièces, tirage du jour ; le pseudo et les amis restent) */      /* (2026-12-26 : seconde remise à zéro demandée, niveau et tirage du jour compris) */      // demande du joueur (2026-12-25) : compte vidé une fois, plus rien d'acheté
 { const OTEES = ['dab', 'dhaltere', 'dballon', 'dguitare', 'dcerceau', 'dpompons', 'dlasso', 'dnage']; if (Array.isArray(Sauve.danses)) Sauve.danses = Sauve.danses.filter(d => !OTEES.includes(d)); if (OTEES.includes(Sauve.danse)) Sauve.danse = ''; }      // (les danses Dab et Haltérophile n'existent plus)
 if (!Array.isArray(Sauve.couteaux)) Sauve.couteaux = []; if (!Sauve.couteaux.includes(Sauve.couteau)) Sauve.couteau = '';
-if (!Array.isArray(Sauve.skins)) Sauve.skins = []; Sauve.skins = Sauve.skins.filter(k => k !== 'viking' && k !== 'foot' && k !== 'medecin' && k !== 'chevalier' && k !== 'sorcier');      /* (les tenues Viking, Footballeur, Médecin, Chevalier et Sorcier n'existent plus) */ if (!Sauve.skins.includes(Sauve.skin)) Sauve.skin = '';      // (une tenue portée doit avoir été achetée)
+if (!Array.isArray(Sauve.skins)) Sauve.skins = []; Sauve.skins = Sauve.skins.filter(k => k !== 'viking' && k !== 'foot' && k !== 'medecin' && k !== 'chevalier' && k !== 'sorcier' && k !== 'samourai');      /* (les tenues Viking, Footballeur, Médecin, Chevalier et Sorcier n'existent plus) */ if (!Sauve.skins.includes(Sauve.skin)) Sauve.skin = '';      // (une tenue portée doit avoir été achetée)
 // Les noms : ton pseudo pour toi (joueur numéro 0), un pseudo tiré au hasard pour chacun des 10 robots.
 const NOMS_ROBOTS = ['Kiki', 'Zouzou', 'Momo', 'Pépito', 'Lulu', 'Tonton', 'Bibi', 'Nono', 'Titi', 'Fifi', 'Gégé', 'Loulou', 'Mimi', 'Dédé', 'Coco', 'Jojo', 'Riri', 'Pilou', 'Zaza', 'Toto'].sort(() => Math.random() - 0.5).slice(0, 10);
 const propre = t => String(t || '').replace(/[^\p{L}\p{N} _\-.]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12);
@@ -2128,7 +2128,7 @@ function bonhomme(couleur, couteau, skin, lame) {
     bG: mk(3, [0.056, 0.05, 0.048], 0.072), bD: mk(3, [0.056, 0.05, 0.048], 0.072), hip: 0.85, lean: 0, inv: new THREE.Matrix4() };
   const tete = new THREE.Mesh(geoTete, m); tete.castShadow = true; tete.add(new THREE.Mesh(geoTete, matTrait));
   b.yeux = []; for (const c of [-1, 1]) { const o = new THREE.Mesh(geoOeil, (S ? S.oeilNoir : couleur === 0xf4f6fa) ? matOeilNoir : matOeil); o.position.set(c * 0.115, 0.05, 0.25); tete.add(o); b.yeux.push(o); }
-  g.add(tete); b.tete = tete; b.couleur = couleur; if (S) { vetir(b, tete, g, S); if (!S.mat) tete.material = mat(couleur); else { const c = tete.material.color; if (c && c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.62) for (const o of b.yeux) o.material = matOeilNoir; } }      // la tête a la couleur de la tenue (demande du user, 2027-01-02) ; seule la tenue sans matière (Plage, torse nu) garde la couleur du joueur
+  g.add(tete); b.tete = tete; b.couleur = couleur; if (S) { b.peau = S.mat ? tete.material : mat(couleur);      /* la peau (mains nues, cou...) : comme la tête, de la couleur de la tenue */ vetir(b, tete, g, S); if (!S.mat) tete.material = mat(couleur); else { const c = tete.material.color; if (c && c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.62) for (const o of b.yeux) o.material = matOeilNoir; } }      // la tête a la couleur de la tenue (demande du user, 2027-01-02) ; seule la tenue sans matière (Plage, torse nu) garde la couleur du joueur
   if (couteau) {                                              // un gros couteau de dessin animé, tenu au bout du bras droit
     const k = new THREE.Group(); faireCouteau(k, lame); g.add(k); b.couteau = k;
   }
@@ -2190,8 +2190,8 @@ const SKINS = [
       acc(dos, new THREE.BoxGeometry(0.06, 0.025, 0.02), blanc, -0.115, 0.02, 0.118, true);      // la pochette
       acc(dos, new THREE.TorusGeometry(0.075, 0.028, 6, 14), blanc, 0, 0.27, 0, true).rotation.x = Math.PI / 2;      // le col de chemise
       const verni = SKINS.verni || (SKINS.verni = new THREE.MeshPhongMaterial({ color: 0x101116, specular: 0xffffff, shininess: 90 }));
-      b.tours([b.bG, b.bD], 0, 0.5, noir, 0.066, 0.3); b.tours([b.bG, b.bD], 1, 0.4, noir, 0.062, 0.36);      // les manches de la veste
-      b.tours([b.bG, b.bD], 1, 0.86, blanc, 0.058, 0.05); b.mains(mat(b.couleur), 0.08); b.pieds(verni, 0.085, 1.7);      // poignets de chemise, mains nues, souliers vernis
+             // les manches de la veste
+      b.tours([b.bG, b.bD], 1, 0.86, blanc, 0.058, 0.05); b.mains(b.peau, 0.08); b.pieds(verni, 0.085, 1.7);      // poignets de chemise, mains nues, souliers vernis
     } },
   { id: 'clown', nom: 'Clown', prix: 200, rang: 2, neuf: true, manche: 0x2f7bff, detail: '(Nez rouge, cheveux en boules, gros nœud papillon et petit chapeau.)', oeilNoir: true, mat: () => mat(0xffd23f),
     habille(b, tete, dos, acc) {
@@ -2244,7 +2244,7 @@ const SKINS = [
       for (let i = 0; i < 4; i++) acc(dos, new THREE.CylinderGeometry(0.083, 0.083, 0.045, 12), rouge, 0, 0.19 - i * 0.11, 0, true);      // les rayures de la marinière
       acc(dos, new THREE.CylinderGeometry(0.1, 0.1, 0.06, 12), cuir, 0, -0.24, 0); acc(dos, new THREE.BoxGeometry(0.09, 0.08, 0.03), or, 0, -0.24, 0.095);      // le ceinturon et sa grosse boucle
       b.tours([b.bG, b.bD], 0, 0.35, rouge, 0.06, 0.045); b.tours([b.bG, b.bD], 0, 0.8, rouge, 0.058, 0.045); b.tours([b.bG, b.bD], 1, 0.4, rouge, 0.056, 0.045); b.tours([b.bG, b.bD], 1, 0.85, rouge, 0.055, 0.045);
-      b.mains(mat(b.couleur), 0.08); b.tours([b.jG, b.jD], 1, 0.62, cuir, 0.08, 0.26); b.tours([b.jG, b.jD], 1, 0.3, cuir, 0.1, 0.06, 0.085); b.pieds(cuir, 0.09, 1.6);      // mains nues, bottes à revers
+      b.mains(b.peau, 0.08); b.tours([b.jG, b.jD], 1, 0.62, cuir, 0.08, 0.26); b.tours([b.jG, b.jD], 1, 0.3, cuir, 0.1, 0.06, 0.085); b.pieds(cuir, 0.09, 1.6);      // mains nues, bottes à revers
     } },
   { id: 'cuistot', nom: 'Cuistot', rang: 1, neuf: true, teteNue: true, mat: () => mat(0xfafafa),
     habille(b, tete, dos, acc) {
@@ -2257,8 +2257,8 @@ const SKINS = [
       acc(dos, new THREE.TorusGeometry(0.095, 0.035, 6, 14), rouge, 0, 0.27, 0).rotation.x = Math.PI / 2;      // le foulard rouge et sa pointe
       const p = acc(dos, new THREE.ConeGeometry(0.075, 0.13, 4), rouge, 0, 0.19, 0.105); p.rotation.x = Math.PI; p.scale.z = 0.4;
       for (const c of [-1, 1]) for (let i = 0; i < 3; i++) acc(dos, new THREE.SphereGeometry(0.02, 6, 5), noir, c * 0.045, 0.07 - i * 0.09, 0.108, true);      // deux rangées de boutons
-      b.tours([b.bG, b.bD], 0, 0.5, blanc, 0.066, 0.3); b.tours([b.bG, b.bD], 1, 0.25, blanc, 0.072, 0.07);      // manches retroussées
-      b.mains(mat(b.couleur), 0.08); b.pieds(noir, 0.088, 1.6);
+       b.tours([b.bG, b.bD], 1, 0.25, blanc, 0.072, 0.07);      // manches retroussées
+      b.mains(b.peau, 0.08); b.pieds(noir, 0.088, 1.6);
     } },
   { id: 'mineur', yeuxBas: 0.06, nom: 'Mineur', rang: 2, neuf: true, oeilNoir: true, mat: () => mat(0xf2811d),
     habille(b, tete, dos, acc) {
@@ -2302,7 +2302,7 @@ const SKINS = [
       acc(dos, new THREE.CylinderGeometry(0.04, 0.04, 0.016, 5), or, -0.065, 0.12, 0.1, true).rotation.x = Math.PI / 2; acc(dos, new THREE.BoxGeometry(0.05, 0.08, 0.035), noir, 0.085, 0.19, 0.085);
       acc(dos, new THREE.CylinderGeometry(0.112, 0.112, 0.06, 12), noir, 0, -0.24, 0); acc(dos, new THREE.BoxGeometry(0.06, 0.06, 0.02), or, 0, -0.24, 0.105, true); acc(dos, new THREE.BoxGeometry(0.06, 0.13, 0.07), noir, 0.12, -0.3, 0.02);      // le ceinturon, sa boucle, l'étui
       for (const c of [-1, 1]) acc(dos, new THREE.BoxGeometry(0.09, 0.025, 0.07), or, c * 0.12, 0.275, 0, true);      // les épaulettes
-      b.tours([b.bG, b.bD], 1, 0.85, noir, 0.058, 0.05); b.mains(mat(b.couleur), 0.08); b.pieds(noir, 0.09, 1.65);
+      b.tours([b.bG, b.bD], 1, 0.85, noir, 0.058, 0.05); b.mains(b.peau, 0.08); b.pieds(noir, 0.09, 1.65);
     } },
   { id: 'prisonnier', nom: 'Prisonnier', rang: 1, neuf: true, teteNue: true, mat: () => mat(0xf4f4f0),
     habille(b, tete, dos, acc) {
@@ -2314,7 +2314,7 @@ const SKINS = [
       for (const k of [0.25, 0.6, 0.95]) { b.tours([b.bG, b.bD], 0, k, noir, 0.06, 0.04); b.tours([b.jG, b.jD], 0, k, noir, 0.075, 0.045); }
       for (const k of [0.35, 0.7]) { b.tours([b.bG, b.bD], 1, k, noir, 0.055, 0.04); b.tours([b.jG, b.jD], 1, k, noir, 0.068, 0.045); }
       b.tours([b.bG, b.bD], 1, 0.92, fer, 0.066, 0.05); b.tours([b.jD], 1, 0.9, fer, 0.078, 0.055);      // les menottes cassées, l'anneau à la cheville
-      b.mains(mat(b.couleur), 0.08); b.pieds(noir, 0.085, 1.55);
+      b.mains(b.peau, 0.08); b.pieds(noir, 0.085, 1.55);
     } },
   { id: 'voyou', yeuxBas: 0.04, nom: 'Voyou', rang: 2, neuf: true, teteNue: true, mat: () => mat(0x23252e),
     habille(b, tete, dos, acc) {
@@ -2326,9 +2326,9 @@ const SKINS = [
       acc(dos, new THREE.BoxGeometry(0.19, 0.1, 0.03), mat(0x33363f), 0, -0.14, 0.125, true);
       for (const c of [-1, 1]) acc(dos, new THREE.CylinderGeometry(0.009, 0.009, 0.13, 6), blanc, c * 0.04, 0.15, 0.135, true);
       const ch = acc(dos, new THREE.TorusGeometry(0.1, 0.016, 6, 18), or, 0, 0.14, 0.075); ch.rotation.x = 1.0; acc(dos, new THREE.CylinderGeometry(0.045, 0.045, 0.018, 12), or, 0, 0.035, 0.145).rotation.x = Math.PI / 2;      // la chaîne en or et son médaillon
-      b.tours([b.bG, b.bD], 0, 0.5, noir, 0.072, 0.3); b.tours([b.bG, b.bD], 1, 0.42, noir, 0.07, 0.3); b.tours([b.bG, b.bD], 1, 0.86, mat(0x33363f), 0.066, 0.05);
-      b.tours([b.jG, b.jD], 0, 0.5, gris, 0.088, 0.34); b.tours([b.jG, b.jD], 1, 0.45, gris, 0.082, 0.3); b.tours([b.jG, b.jD], 1, 0.82, blanc, 0.075, 0.05);
-      b.mains(mat(b.couleur), 0.08); b.pieds(blanc, 0.105, 1.6); b.pieds(rouge, 0.06, 1.2, 0.25);      // grosses baskets blanches
+        b.tours([b.bG, b.bD], 1, 0.86, mat(0x33363f), 0.066, 0.05);
+        b.tours([b.jG, b.jD], 1, 0.82, blanc, 0.075, 0.05);
+      b.mains(b.peau, 0.08); b.pieds(blanc, 0.105, 1.6); b.pieds(rouge, 0.06, 1.2, 0.25);      // grosses baskets blanches
     } },
   { id: 'militaire', yeuxBas: 0.06, nom: 'Militaire', rang: 2, neuf: true, teteNue: true, mat: () => mat(0x66763c),
     habille(b, tete, dos, acc) {
@@ -2347,7 +2347,7 @@ const SKINS = [
   { id: 'civil', nom: 'Civil', rang: 1, neuf: true, teteNue: true, mat: () => mat(0xe9e9e4),
     habille(b, tete, dos, acc) {
       const tee = mat(0xe9e9e4), jean = mat(0x3f5f9a), brun = mat(0x6b4226), blanc = mat(0xfafafa);
-      b.jG.mesh.material = jean; b.jD.mesh.material = jean; b.bG.mesh.material = b.bD.mesh.material = mat(b.couleur);      // un jean, les bras nus
+      b.jG.mesh.material = jean; b.jD.mesh.material = jean; b.bG.mesh.material = b.bD.mesh.material = b.peau;      // un jean, les bras nus
       acc(tete, new THREE.SphereGeometry(0.325, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), brun, 0, 0.01, -0.02).rotation.x = -0.35;      // des cheveux courts et une petite mèche
       acc(tete, new THREE.SphereGeometry(0.09, 8, 6), brun, 0.03, 0.235, 0.2, true).scale.set(1.7, 0.6, 0.8);
       acc(dos, new THREE.CylinderGeometry(0.11, 0.105, 0.46, 12), tee, 0, 0, 0);      // le tee-shirt et son petit dessin
@@ -2363,11 +2363,11 @@ const SKINS = [
       acc(tete, new THREE.TorusGeometry(0.3, 0.035, 8, 26), rose, 0, 0.14, 0).rotation.x = Math.PI / 2; acc(tete, new THREE.TorusGeometry(0.303, 0.014, 6, 26), blanc, 0, 0.14, 0, true).rotation.x = Math.PI / 2;      // le bandeau
       const cape = new THREE.Group(); /* (plus aucune cape) */      // le drapeau porté en cape
       for (let i = 0; i < 5; i++) acc(cape, new THREE.BoxGeometry(0.46, 0.156, 0.025), R[i], 0, -0.078 - i * 0.156, 0, i > 0);
-      b.tours([b.bG, b.bD], 1, 0.82, rose, 0.062, 0.07); b.tours([b.jG, b.jD], 1, 0.75, bleu, 0.075, 0.12); b.mains(mat(b.couleur), 0.08); b.pieds(blanc, 0.092, 1.6);
+      b.tours([b.bG, b.bD], 1, 0.82, rose, 0.062, 0.07); b.tours([b.jG, b.jD], 1, 0.75, bleu, 0.075, 0.12); b.mains(b.peau, 0.08); b.pieds(blanc, 0.092, 1.6);
     } },
   { id: 'plage', nom: 'Plage', rang: 2, neuf: true, teteNue: true, mat: c => mat(c),      // torse nu : tout le corps garde la couleur du joueur
     habille(b, tete, dos, acc) {
-      const peau = mat(b.couleur), ombre = mat(new THREE.Color(b.couleur).multiplyScalar(0.62).getHex()), short = mat(0xff4a3d), blanc = mat(0xfafafa), paille = mat(0xf0d28a), jaune = mat(0xffd23f);
+      const peau = b.peau, ombre = mat(new THREE.Color(b.couleur).multiplyScalar(0.62).getHex()), short = mat(0xff4a3d), blanc = mat(0xfafafa), paille = mat(0xf0d28a), jaune = mat(0xffd23f);
       acc(dos, new THREE.CylinderGeometry(0.155, 0.1, 0.44, 16), peau, 0, 0.02, 0).scale.z = 0.8;      // le torse nu, large aux épaules, avec ses pectoraux, ses abdos et son nombril
       for (const c of [-1, 1]) { acc(dos, new THREE.SphereGeometry(0.078, 12, 8), peau, c * 0.07, 0.13, 0.07).scale.set(1, 0.78, 0.6); acc(dos, new THREE.SphereGeometry(0.014, 6, 5), ombre, c * 0.075, 0.125, 0.118, true);
         acc(dos, new THREE.BoxGeometry(0.1, 0.012, 0.012), ombre, c * 0.068, 0.062, 0.104, true).rotation.z = c * 0.12; }
@@ -2387,11 +2387,11 @@ const SKINS = [
       acc(tete, new THREE.SphereGeometry(0.11, 10, 8), poil, 0, 0.165, 0.2).scale.set(2.3, 0.5, 0.9);
       acc(tete, new THREE.SphereGeometry(0.17, 12, 8), gris, 0, -0.15, 0.19).scale.set(1.1, 0.72, 0.85);
       for (const c of [-1, 1]) { acc(tete, new THREE.SphereGeometry(0.022, 6, 5), sombre, c * 0.045, -0.11, 0.335, true); acc(tete, new THREE.SphereGeometry(0.075, 8, 6), gris, c * 0.3, 0.04, -0.02).scale.z = 0.5; }
-      acc(dos, new THREE.SphereGeometry(0.2, 14, 10), poil, 0, 0.07, 0).scale.set(1.2, 1.3, 0.95);      // le torse énorme et ses pectoraux gris
-      acc(dos, new THREE.SphereGeometry(0.15, 12, 8), gris, 0, 0.09, 0.1).scale.set(1.25, 1.05, 0.5);
-      for (const c of [-1, 1]) acc(dos, new THREE.SphereGeometry(0.125, 10, 8), poil, c * 0.23, 0.22, 0);      // les épaules
-      b.tours([b.bG, b.bD], 0, 0.5, poil, 0.092, 0.3); b.tours([b.bG, b.bD], 1, 0.45, poil, 0.098, 0.3, 0.085); b.mains(gris, 0.115);      // de gros bras, de grosses mains
-      b.tours([b.jG, b.jD], 0, 0.5, poil, 0.1, 0.34); b.tours([b.jG, b.jD], 1, 0.45, poil, 0.088, 0.3); b.pieds(gris, 0.105, 1.5);
+      acc(dos, new THREE.SphereGeometry(0.155, 14, 10), poil, 0, 0.05, 0).scale.set(1.15, 1.55, 0.92);      // le torse large (sans être énorme) et ses pectoraux gris
+      acc(dos, new THREE.SphereGeometry(0.115, 12, 8), gris, 0, 0.1, 0.085, true).scale.set(1.25, 1.05, 0.5);
+      for (const c of [-1, 1]) acc(dos, new THREE.SphereGeometry(0.095, 10, 8), poil, c * 0.175, 0.23, 0);      // les épaules
+      b.mains(gris, 0.1);      // de gros bras, de grosses mains
+      b.pieds(gris, 0.1, 1.5);
     } },
   // ---- les quatre tenues du Stick Pass (pass: true : introuvables en boutique, on les gagne en montant de niveau) ----
   { id: 'zombie', nom: 'Zombie', rang: 2, pass: true, oeilNoir: true, manche: 0x9ccc65, mat: () => mat(0x9ccc65),
@@ -2453,8 +2453,8 @@ const SKINS = [
     habille(b, tete, dos, acc) {
       const drap = SKINS.drap || (SKINS.drap = new THREE.MeshToonMaterial({ color: 0xf3f5fa, gradientMap: degrade, side: THREE.DoubleSide })), gris = mat(0xc9cfdd);
       for (const o of b.yeux) { o.scale.set(1, 1.5, 1); o.userData.ky = 1.5; }      // de grands yeux noirs
-      acc(dos, new THREE.CylinderGeometry(0.13, 0.34, 0.8, 16, 1, true), drap, 0, -0.14, 0);      // le drap et son bord en vagues
-      for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; acc(dos, new THREE.SphereGeometry(0.085, 8, 6), drap, Math.sin(a) * 0.32, -0.54, Math.cos(a) * 0.32); }
+      acc(dos, new THREE.CylinderGeometry(0.125, 0.2, 0.44, 16, 1, true), drap, 0, -0.01, 0);      // le drap, court (il s'arrête aux hanches : les jambes restent libres dans tous les modes), et son bord en vagues
+      for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; acc(dos, new THREE.SphereGeometry(0.06, 8, 6), drap, Math.sin(a) * 0.185, -0.23, Math.cos(a) * 0.185); }
       acc(dos, new THREE.TorusGeometry(0.13, 0.03, 6, 16), gris, 0, 0.26, 0, true).rotation.x = Math.PI / 2;
       b.tours([b.bG, b.bD], 1, 0.5, drap, 0.075, 0.3, 0.055); b.mains(mat(0xf3f5fa), 0.085);
     } },
@@ -2493,7 +2493,7 @@ const SKINS = [
       acc(tete, new THREE.SphereGeometry(0.335, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), jaune, 0, 0.02, 0).rotation.x = -0.1; const bo = acc(tete, new THREE.CylinderGeometry(0.4, 0.44, 0.03, 18), jaune, 0, 0.13, -0.05); bo.rotation.x = -0.22; bo.scale.z = 1.15;      // le chapeau de pluie
       acc(dos, new THREE.CylinderGeometry(0.12, 0.15, 0.56, 12), jaune, 0, -0.05, 0); for (let i = 0; i < 3; i++) acc(dos, new THREE.SphereGeometry(0.024, 6, 5), noir, 0, 0.12 - i * 0.14, 0.135, true);      // le ciré et ses boutons
       acc(dos, new THREE.TorusGeometry(0.1, 0.04, 6, 14), jaune, 0, 0.27, 0, true).rotation.x = Math.PI / 2;
-      b.tours([b.bG, b.bD], 0, 0.5, jaune, 0.07, 0.3); b.tours([b.bG, b.bD], 1, 0.42, jaune, 0.068, 0.3); b.mains(mat(b.couleur), 0.08); b.tours([b.jG, b.jD], 1, 0.6, noir, 0.082, 0.28); b.pieds(noir, 0.095, 1.6);
+        b.mains(b.peau, 0.08); b.tours([b.jG, b.jD], 1, 0.6, noir, 0.082, 0.28); b.pieds(noir, 0.095, 1.6);
     } },
   { id: 'bucheron', yeuxBas: 0.07, nom: 'Bûcheron', rang: 2, pass: true, teteNue: true, manche: 0xc8202c, mat: () => mat(0xc8202c),
     habille(b, tete, dos, acc) {
@@ -2504,7 +2504,7 @@ const SKINS = [
       acc(dos, new THREE.CylinderGeometry(0.118, 0.108, 0.46, 12), rouge, 0, 0, 0);      // la chemise à carreaux, les bretelles
       for (let i = 0; i < 4; i++) acc(dos, new THREE.CylinderGeometry(0.121, 0.12, 0.022, 12), noir, 0, 0.17 - i * 0.11, 0, true); for (const a of [0.6, 2.0, 3.4, 4.9]) acc(dos, new THREE.BoxGeometry(0.02, 0.44, 0.02), noir, Math.sin(a) * 0.113, 0, Math.cos(a) * 0.113, true);
       for (const c of [-1, 1]) acc(dos, new THREE.BoxGeometry(0.035, 0.46, 0.25), brun, c * 0.07, 0.01, 0, true);
-      b.tours([b.bG, b.bD], 0, 0.5, rouge, 0.068, 0.3); b.tours([b.bG, b.bD], 0, 0.5, noir, 0.07, 0.025); b.tours([b.bG, b.bD], 1, 0.3, rouge, 0.07, 0.1); b.mains(mat(b.couleur), 0.08); b.tours([b.jG, b.jD], 1, 0.7, brun, 0.08, 0.2); b.pieds(brun, 0.095, 1.6);
+       b.tours([b.bG, b.bD], 0, 0.5, noir, 0.07, 0.025); b.tours([b.bG, b.bD], 1, 0.3, rouge, 0.07, 0.1); b.mains(b.peau, 0.08); b.tours([b.jG, b.jD], 1, 0.7, brun, 0.08, 0.2); b.pieds(brun, 0.095, 1.6);
     } },
   { id: 'rockeur', nom: 'Rockeur', rang: 2, pass: true, teteNue: true, manche: 0x1a1b22, mat: () => mat(0x1a1b22),
     habille(b, tete, dos, acc) {
@@ -2515,7 +2515,7 @@ const SKINS = [
       for (const c of [-1, 1]) { acc(dos, new THREE.BoxGeometry(0.05, 0.2, 0.03), cuir, c * 0.085, 0.14, 0.125).rotation.z = c * 0.35; acc(dos, new THREE.ConeGeometry(0.03, 0.06, 4), argent, c * 0.17, 0.27, 0, true); acc(dos, new THREE.ConeGeometry(0.03, 0.06, 4), argent, c * 0.11, 0.29, 0, true); }      // le col relevé, les clous d'épaule
       const e = acc(dos, new THREE.CylinderGeometry(0.04, 0.04, 0.012, 5), rose, 0, 0.08, 0.13, true); e.rotation.x = Math.PI / 2;
       acc(dos, new THREE.CylinderGeometry(0.115, 0.115, 0.05, 12), cuir, 0, -0.23, 0); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; acc(dos, new THREE.ConeGeometry(0.018, 0.035, 4), argent, Math.sin(a) * 0.12, -0.23, Math.cos(a) * 0.12, true).rotation.set(Math.cos(a) * 1.57, 0, -Math.sin(a) * 1.57); }
-      b.tours([b.bG, b.bD], 0, 0.5, cuir, 0.07, 0.3); b.tours([b.bG, b.bD], 1, 0.4, cuir, 0.066, 0.28); b.tours([b.bG, b.bD], 1, 0.85, argent, 0.064, 0.05); b.mains(mat(b.couleur), 0.08); b.pieds(mat(0xe0242f), 0.1, 1.6); b.pieds(blanc, 0.06, 1.2, 0.2);
+        b.tours([b.bG, b.bD], 1, 0.85, argent, 0.064, 0.05); b.mains(b.peau, 0.08); b.pieds(mat(0xe0242f), 0.1, 1.6); b.pieds(blanc, 0.06, 1.2, 0.2);
     } },
   // ----- dix tenues ajoutées le 2026-12-26 (chacune a son arme dans COUTEAUX et LAME_DE) -----
   { id: 'pompier', yeuxBas: 0.09, nom: 'Pompier', rang: 1, neuf: true, teteNue: true, detail: '(Casque rouge et bandes jaunes.)', mat: () => mat(0x2a2f3a),
@@ -2528,19 +2528,6 @@ const SKINS = [
       for (const y of [0.08, -0.14]) acc(dos, new THREE.BoxGeometry(0.3 - (0.08 - y) * 0.18, 0.05, 0.02), jaune, 0, y, 0.135 - (0.08 - y) * 0.05, true);
   
       b.tours([b.bG, b.bD], 1, 0.6, jaune, 0.066, 0.06); b.tours([b.jG, b.jD], 1, 0.6, jaune, 0.072, 0.06); b.mains(mat(0x16171c), 0.085); b.pieds(mat(0x16171c), 0.095, 1.6);
-    } },
-  { id: 'samourai', yeuxBas: 0.06, nom: 'Samouraï', rang: 3, neuf: true, teteNue: true, detail: '(Casque à cornes d\'or, armure rouge et épaulières.)', mat: () => mat(0xc41c2a),
-    habille(b, tete, dos, acc) {
-      const noir = mat(0x23252e), or = mat(0xffc72e), rouge = mat(0xc41c2a), blanc = mat(0xfafafa);
-      acc(tete, new THREE.SphereGeometry(0.297, 14, 8, 0, 6.283, 0, 1.4), noir, 0, 0.04, 0);
-      acc(tete, new THREE.TorusGeometry(0.3, 0.06, 6, 16, Math.PI), rouge, 0, -0.06, 0).rotation.x = -Math.PI / 2;
-      for (const c of [-1, 1]) acc(tete, new THREE.BoxGeometry(0.045, 0.32, 0.025), or, c * 0.14, 0.4, 0.2).rotation.z = -c * 0.5;
-      const di = acc(tete, new THREE.CylinderGeometry(0.065, 0.065, 0.025, 12), or, 0, 0.24, 0.265); di.rotation.x = Math.PI / 2;
-      acc(dos, new THREE.CylinderGeometry(0.185, 0.14, 0.5, 12), rouge, 0, 0, 0).scale.z = 0.82;
-      for (let k = 0; k < 3; k++) acc(dos, new THREE.BoxGeometry(0.3 - k * 0.03, 0.03, 0.02), or, 0, 0.15 - k * 0.12, 0.148 - k * 0.012, true);
-      for (const c of [-1, 1]) { const e = acc(dos, new THREE.BoxGeometry(0.17, 0.05, 0.22), noir, c * 0.24, 0.2, 0); e.rotation.z = -c * 0.3; acc(dos, new THREE.BoxGeometry(0.175, 0.02, 0.225), or, c * 0.25, 0.165, 0, true).rotation.z = -c * 0.3; }
-      acc(dos, new THREE.CylinderGeometry(0.137, 0.137, 0.07, 10), blanc, 0, -0.23, 0);
-      b.tours([b.bG, b.bD], 1, 0.6, noir, 0.068, 0.26); b.tours([b.jG, b.jD], 1, 0.55, or, 0.074, 0.26); b.pieds(noir, 0.085, 1.6);
     } },
   { id: 'licorne', nom: 'Licorne', rang: 3, neuf: true, oeilNoir: true, detail: '(Corne d\'or, crinière arc-en-ciel et sabots dorés.)', mat: () => mat(0xfdfdff),
     habille(b, tete, dos, acc) {
@@ -2581,7 +2568,7 @@ const SKINS = [
       acc(dos, new THREE.CylinderGeometry(0.18, 0.136, 0.52, 12), noir, 0, 0, 0).scale.z = 0.82;
       acc(dos, new THREE.BoxGeometry(0.29, 0.04, 0.02), fluo, 0, 0.0, 0.14, true); acc(dos, new THREE.BoxGeometry(0.275, 0.025, 0.02), rosef, 0, -0.06, 0.138, true);
       acc(dos, new THREE.TorusGeometry(0.1, 0.017, 6, 16), or, 0, 0.2, 0.07, true).rotation.x = 1.15; acc(dos, new THREE.OctahedronGeometry(0.04), or, 0, 0.1, 0.16, true);
-      b.tours([b.bG, b.bD], 0, 0.5, noir, 0.068, 0.3); b.tours([b.bG, b.bD], 1, 0.45, noir, 0.066, 0.36); b.tours([b.bG, b.bD], 1, 0.86, fluo, 0.07, 0.04); b.pieds(mat(0xfafafa), 0.093, 1.7);
+        b.tours([b.bG, b.bD], 1, 0.86, fluo, 0.07, 0.04); b.pieds(mat(0xfafafa), 0.093, 1.7);
     } },
 ];
 const PRIX_RANG = [0, 72000, 144000, 600000];      /* (prix de tout multipliés par quatre le 2026-12-28, demande du user) */      // le prix d'une tenue ne dépend que de sa rareté : Rare, Épique, Légendaire
@@ -10303,7 +10290,7 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
-<script>(function () { var V = 'b86e2a93b3', t0 = 0;
+<script>(function () { var V = '9a97c73368', t0 = 0;
   function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
   function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
     fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
