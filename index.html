@@ -192,6 +192,8 @@ h1,h2{font-family:var(--titre);font-weight:400;margin:0;line-height:1;text-wrap:
 #im-haut{width:min(520px,calc(100% - 330px))}
 #im-mot{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));background:#1b2235;color:#fff;border-radius:12px;padding:5px 12px;font-size:12px;font-weight:800;line-height:1.2;text-align:center}
 #im-mot:empty{display:none}
+#im-noms span.mort{opacity:.45}
+#im.mort:not(.fini) #im-haut{opacity:.75}
 /* le mot secret : montré en grand au milieu de l'écran au début, puis gardé bien lisible dans le coin (demande du user, 2027-01-02) */
 #im-mot{background:linear-gradient(#2a3350,#1b2235);border:3px solid #ffd23f;border-radius:14px;box-shadow:0 4px 0 #0c101c;padding:6px 14px 5px;font-size:12px;letter-spacing:.04em;max-width:150px}
 #im-carte{display:none;position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);padding:14px 20px 18px;text-align:center;background:linear-gradient(90deg,transparent,#0c101ce6 18%,#0c101ce6 82%,transparent);color:#fff;font:400 clamp(15px,2.6vw,22px)/1 var(--titre);letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
@@ -7126,7 +7128,10 @@ function lancerPodiumRoyale(gagnant, nom) {
   { const e = $('top1'); e.classList.add('cache'); void e.offsetWidth; }      // relance les animations de l'écran
   $('cine').classList.remove('seul'); $('c-etq').textContent = G.plateau ? '' : 'Vainqueur'; $('c-nom').textContent = G.plateau ? '' : nom; Son.arrive(); if (moi) { Son.go(); } camSaute = true;
 }
-function danseGagnant(P) { const r = P.gagnant; return (r ? (r.joueur ? Sauve.danse : pjDanse(r.num)) : G.mode !== 'royale' && G.role === 'sniper' ? Sauve.danse : Pj.on && Pj.m && G.mode !== 'royale' ? pjDanse(pjLoc(Pj.m.ns)) : '') || ''; }      // la danse du gagnant : la mienne, ou celle qu'un ami du salon a choisie (un robot fait la danse de départ)
+function danseBot(nom) { let h = 11; for (const c of String(nom || '')) h = (h * 33 + c.charCodeAt(0)) % 99991; const k = h % (DANSES.length + 1); return k < DANSES.length ? DANSES[k].id : ''; }      // chaque robot a SA danse (toujours la même pour un même nom, donc la même sur tous les téléphones)
+function pjHumain(n) { return !!(Pj.on && Pj.m && pjLoc(n) < Pj.nh); }
+function danseGagnant(P) { const r = P.gagnant; if (r) return (r.joueur ? Sauve.danse : pjHumain(r.num) ? pjDanse(r.num) : danseBot(r.nom)) || '';
+  if (G.mode !== 'royale' && G.role === 'sniper') return Sauve.danse || ''; if (Pj.on && Pj.m && G.mode !== 'royale' && pjHumain(pjLoc(Pj.m.ns))) return pjDanse(pjLoc(Pj.m.ns)); return danseBot(G.nomSniper); }      // la danse du gagnant : la mienne, ou celle qu'un ami du salon a choisie (un robot fait la danse de départ)
 function majPodium(dt) {
   const P = G.podium, o = _O;
   if (P.royale) {
@@ -9584,7 +9589,7 @@ function majRoulette(dt) {
     const cx = -Math.cos(q.a), cz = -Math.sin(q.a);      // vers le milieu de la table
     if (q.danse) {      // le gagnant : debout à côté de la table, il danse face à la vue
       const ca = Math.cos(Rr.aDanse), sa = Math.sin(Rr.aDanse); q.b.g.position.set(ca * 2.75, 0, sa * 2.75); q.b.g.rotation.set(0, Math.atan2(ca, sa) + Math.sin(G.t * 2.5) * 0.5, 0); q.b.g.updateMatrixWorld(true); for (const y of q.yeux) y.scale.setScalar(1);
-      o.danse = q.moi ? Sauve.danse : q.dn || ''; Musique.danse(o.danse, q.moi); o.r = null; o.mode = 'danse'; o.t = G.t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = O.y; o.aimY = undefined; o.regP = 0;
+      o.danse = q.moi ? Sauve.danse : q.humain ? q.dn || '' : danseBot(q.nom); Musique.danse(o.danse, q.moi); o.r = null; o.mode = 'danse'; o.t = G.t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = O.y; o.aimY = undefined; o.regP = 0;
       animer(q.b, o, dt); continue;
     }
     if (!q.vivant) {      // effondré sur la table : le buste bascule autour des hanches, sa pose ne bouge plus
@@ -9816,19 +9821,29 @@ function demarrerImposteur() {
   { const V = imVivants(); Im.imp = Im.J.indexOf(V[Math.floor(imH() * V.length)]); } Im.dits = {}; Im.manche = 0; Im.k = -1; Im.cible = -1; Im.auto = false;
   Im.yaw = 0.4; Im.tour.position.y = 0.55; Im.arme.rotation.z = 0; Im.feu.visible = false; Im.secoue = 0; Im.coupe = true;
   $('im-noms').innerHTML = Im.J.map(j => '<span><b>' + imTxt(j.nom) + '</b><i></i><u></u></span>').join('');
-  $('im-fin').classList.add('cache'); $('im').classList.remove('fini'); $('im').classList.add('cine'); imHaut('', ''); $('im-rep').innerHTML = ''; imCacheSaisie(); $('im-mot').textContent = ''; $('im-titre').textContent = '';
+  $('im-fin').classList.add('cache'); $('im-rejouer').classList.remove('cache'); $('im').classList.remove('fini'); $('im').classList.remove('mort'); $('im').classList.add('cine'); imHaut('', ''); $('im-rep').innerHTML = ''; imCacheSaisie(); $('im-mot').textContent = ''; $('im-titre').textContent = '';
   imEtat('cine'); $('im-info').classList.remove('cri'); imInfo(PN ? '' : '(Touche l\'écran pour passer)'); $('im-temps').firstChild.style.width = '100%';
   camSaute = true; majEcrans();
 }
 function imMonMot(j) { return Im.J.indexOf(j) === Im.imp ? Im.motI : Im.mot; }
 function imMaListe(j) { return Im.J.indexOf(j) === Im.imp ? Im.LI : Im.L; }
 const IM_TIR = { tourne: 1.1, hurle: 2.7, dos: 0.3 };      // la cinématique du tir : secondes pour pivoter vers la cible, secondes dans le viseur pendant qu'elle hurle, court silence vu de dos avant la première balle (qui fait éclater la tête aussitôt)
-const IM_BOT = { temps: [5, 12], doute: 3.6, flair: 1.0, ruse: 0.6 };      // hésitation des robots au vote, poids d'un mot qui colle mal, chance qu'un robot imposteur se fonde dans les mots des autres
+const IM_BOT = { temps: [5, 12], doute: 0.9, flair: 1.0, ruse: 0.6 };      /* doute : 3,6 avant le 2027-01-02, les votes ressemblaient à du hasard */      // hésitation des robots au vote, poids d'un mot qui colle mal, chance qu'un robot imposteur se fonde dans les mots des autres
 // le mot d'un robot : un indice de sa liste. L'imposteur, lui, écoute : si d'autres ont déjà parlé, il préfère un indice qui va aussi avec leurs mots
 function imMotBot(j) { const L = imLibres(j, 8);
   if (Im.J.indexOf(j) === Im.imp && Object.keys(Im.dits).length) { const C = Im.L.map(imNorme), commun = L.filter(m => C.includes(imNorme(m))); if (commun.length) return commun[0]; if (Im.manche > 1 || imH() < IM_BOT.ruse) { const V = melange(Im.L.filter(m => !Im.dits[imNorme(m)]), imH); if (V.length) return V[0]; } }
   return L[0]; }
-function imLibres(j, n) { const L = melange(imMaListe(j).filter(m => !Im.dits[imNorme(m)]), imH); return (L.length ? L : melange(imMaListe(j).slice(), imH)).slice(0, n); }
+function imLibres(j, n) {      // un robot ne redit jamais un mot déjà dit à la table : sa liste d'abord, puis (épuisée) l'autre liste, puis seulement ce que LUI n'a pas encore dit
+  const libre = m => !Im.dits[imNorme(m)]; let L = melange(imMaListe(j).filter(libre), imH);
+  if (!L.length) L = melange((Im.J.indexOf(j) === Im.imp ? Im.L : Im.LI).filter(libre), imH);
+  if (!L.length) L = melange(imMaListe(j).filter(m => !j.mots.some(x => imNorme(x) === imNorme(m))), imH);
+  if (!L.length) L = melange(imMaListe(j).slice(), imH);
+  return L.slice(0, n); }
+// ce qu'un robot pense d'un mot entendu (plus c'est haut, plus c'est louche) : un mot de sa liste le rassure, un mot de l'autre liste l'alerte, ne rien dire ou dire n'importe quoi aussi
+function imSoupcon(m, L, autre) { const n = imNorme(m); if (!n) return 1.6; if (L.includes(n)) return -0.6; if (autre.includes(n)) return IM_BOT.flair;
+  if (n.length >= 4) { const r = n.slice(0, 4); if (L.some(x => x.slice(0, 4) === r)) return -0.5; if (autre.some(x => x.slice(0, 4) === r)) return IM_BOT.flair * 0.8; }
+  if (n.length < 3 || !/[aeiouy]/.test(n) || /(.)\1\1/.test(n) || /[0-9]/.test(n)) return 1.5;
+  return -0.45; }      /* un mot inconnu mais normal (tapé par un vrai joueur) : presque aussi rassurant qu'un mot de la liste, pour ne pas accuser les humains d'office */
 // une nouvelle manche : la mitraillette tourne sur elle-même et s'arrête sur un joueur encore en vie, qui parlera le premier
 function imTourner() {
   Im.manche++; const V = imVivants(), g = V[Math.floor(imH() * V.length)]; Im.k = Im.J.indexOf(g); Im.cible = -1;
@@ -9864,7 +9879,7 @@ function imVoter() {
   imEtat('vote'); Im.k = -1; const V = imVivants(), moi = Im.J[0];
   for (const j of V) { if ((j.moi && !Im.auto) || (Pj.tour && j.humain)) continue;
     const L = imMaListe(j).map(imNorme), autre = (Im.J.indexOf(j) === Im.imp ? Im.L : Im.LI).map(imNorme); let pire = -1, sp = -1e9;
-    for (const q of V) { if (q === j) continue; let s = imGauss() * IM_BOT.doute / j.flair; for (const m of q.mots) { const n = imNorme(m); s += L.includes(n) ? -0.6 : autre.includes(n) ? IM_BOT.flair : 0.5; } if (s > sp) { sp = s; pire = Im.J.indexOf(q); } }
+    for (const q of V) { if (q === j) continue; let s = imGauss() * IM_BOT.doute / j.flair; for (const m of q.mots) s += imSoupcon(m, L, autre); { const vus = {}; for (const m of q.mots) { const n = imNorme(m); if (n && vus[n]) s += 0.8; vus[n] = 1; } }      /* (se répéter est louche aussi) */ if (s > sp) { sp = s; pire = Im.J.indexOf(q); } }
     j.vote = pire; }
   $('im-temps').firstChild.style.width = '100%'; imCacheSaisie();
   if (moi.vivant && !Im.auto) { imHaut('Qui est l\'imposteur ?', 'Vote contre un joueur.'); imInfo('(Celui qui a le plus de votes est éliminé.)'); $('im-rep').innerHTML = V.filter(q => !q.moi).map(q => '<button class="btn" data-v="' + Im.J.indexOf(q) + '">' + imTxt(q.nom) + '</button>').join(''); }
@@ -9887,7 +9902,8 @@ function imEclater() {
   const PJ = j.b.dos ? palette(j.b) : null;      // (habillé : les éclats prennent les couleurs de la tenue)
   if (!goreTete(Im, j, IM_TABLE - 0.05)) for (let n = 0; n < 18; n++) { const m = new THREE.Mesh(geoBoule, PJ ? PJ[n % PJ.length] : mat(n % 4 === 3 ? 0xffffff : j.couleur)); m.scale.setScalar(rnd(0.07, 0.15)); m.position.copy(p); Im.g.add(m); const an = j.a + rnd(-1.3, 1.3), vv = rnd(1.5, 4.6); Im.bouts.push({ m, vx: Math.cos(an) * vv, vy: rnd(1.5, 6), vz: Math.sin(an) * vv, sol: m.scale.x }); }
   $('im').classList.add('cine'); imInfo('RATATATA ! ' + (j.moi ? 'Tu es éliminé.' : j.nom + ' est éliminé.')); imNoms();
-  if (j.moi) { const f = $('flash'); if (f) { f.classList.remove('vu'); void f.offsetWidth; f.classList.add('vu'); } }
+  if (j.moi) { const f = $('flash'); if (f) { f.classList.remove('vu'); void f.offsetWidth; f.classList.add('vu'); }
+    $('im').classList.add('mort'); $('im-mot').textContent = ''; $('im-fin-t').textContent = 'Éliminé'; $('im-fin-d').innerHTML = ''; $('im-rejouer').classList.toggle('cache', !!Pj.tour); $('im-fin').classList.remove('cache'); }      // je suis mort : mon mot disparaît, et j'ai tout de suite Rejouer et Retour au menu (la partie continue derrière)
 }
 function imFin(civils) {
   const moi = Im.J[0], moiImp = Im.imp === 0, gagne = civils !== moiImp, imp = Im.J[Im.imp]; imEtat('fin'); Im.k = -1; Im.coupe = true;
@@ -9895,12 +9911,12 @@ function imFin(civils) {
   $('im').classList.remove('cine'); $('im').classList.add('fini'); $('im-rep').innerHTML = ''; imCacheSaisie(); imInfo(''); imNoms();
   if (gagne) { recolter(GAINS.imposteur); if ($('m-pieces')) $('m-pieces').textContent = nb(Sauve.pieces); Son.arrive(); Son.go(); }
   $('im-titre').textContent = gagne ? 'Tu as gagné !' : civils ? 'Les innocents ont gagné' : imp.nom + ' a gagné'; $('im-titre').classList.toggle('perdu', !gagne);
-  $('im-fin-t').textContent = gagne ? '' : 'Perdu';
+  $('im-rejouer').classList.remove('cache'); $('im-fin-t').textContent = gagne ? '' : 'Perdu';
   $('im-fin-d').innerHTML = lotsRecolte();
   $('im-fin').classList.remove('cache');
 }
 // les étiquettes au-dessus des têtes : le nom, les mots déjà dits, et les votes reçus quand on les compte
-function imNoms(votes) { const els = $('im-noms').children; for (let i = 0; i < els.length; i++) { const j = Im.J[i], el = els[i]; el.children[1].textContent = j.mots.map(imMaj).join(' · '); el.children[2].textContent = votes && j.vivant && j.voix ? j.voix + (j.voix > 1 ? ' votes' : ' vote') : ''; } }
+function imNoms(votes) { const els = $('im-noms').children; for (let i = 0; i < els.length; i++) { const j = Im.J[i], el = els[i]; el.classList.toggle('mort', !j.vivant); el.children[1].textContent = j.vivant ? j.mots.map(imMaj).join(' · ') : '';      /* (un éliminé n'a plus ses mots au-dessus de la tête) */ el.children[2].textContent = votes && j.vivant && j.voix ? j.voix + (j.voix > 1 ? ' votes' : ' vote') : ''; } }
 function majImposteur(dt) {
   const O = Im.g.position, et = Im.etat, j = Im.k >= 0 ? Im.J[Im.k] : null; Im.t += dt; const t = Im.t, une = (c, quand, f) => { if (quand && !Im.fait[c]) { Im.fait[c] = true; f(); } };
   Im.lampe.intensity = 2.0 + Math.sin(G.t * 7) * 0.03 + (Im.feu.visible ? 1.6 : 0);
@@ -9958,7 +9974,7 @@ function majImposteur(dt) {
     if (q.danse) {      // un gagnant : debout derrière sa chaise, il danse face à la vue
       q.b.g.position.set(Math.cos(q.a) * 3.75, 0, Math.sin(q.a) * 3.75);
       q.b.g.rotation.set(0, Math.atan2(Im.camP.x - q.b.g.position.x, Im.camP.z - q.b.g.position.z) + Math.sin(G.t * 2.5) * 0.4, 0); q.b.g.updateMatrixWorld(true);
-      o.danse = q.moi ? Sauve.danse : q.dn || ''; Musique.danse(o.danse, q.moi); o.r = null; o.mode = 'danse'; o.t = G.t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = O.y; o.aimY = undefined; o.regP = 0;
+      o.danse = q.moi ? Sauve.danse : q.humain ? q.dn || '' : danseBot(q.nom); Musique.danse(o.danse, q.moi); o.r = null; o.mode = 'danse'; o.t = G.t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = O.y; o.aimY = undefined; o.regP = 0;
       animer(q.b, o, dt); continue;
     }
     if (!q.vivant) {      // effondré sur la table : le buste bascule autour des hanches
@@ -10307,7 +10323,7 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
-<script>(function () { var V = '8ca6b16773', t0 = 0;
+<script>(function () { var V = 'a8fa24999f', t0 = 0;
   function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
   function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
     fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
