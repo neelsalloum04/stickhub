@@ -214,7 +214,7 @@ h1,h2{font-family:var(--titre);font-weight:400;margin:0;line-height:1;text-wrap:
 #im-noms i{font-style:normal;font-size:13px;color:#1b2235;background:#fff;border-radius:9px;padding:1px 8px}
 #im-noms u{text-decoration:none;font-size:13px;color:#fff;background:#e8453a;border-radius:9px;padding:1px 8px}
 #im-noms i:empty,#im-noms u:empty{display:none}
-#im-noms span.moi b{display:none}
+#im-noms span.moi b{box-shadow:0 0 0 2px #fff}      /* mon nom se voit aussi (il était caché), avec un liseré blanc pour me repérer */
 #im-noms span.tour b{background:#ffd23f;color:#1b2235}
 #im-noms span.mort b{opacity:.55;text-decoration:line-through}
 #im-noms span.cible b{background:#e8453a;color:#fff}
@@ -9934,7 +9934,7 @@ function majImposteur(dt) {
     if (t > 4.6) { Im.yaw = Im.yaw % (Math.PI * 2); imParler(); }
   } else if (et === 'parle') {
     yawBut = -j.a;
-    if (!Im.dit) { const cM = 'm' + Im.manche + '-' + j.siege, dM = Pj.tour && j.humain ? Pj.dec[cM] : undefined;
+    if (!Im.dit) { $('im-temps').firstChild.style.width = Math.max(0, 100 - t / CONFIG_IM.tempsMot * 100) + '%';      /* le temps défile pour tout le monde, robots compris */ const cM = 'm' + Im.manche + '-' + j.siege, dM = Pj.tour && j.humain ? Pj.dec[cM] : undefined;
       if (dM !== undefined) { if (t > 0.5) imDire(String(dM), !imNorme(dM), true); }
       else if (Pj.tour && j.humain && !j.moi) { if (Pj.hote && (pjJoueurLa(j.vrai) ? t > CONFIG_IM.tempsMot + 7 : t > 2)) pjDecide(cM, ''); }
       else if (j.moi && !Im.auto) { $('im-temps').firstChild.style.width = Math.max(0, 100 - t / CONFIG_IM.tempsMot * 100) + '%'; if (t >= CONFIG_IM.tempsMot) imDire('', true); }      // (trop tard : tu n'as rien dit, et ça se remarque)
@@ -10018,7 +10018,7 @@ function camImposteur(dt) {
   camera.updateMatrixWorld(true); const W = innerWidth, H = innerHeight, els = $('im-noms').children, cache = et === 'cine' || et === 'fin' || et === 'tir' || (et === 'vise' && Im.t > IM_TIR.tourne);
   for (let i = 0; i < els.length; i++) {
     const q = Im.J[i], v = Im.v.set(O.x + q.x, O.y + (q.vivant ? 2.2 : 1.45), O.z + q.z).project(camera), el = els[i], vu = !cache && v.z < 1 && !q.absent; el.style.display = vu ? '' : 'none'; if (!vu) continue;
-    el.style.transform = 'translate(-50%,-100%) translate(' + ((v.x + 1) / 2 * W).toFixed(1) + 'px,' + ((1 - v.y) / 2 * H).toFixed(1) + 'px)'; el.className = (i === Im.k ? 'tour' : '') + (q.moi ? ' moi' : '') + (q.vivant ? '' : ' mort') + (i === Im.cible && (et === 'compte' || et === 'vise') ? ' cible' : '');
+    el.style.transform = 'translate(-50%,-100%) translate(' + ((v.x + 1) / 2 * W).toFixed(1) + 'px,' + ((1 - v.y) / 2 * H).toFixed(1) + 'px)'; el.className = (i === Im.k && (et !== 'tourne' || Im.t > 3.05) ? 'tour' : '')      /* (le nom ne passe au jaune qu'une fois la mitraillette arrêtée : avant, on savait d'avance qui était choisi) */ + (q.moi ? ' moi' : '') + (q.vivant ? '' : ' mort') + (i === Im.cible && (et === 'compte' || et === 'vise') ? ' cible' : '');
   }
 }
 addEventListener('pointerdown', e => { if (Pj.tour || G.phase !== 'im' || e.target.closest('button')) return; if (Im.etat === 'cine' && Im.t > 0.4) Im.t = Math.max(Im.t, 5.4); else if (Im.etat === 'mot' && Im.t > 0.6) Im.t = 9; });
@@ -10323,7 +10323,7 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
-<script>(function () { var V = '198f8787e9', t0 = 0;
+<script>(function () { var V = '98d17e896e', t0 = 0;
   function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
   function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
     fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
