@@ -685,7 +685,8 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 .inv .bq-carte{height:auto;aspect-ratio:.82;border-radius:16px;box-shadow:0 5px 0 var(--encre);cursor:pointer}
 .inv .bq-carte.mis{box-shadow:0 0 0 5px var(--soleil),0 5px 0 5px var(--encre)}
 .inv .bq-carte img,.inv .bq-carte canvas{animation:none;pointer-events:none}
-.inv-nom{position:absolute;left:0;right:0;bottom:0;z-index:2;background:var(--papier);border-top:3px solid var(--encre);font:400 12px var(--titre);padding:2px 2px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* le nom de l'article : en grand, blanc cerné, posé sur le bas de l'image (plus de petite bande blanche : demande du user, 2027-01-02) */
+.inv-nom{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 5px 9px;text-align:center;font:400 clamp(20px,2.8vw,26px)/1.05 var(--titre);letter-spacing:.03em;color:#fff;-webkit-text-stroke:5px var(--encre);paint-order:stroke fill;filter:drop-shadow(0 3px 0 var(--encre));pointer-events:none}
 #b-pass{flex:none;margin:0 6px 6px auto;min-height:52px;font-size:22px;padding:5px 12px 5px 8px;color:#fff;border-color:var(--encre);background:linear-gradient(110deg,#ff2f8e,#b14bff,#3d7bff,#ff2f8e,#b14bff);background-size:300% 100%;animation:lobpass 5s linear infinite,lobpouls 1.5s ease-in-out infinite;box-shadow:0 0 0 3px #ffd23f,0 5px 0 3px var(--encre),0 0 22px 6px #ff5fd0aa}
 #b-pass::before{animation-duration:2.1s;border-radius:15px}
 @keyframes lobpass{to{background-position:-150% 0}}
@@ -10290,7 +10291,7 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
-<script>(function () { var V = '9a97c73368', t0 = 0;
+<script>(function () { var V = 'd22ca1c882', t0 = 0;
   function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
   function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
     fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
