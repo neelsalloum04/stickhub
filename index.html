@@ -1872,7 +1872,36 @@ const MORCEAUX = {
     bas: [48, 48, 53, 53, 55, 55, 48, 48] }
 };
 addEventListener('pointerdown', () => Son.init(), { passive: true }); addEventListener('keydown', () => Son.init());
+/* Un air par danse (demande du user, 2027-01-02) : il se joue dès qu'un gagnant danse, quand on danse au salon, et dans l'aperçu de la boutique. « d_ » : la danse de départ. */
+Object.assign(MORCEAUX, {
+  d_: { d: 0.15, onde: 'square', basse: 'pompe', batterie: 'std', mel: [72, 0, 76, 79, 0, 76, 72, 0, 74, 0, 77, 81, 0, 77, 74, 0, 76, 0, 79, 84, 0, 79, 76, 0, 79, 77, 76, 74, 72, 0, 0, 0], bas: [48, 48, 50, 50, 48, 48, 55, 48] },
+  d_disco: { d: 0.13, onde: 'sawtooth', vol: 0.03, basse: 'pouls', batterie: 'piste', mel: [81, 0, 81, 84, 0, 81, 79, 0, 76, 0, 76, 79, 0, 76, 74, 0, 77, 0, 77, 81, 0, 77, 76, 0, 79, 79, 0, 83, 0, 80, 83, 0], bas: [45, 45, 43, 43, 41, 41, 40, 40] },
+  d_robotd: { d: 0.16, onde: 'square', tenue: 0.6, double: false, basse: 'pouls', batterie: 'std', mel: [60, 60, 0, 67, 0, 60, 0, 63, 60, 60, 0, 67, 0, 70, 0, 67, 58, 58, 0, 65, 0, 58, 0, 62, 60, 0, 72, 0, 60, 0, 0, 0], bas: [36, 36, 36, 36, 34, 34, 36, 36] },
+  d_vague: { d: 0.2, onde: 'sine', vol: 0.07, tenue: 2.4, double: false, basse: 'pompe', batterie: 'grelots', mel: [67, 71, 74, 79, 74, 71, 67, 0, 69, 72, 76, 81, 76, 72, 69, 0, 66, 69, 74, 78, 74, 69, 66, 0, 67, 71, 74, 79, 83, 79, 74, 0], bas: [43, 43, 45, 45, 38, 38, 43, 43] },
+  d_ecart: { d: 0.12, onde: 'square', basse: 'pompe', batterie: 'std', mel: [72, 72, 76, 76, 79, 79, 76, 0, 77, 77, 81, 81, 84, 0, 81, 0, 79, 79, 76, 76, 72, 72, 76, 0, 74, 77, 76, 74, 72, 0, 72, 0], bas: [48, 48, 53, 53, 48, 48, 55, 48] },
+  d_twist: { d: 0.13, onde: 'sawtooth', vol: 0.03, basse: 'pouls', batterie: 'rock', mel: [76, 0, 79, 80, 83, 0, 80, 79, 76, 0, 79, 80, 83, 0, 86, 0, 81, 0, 84, 85, 88, 0, 85, 84, 83, 0, 81, 0, 79, 76, 0, 0], bas: [40, 40, 40, 40, 45, 45, 47, 40] },
+  d_cosaque: { d: 0.13, onde: 'sawtooth', vol: 0.03, basse: 'galop', batterie: 'toms', mel: [74, 0, 77, 76, 74, 0, 69, 0, 74, 0, 77, 76, 74, 0, 81, 0, 79, 0, 77, 76, 77, 0, 74, 0, 76, 74, 73, 76, 74, 0, 62, 0], bas: [38, 38, 38, 38, 43, 38, 45, 38] },
+  d_moulin: { d: 0.15, onde: 'triangle', vol: 0.08, basse: 'pompe', batterie: 'grelots', mel: [77, 81, 84, 0, 81, 84, 89, 0, 79, 82, 86, 0, 82, 86, 91, 0, 81, 84, 89, 0, 86, 84, 81, 0, 79, 76, 72, 76, 77, 0, 0, 0], bas: [41, 41, 43, 43, 41, 46, 48, 41] },
+  d_champion: { d: 0.17, onde: 'square', batterie: 'toms', mel: [72, 0, 72, 72, 79, 0, 0, 0, 77, 0, 76, 74, 84, 0, 0, 0, 72, 0, 72, 72, 79, 0, 81, 0, 83, 0, 84, 0, 84, 84, 84, 0], bas: [48, 48, 53, 55, 48, 48, 55, 48] },
+  d_glisse: { d: 0.18, onde: 'sine', vol: 0.07, tenue: 2.5, double: false, basse: 'pouls', batterie: 'piste', mel: [0, 76, 0, 79, 0, 76, 74, 0, 0, 71, 0, 74, 76, 0, 0, 0, 0, 76, 0, 79, 0, 83, 81, 0, 79, 0, 76, 0, 74, 76, 0, 0], bas: [40, 40, 43, 45, 40, 40, 38, 40] },
+  d_hype: { d: 0.11, onde: 'square', basse: 'pouls', batterie: 'piste', mel: [79, 0, 79, 0, 82, 79, 0, 77, 79, 0, 79, 0, 84, 82, 0, 79, 75, 0, 75, 0, 79, 75, 0, 74, 77, 0, 79, 0, 82, 0, 84, 0], bas: [43, 43, 43, 43, 39, 39, 41, 41] },
+  d_helico: { d: 0.12, onde: 'sawtooth', vol: 0.028, double: false, basse: 'galop', batterie: 'std', mel: [69, 72, 76, 81, 76, 72, 69, 72, 67, 71, 74, 79, 74, 71, 67, 71, 65, 69, 72, 77, 72, 69, 65, 69, 64, 68, 71, 76, 80, 76, 71, 68], bas: [45, 45, 43, 43, 41, 41, 40, 40] },
+  d_zombied: { d: 0.22, onde: 'sawtooth', vol: 0.03, tenue: 2.6, double: false, batterie: 'toms', mel: [64, 0, 0, 67, 66, 0, 0, 0, 64, 0, 0, 70, 69, 0, 0, 0, 64, 0, 67, 0, 66, 0, 63, 0, 64, 0, 0, 0, 52, 0, 0, 0], bas: [40, 40, 40, 40, 40, 40, 39, 40] },
+  d_roipiste: { d: 0.125, onde: 'sawtooth', vol: 0.03, basse: 'pouls', batterie: 'piste', mel: [74, 0, 77, 0, 81, 0, 77, 74, 72, 0, 76, 0, 79, 0, 76, 72, 70, 0, 74, 0, 77, 0, 74, 70, 69, 0, 73, 0, 76, 79, 81, 0], bas: [38, 38, 36, 36, 34, 34, 33, 33] },
+  d_dguitare: { d: 0.12, onde: 'sawtooth', vol: 0.035, double: false, basse: 'galop', batterie: 'rock', mel: [64, 64, 76, 64, 67, 64, 69, 64, 64, 64, 76, 64, 70, 69, 67, 0, 69, 69, 81, 69, 72, 69, 74, 69, 71, 71, 83, 71, 79, 76, 71, 0], bas: [40, 40, 40, 40, 45, 45, 47, 47] },
+  d_dbalai: { d: 0.17, onde: 'triangle', vol: 0.08, basse: 'pompe', batterie: 'bongos', mel: [67, 0, 72, 0, 76, 72, 0, 0, 67, 0, 71, 0, 74, 71, 0, 0, 65, 0, 69, 0, 72, 69, 0, 0, 67, 71, 74, 77, 76, 0, 72, 0], bas: [48, 48, 43, 43, 41, 41, 43, 48] },
+  d_dcerceau: { d: 0.16, onde: 'sine', vol: 0.07, tenue: 2.2, basse: 'pompe', batterie: 'bongos', mel: [76, 0, 79, 81, 0, 79, 76, 0, 77, 0, 81, 84, 0, 81, 77, 0, 79, 0, 83, 86, 0, 83, 79, 0, 84, 81, 79, 76, 72, 0, 0, 0], bas: [48, 48, 53, 53, 55, 55, 48, 48] },
+  d_dpompons: { d: 0.125, onde: 'square', basse: 'pompe', batterie: 'std', mel: [79, 79, 0, 79, 84, 0, 0, 0, 81, 81, 0, 81, 86, 0, 0, 0, 79, 79, 0, 79, 84, 0, 88, 0, 86, 84, 83, 86, 84, 0, 84, 0], bas: [48, 48, 50, 50, 48, 48, 55, 48] },
+  d_dballon: { d: 0.14, onde: 'triangle', vol: 0.08, basse: 'pouls', batterie: 'bongos', mel: [72, 0, 76, 79, 0, 79, 76, 0, 77, 0, 76, 74, 0, 74, 71, 0, 72, 0, 76, 79, 0, 84, 83, 0, 81, 0, 79, 77, 76, 74, 72, 0], bas: [48, 48, 43, 43, 45, 45, 43, 48] },
+  d_dpoulet: { d: 0.14, onde: 'square', tenue: 0.8, basse: 'pompe', batterie: 'std', mel: [72, 0, 72, 0, 74, 0, 74, 0, 76, 76, 76, 0, 74, 0, 72, 0, 79, 0, 79, 0, 77, 0, 77, 0, 76, 76, 74, 74, 72, 0, 84, 0], bas: [48, 48, 48, 43, 43, 43, 43, 48] },
+  d_dlasso: { d: 0.15, onde: 'sawtooth', vol: 0.03, basse: 'galop', batterie: 'sabots', mel: [67, 0, 71, 74, 0, 74, 71, 0, 72, 0, 76, 79, 0, 79, 76, 0, 74, 0, 78, 81, 0, 78, 74, 0, 79, 0, 74, 71, 67, 0, 0, 0], bas: [43, 43, 48, 48, 38, 38, 43, 43] },
+  d_dnage: { d: 0.19, onde: 'sine', vol: 0.07, tenue: 2.6, double: false, basse: 'pompe', batterie: 'grelots', mel: [72, 0, 0, 76, 79, 0, 0, 76, 74, 0, 0, 77, 81, 0, 0, 77, 76, 0, 0, 79, 84, 0, 0, 79, 77, 76, 74, 0, 72, 0, 0, 0], bas: [48, 48, 50, 50, 52, 52, 55, 48] },
+  d_dmicro: { d: 0.12, onde: 'sawtooth', vol: 0.035, basse: 'pouls', batterie: 'rock', mel: [69, 0, 69, 72, 0, 69, 76, 0, 74, 0, 72, 0, 69, 0, 67, 0, 69, 0, 69, 72, 0, 69, 79, 0, 77, 76, 0, 74, 76, 0, 81, 0], bas: [45, 45, 45, 45, 41, 41, 43, 43] }
+});
 const Musique = {
+  dj: '', djT: -9999, djP: -9999,
+  /* quelqu'un danse à cette image : son air remplace la musique (prio : c'est moi, ou le gagnant qu'on regarde) */
+  danse(id, prio) { const n = performance.now(), a = MORCEAUX['d_' + id] ? 'd_' + id : 'd_'; if (prio) { this.dj = a; this.djP = this.djT = n; } else if (n - this.djP > 300 && (n - this.djT > 300 || a === this.dj)) { this.dj = a; this.djT = n; } },
   piste: null, pas: 0, tProchain: 0, sortie: null, tCri: 0, tampon: null, memo: {}, filtre: null,
   hz: m => 440 * Math.pow(2, (m - 69) / 12),
   note(f, t, d, type, vol, vers) {
@@ -1902,7 +1931,7 @@ const Musique = {
   maj() {
     const c = Son.ctx; if (!c || G.sim || c.state !== 'running') return;
     if (G.phase !== 'rr' && G.phase !== 'im' && (Son.criG || Son.tenG)) { Son.criStop(); Son.tensionStop(); }
-    const veut = Sauve.sansMusique ? null : G.phase === 'im' ? (Im.etat === 'fin' ? 'victoire' : Im.etat === 'tir' || Im.etat === 'vise' ? null : 'mafia') : G.phase === 'rr' ? (Rr.tension || Rr.etat === 'tir' ? null : Rr.etat === 'fin' ? 'victoire' : 'mafia') : G.mode === 'royale' && G.phase !== 'menu' && !G.podium ? (G.plateau && (G.phase === 'jeu' || G.phase === 'decompte') ? 'plateau' : null) : G.phase === 'jeu' ? (carteDe(G.carte).musique || carteDe(G.carte).theme) : G.phase === 'attente' ? null : (G.podium && (G.phase === 'podium' || G.phase === 'fin')) ? 'victoire' : 'menu';
+    const veut = Sauve.sansMusique ? null : performance.now() - this.djT < 300 ? this.dj : G.phase === 'im' ? (Im.etat === 'fin' ? 'victoire' : Im.etat === 'tir' || Im.etat === 'vise' ? null : 'mafia') : G.phase === 'rr' ? (Rr.tension || Rr.etat === 'tir' ? null : Rr.etat === 'fin' ? 'victoire' : 'mafia') : G.mode === 'royale' && G.phase !== 'menu' && !G.podium ? (G.plateau && (G.phase === 'jeu' || G.phase === 'decompte') ? 'plateau' : null) : G.phase === 'jeu' ? (carteDe(G.carte).musique || carteDe(G.carte).theme) : G.phase === 'attente' ? null : (G.podium && (G.phase === 'podium' || G.phase === 'fin')) ? 'victoire' : 'menu';
     if (veut !== this.piste) this.changer(veut);
     if (!this.piste) return;
     const M = MORCEAUX[this.piste], d = M.d;
@@ -1954,10 +1983,12 @@ const Musique = {
       else if (bat === 'grelots') { this.souffle(t, 0.04, p % 2 ? 0.02 : 0.035, 8000); }
       else if (bat === 'toms') { if (p % 2 === 0) tambour(p % 8 === 4 ? 110 : 150, 40, 0.24, 0.14); if (p % 8 === 6 || p % 8 === 7) tambour(190, 90, 0.14, 0.1); }
       else if (bat === 'bongos') { const mot = [1, 0, 2, 1, 0, 2, 1, 2][p % 8]; if (mot) tambour(mot === 1 ? 300 : 430, mot === 1 ? 220 : 330, 0.11, 0.07); if (p % 4 === 0) tambour(120, 50, 0.16, 0.1); }
+      else if (bat === 'piste') { if (p % 4 === 0) tambour(150, 45, 0.24, 0.12); if (p % 8 === 4) this.souffle(t, 0.09, 0.07, 2500); if (p % 2) this.souffle(t, 0.04, 0.04, 7000); }
+      else if (bat === 'rock') { if (p % 8 === 0 || p % 8 === 3) tambour(140, 45, 0.24, 0.12); if (p % 8 === 4) { this.souffle(t, 0.1, 0.08, 2200); tambour(220, 160, 0.06, 0.05); } this.souffle(t, 0.03, p % 2 ? 0.02 : 0.035, 7500); }
       else if (bat === 'radar') { if (p % 16 === 0 || p % 16 === 1) this.note(1760, t, 0.07, 'sine', 0.03); if (p % 8 === 0) tambour(90, 50, 0.1, 0.2); }
       this.pas = (p + 1) % M.mel.length; this.tProchain += d;
     }
-    if (this.piste === 'victoire' && c.currentTime > this.tCri) { Son.ouin(0.1 + Math.random() * 0.08); if (Math.random() < 0.5) Son.ouin(0.1 + Math.random() * 0.08); this.tCri = c.currentTime + 0.2 + Math.random() * 0.55; }
+    if ((this.piste === 'victoire' || this.piste[0] === 'd' && this.piste[1] === '_' && G.phase !== 'menu') && c.currentTime > this.tCri) { Son.ouin(0.1 + Math.random() * 0.08); if (Math.random() < 0.5) Son.ouin(0.1 + Math.random() * 0.08); this.tCri = c.currentTime + 0.2 + Math.random() * 0.55; }
   }
 };
 
@@ -7124,6 +7155,7 @@ function lancerPodiumRoyale(gagnant, nom) {
   { const e = $('top1'); e.classList.add('cache'); void e.offsetWidth; }      // relance les animations de l'écran
   $('cine').classList.remove('seul'); $('c-etq').textContent = G.plateau ? '' : 'Vainqueur'; $('c-nom').textContent = G.plateau ? '' : nom; Son.arrive(); if (moi) { Son.go(); } camSaute = true;
 }
+function danseGagnant(P) { const r = P.gagnant; return (r ? (r.joueur ? Sauve.danse : pjDanse(r.num)) : G.mode !== 'royale' && G.role === 'sniper' ? Sauve.danse : Pj.on && Pj.m && G.mode !== 'royale' ? pjDanse(pjLoc(Pj.m.ns)) : '') || ''; }      // la danse du gagnant : la mienne, ou celle qu'un ami du salon a choisie (un robot fait la danse de départ)
 function majPodium(dt) {
   const P = G.podium, o = _O;
   if (P.royale) {
@@ -7134,7 +7166,7 @@ function majPodium(dt) {
       const t = G.t + q.i * 1.7;
       if (q.gagne) { q.g.position.y = q.y; q.g.rotation.y = P.camA !== undefined ? P.camA + Math.sin(G.t * 2.5) * 0.5 : 0; }      // il danse face à la vue
       else { q.g.position.y = q.y + Math.max(0, Math.sin(t * 5.2)) * 0.22 * (q.i % 3 === 0 ? 1 : 0.25); q.g.rotation.y = q.ry; }      // la foule applaudit, certains sautent de joie
-      o.danse = q.gagne && (P.gagnant ? P.gagnant.joueur : G.mode !== 'royale' && G.role === 'sniper') ? Sauve.danse : ''; o.mode = q.gagne ? 'danse' : 'clap'; o.t = q.gagne ? G.t : t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0;
+      o.danse = q.gagne ? danseGagnant(P) : ''; if (q.gagne) Musique.danse(o.danse, true); o.mode = q.gagne ? 'danse' : 'clap'; o.t = q.gagne ? G.t : t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0;
       animer(q.b, o, dt);
     }
     majMiettes(dt); return;
@@ -7143,7 +7175,7 @@ function majPodium(dt) {
     const t = G.t + q.i * 1.7, y0 = q.r ? P.y : 0;
     if (q.gagne) { q.g.position.y = y0; q.g.rotation.y = Math.sin(G.t * 2.5) * 0.4; }
     else { q.g.position.y = y0; q.g.rotation.y = Math.atan2(P.x - q.x, P.z + 3.5 - q.z) * 0.5; }
-    o.danse = q.gagne && (P.gagnant ? P.gagnant.joueur : G.mode !== 'royale' && G.role === 'sniper') ? Sauve.danse : ''; o.mode = q.gagne ? 'danse' : 'clap'; o.t = q.gagne ? G.t : t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0;
+    o.danse = q.gagne ? danseGagnant(P) : ''; if (q.gagne) Musique.danse(o.danse, true); o.mode = q.gagne ? 'danse' : 'clap'; o.t = q.gagne ? G.t : t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0;
     animer(q.b, o, dt);
   }
 }
@@ -7198,12 +7230,12 @@ function majLobby(dt, Z) {
   const L = Lobby.g.position; L.set(0, 900, 0); Lobby.g.updateMatrixWorld();      // très loin au-dessus de tout (la place est mise à jour tout de suite : sinon, à la première image, le bonhomme clouait ses pieds à la hauteur 0 et restait invisible quand la page se chargeait vite)
   Lobby.moi.g.rotation.y = Math.sin(G.t * 0.6) * 0.25;
   if (Lobby.danseT > 0) Lobby.danseT -= dt;      // on touche son bonhomme : il fait sa danse quelques secondes (on retouche pour l'arrêter)
-  const o = _O; o.r = null; o.mode = Lobby.danseT > 0 ? 'danse' : 'sol'; o.danse = Sauve.danse; o.t = G.t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = L.y + Lobby.y[0] + 0.12; o.aimY = undefined; o.regP = 0;
+  const o = _O; o.r = null; o.mode = Lobby.danseT > 0 ? 'danse' : 'sol'; if (Lobby.danseT > 0 && G.phase === 'menu') Musique.danse(Sauve.danse, true); o.danse = Sauve.danse; o.t = G.t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = L.y + Lobby.y[0] + 0.12; o.aimY = undefined; o.regP = 0;
   animer(Lobby.moi, o, dt);
   if (Lobby.amis) for (const A of Lobby.amis) {      // les amis qui ont rejoint le salon : ils arrivent en grossissant, saluent en dansant, puis dansent quand le joueur danse
     { const P = placeSalon(A.place); if (P[0] !== A.x || P[1] !== A.z) { A.x = P[0]; A.z = P[1]; A.y = Lobby.sol(A.x, A.z); A.b.g.position.set(A.x, A.y + 0.12, A.z); } }
     A.age += dt; A.b.g.scale.setScalar(1.05 * Math.min(1, 0.2 + A.age * 4)); A.b.g.rotation.y = (A.x < 0 ? 0.35 : -0.35) + Math.sin(G.t * 0.6 + A.place * 2) * 0.2;
-    const q = A.o; q.mode = A.age < 3 || Lobby.danseT > 0 ? 'danse' : 'sol'; q.t = G.t + A.place * 0.7; q.solY = L.y + A.y + 0.12; animer(A.b, q, dt);
+    const q = A.o; if (A.dT > 0) { A.dT -= dt; if (G.phase === 'menu') Musique.danse(q.danse); } q.mode = A.age < 3 || A.dT > 0 ? 'danse' : 'sol';      /* un ami ne danse que s'il touche LUI-MÊME son bonhomme (on ne fait pas danser les autres) */ q.t = G.t + A.place * 0.7; q.solY = L.y + A.y + 0.12; animer(A.b, q, dt);
     const v = Lobby.v.set(L.x + A.x, L.y + A.y + 2.42, L.z + A.z).project(camera); const ex = (v.x + 1) / 2 * innerWidth / ZM, ey = (1 - v.y) / 2 * innerHeight / ZM; A.el.style.transform = 'translate(-50%,-50%) translate(' + ex.toFixed(1) + 'px,' + ey.toFixed(1) + 'px)';
     { const p = Lobby.v.set(L.x + A.x, L.y + A.y, L.z + A.z).project(camera), h = Math.max(30, (1 - p.y) / 2 * innerHeight - ey - 10), z = A.zone.style; z.transform = 'translate(' + (ex - h * 0.2).toFixed(1) + 'px,' + (ey + 10).toFixed(1) + 'px)'; z.width = (h * 0.4).toFixed(0) + 'px'; z.height = h.toFixed(0) + 'px'; }
     if (Lobby.choisi === A.nom && G.t > Lobby.choisiT) { Lobby.choisi = ''; A.el.classList.remove('excl'); A.el.textContent = A.nom; } }
@@ -7215,7 +7247,7 @@ function majLobby(dt, Z) {
   if (Lobby.tInfo > 0) { Lobby.tInfo -= dt; if (Lobby.tInfo <= 0) $('lob-info').classList.add('cache'); }
   return L;
 }
-$('lob-moi').addEventListener('click', () => { Son.init(); Son.tic(); Lobby.danseT = Lobby.danseT > 0 ? 0 : 6; });
+$('lob-moi').addEventListener('click', () => { Son.init(); Son.tic(); Lobby.danseT = Lobby.danseT > 0 ? 0 : 6; netDire({ e: 'dz', on: Lobby.danseT > 0, d: Sauve.danse || '' }); });
 // Un ami rejoint le salon : son bonhomme se pose dans l'herbe, serré autour du joueur, avec son nom au-dessus. 16 joueurs au maximum, le joueur compris.
 // Écran large : on se range à droite et à gauche. Téléphone couché : la carte du mode cache la gauche, tout le monde se range à droite. Trois rangs en quinconce.
 const SALON_PLEIN = false;      // true : le salon démarre rempli d'amis de démonstration (le user veut être seul au départ, 2026-12-26)
@@ -8023,6 +8055,7 @@ function netRecu(m) { if (!m || !m.e || !m.de) return; const moi = pjCle(pjMoi()
   if (m.e === 'bj') { if (!p.ok && moi < pjCle(m.de)) rtcAppeler(m.de); return; }
   if (m.e === 'rtc') { rtcRecu(m); return; }
   if (m.e === 'qui') { if (srvChef()) return; const occ = !pjLibre(); netDire({ e: 'la', occ, porte: pjPorte() }); if (!occ && G.phase === 'menu') infoLobby('(' + amPropre(m.de) + ' lance ' + (GROUPE_NOM[m.mode] || 'la partie') + '...)'); return; }
+  if (m.e === 'dz') { const A = typeof Lobby !== 'undefined' && Lobby.amis && Lobby.amis.find(A => pjCle(A.nom) === pjCle(m.de)); if (A) { A.dT = m.on ? 6 : 0; A.o.danse = DANSE_DE[m.d] ? m.d : ''; } return; }      // un ami danse au salon : on le voit danser et on entend son air
   if (m.e === 'la') { if (Net.attend) Net.la[pjCle(m.de)] = m; return; }
   if (m.e === 'go') { if (((Pj.on || Pj.tour) && Pj.id === m.id) || Pj.quitte[m.id] || !pjLibre() || !m.humains) return; pjDemarrer(m, Math.max(0, m.age || 0)); return; }      // (le départ est redit tant que je n'ai pas répondu : en retard, j'entre en cours de partie)
   if ((Pj.on || Pj.tour) && m.id === Pj.id) pjRecu(m); }
@@ -8091,13 +8124,14 @@ function pjDemarrer(m, age) {
   { const h = netAlea(m.graine ^ 0x5bd1e995), L = SKINS.filter(S => !S.pass), noms = [], sk = []; for (let g = 0; g < m.n; g++) { if (g < Pj.nh) { noms.push(amPropre(m.humains[g].nom)); sk.push(m.humains[g].skin || ''); continue; } let n; do n = PS_MOTS[Math.floor(h() * PS_MOTS.length)] + (10 + Math.floor(h() * 89)); while (noms.includes(n)); noms.push(n); sk.push(h() < 0.1 ? L[Math.floor(h() * L.length)].id : ''); } Pj.affiches = noms; Pj.skins = sk; }
   for (const n of Pj.noms) Pj.vu[pjCle(n)] = pjT() + 9000;      // (le temps que chacun charge la partie)
   if (Pj.hote) pjGo();
-  if (tour) { const S = Pj.affiches.map((n, g) => ({ nom: n, h: g < Pj.nh, vrai: g < Pj.nh ? Pj.noms[g] : '', skin: Pj.skins[g] })); Object.assign(Pj.dec, m.dec || {}); Net.suiv = { id: m.id, alea: netAlea(m.graine), sieges: S, n: m.n, vide: Pj.vide, moi, fini: false }; jetonTirage++; G.tirage = false; if (m.mode === 'roulette') demarrerRoulette(); else demarrerImposteur(); Pj.lance = false; pjEv({ e: 'pret' }); return; }
+  if (tour) { const S = Pj.affiches.map((n, g) => ({ nom: n, h: g < Pj.nh, vrai: g < Pj.nh ? Pj.noms[g] : '', skin: Pj.skins[g], danse: g < Pj.nh && m.humains[g] && DANSE_DE[m.humains[g].danse] ? m.humains[g].danse : '' })); Object.assign(Pj.dec, m.dec || {}); Net.suiv = { id: m.id, alea: netAlea(m.graine), sieges: S, n: m.n, vide: Pj.vide, moi, fini: false }; jetonTirage++; G.tirage = false; if (m.mode === 'roulette') demarrerRoulette(); else demarrerImposteur(); Pj.lance = false; pjEv({ e: 'pret' }); return; }
   if (m.mode === 'royale' || m.mode === 'plateau') { jetonTirage++; G.tirage = false; demarrerRoyale(0, false, m.mode === 'plateau' ? 'plateau' : false); }
   else if (age > 6000) { jetonTirage++; G.tirage = false; const ns = pjLoc(m.ns); demarrer(ns ? 'runner' : 'sniper', m.ci, false, ns, 0); }
   else lancerPartie();
   Pj.lance = false; }
 function pjGo(a) { const m = Object.assign({}, Pj.m, { age: Math.round(pjT() - Pj.t0) }); if (Pj.tour) m.dec = Pj.dec; pjEv(m, a); netDire(Object.assign({}, m)); }      // (le départ passe toujours aussi par le relais : il ne doit jamais se perdre)
 function pjLoc(g) { return g === Pj.moi ? 0 : g === 0 ? Pj.moi : g; }
+function pjDanse(n) { const h = Pj.on && Pj.m && pjLoc(n) < Pj.nh ? Pj.m.humains[pjLoc(n)] : null; return h && DANSE_DE[h.danse] ? h.danse : ''; }
 function pjLame(n) { return Pj.on && pjLoc(n) < Pj.nh ? Pj.m.humains[pjLoc(n)].lame || '' : ''; }
 function pjGraine(k, fn) { if (!Pj.on) return fn(); const R = Math.random; Math.random = netAlea((Pj.m.graine + k * 7919) >>> 0); try { return fn(); } finally { Math.random = R; } }
 // les places de départ, dans l'ordre commun
@@ -8605,7 +8639,7 @@ function majVue() {
 function vueImage(now) { if (!Vue.ouvert) { Vue.boucle = false; return; } const dt = Math.min(0.05, (now - Vue.der) / 1000); Vue.der = now; vueRendre(dt); requestAnimationFrame(vueImage); }
 function vueRendre(dt) {
   const b = Vue.b, o = _O, S0 = articleDe(Vue.id), cv = $('bq-vue-c'), cam = Vue.cam, dpr = Math.min(2, window.devicePixelRatio || 1); Vue.t += dt; if (!Vue.glisse) Vue.ry += dt * 0.7;
-  o.danse = S0.dn ? S0.id : Sauve.danse; o.r = null; o.mode = Vue.danse ? 'danse' : 'sol'; o.t = Vue.t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = 0; o.aimY = undefined; o.regP = 0;
+  o.danse = S0.dn ? S0.id : Sauve.danse; if (Vue.danse) Musique.danse(o.danse, true); o.r = null; o.mode = Vue.danse ? 'danse' : 'sol'; o.t = Vue.t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = 0; o.aimY = undefined; o.regP = 0;
   if (b) { b.g.rotation.y = Vue.ry; const pid = S0.kit ? S0.skin.id : S0.fais ? Sauve.skin : S0.id; const pz = POSES_BOUTIQUE && !Vue.danse; if (pz) poseFiere(b, o, pid); else poseFin(b); animer(b, o, dt); if (pz) poseTete(b, pid); } else Vue.obj.rotation.y = Vue.ry;
   const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
   if (!Vue.rendu) { Vue.rendu = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); Vue.rendu.setClearColor(0, 0); Vue.rendu.outputEncoding = rendu.outputEncoding; Vue.rendu.toneMapping = rendu.toneMapping; }      // (un rendu à part, rien que pour cette vue)
@@ -9400,7 +9434,7 @@ function demarrerRoulette() {
   for (const b of Rr.bouts) if (b.m) (b.m.parent || Rr.g).remove(b.m); Rr.bouts = [];
   Rr.J.forEach((j, i) => { j.nom = nomDe(i); j.siege = i; j.humain = j.moi; j.vivant = true; j.tombe = 0; j.b.g.rotation.set(0, j.ry, 0); j.b.g.position.set(j.x, -RR_BAS, j.z); j.b.tete.visible = !j.moi; j.b.g.visible = true; j.bouche.visible = false; j.danse = false; j.lg.visible = true; j.b.jG.mesh.visible = j.b.jD.mesh.visible = false; });
   { const P = Net.partie, N = Rr.J.length; if (P) { Rr.piles = null; Rr.file = []; }
-    for (let g = 0; g < N; g++) { const j = Rr.J[P ? (g - P.moi + N) % N : g]; if (P) { j.siege = g; j.nom = P.sieges[g].nom; j.humain = P.sieges[g].h; j.vrai = P.sieges[g].vrai; } j.niv = 0.4 + rrH() * 0.38; j.vit = 0.65 + rrH() * 0.95; }
+    for (let g = 0; g < N; g++) { const j = Rr.J[P ? (g - P.moi + N) % N : g]; if (P) { j.siege = g; j.nom = P.sieges[g].nom; j.humain = P.sieges[g].h; j.vrai = P.sieges[g].vrai; j.dn = P.sieges[g].danse || ''; } j.niv = 0.4 + rrH() * 0.38; j.vit = 0.65 + rrH() * 0.95; }
     const NJ = nbJoueurs(N); Rr.J.forEach((j, i) => { j.absent = P ? !!(P.vide && !j.humain) : i >= NJ; if (j.absent) { j.vivant = false; j.b.g.visible = false; j.lg.visible = false; } }); }      /* « Ne pas combler » : les sièges sans joueur restent vides (en partie partagée, c'est le chef du salon qui décide) */
   rrSilence(); Musique.memo.mafia = 0; Rr.tMort = 0; Rr.carte = false; Rr.roulis = 0; Rr.phMort = 0; Rr.fantome = false; $('rr-sang').className = ''; Rr.tendu = false; $('rr').classList.remove('tendu', 'fini');
   Rr.etat = 'cine1'; Rr.t = 0; Rr.k = -1; Rr.balle = Math.floor(rrH() * CONFIG_RR.chambres); Rr.cran = 0; Rr.arme.visible = false; Rr.feu.visible = false;
@@ -9571,7 +9605,7 @@ function majRoulette(dt) {
     const cx = -Math.cos(q.a), cz = -Math.sin(q.a);      // vers le milieu de la table
     if (q.danse) {      // le gagnant : debout à côté de la table, il danse face à la vue
       const ca = Math.cos(Rr.aDanse), sa = Math.sin(Rr.aDanse); q.b.g.position.set(ca * 2.75, 0, sa * 2.75); q.b.g.rotation.set(0, Math.atan2(ca, sa) + Math.sin(G.t * 2.5) * 0.5, 0); q.b.g.updateMatrixWorld(true); for (const y of q.yeux) y.scale.setScalar(1);
-      o.danse = q.moi ? Sauve.danse : ''; o.r = null; o.mode = 'danse'; o.t = G.t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = O.y; o.aimY = undefined; o.regP = 0;
+      o.danse = q.moi ? Sauve.danse : q.dn || ''; Musique.danse(o.danse, q.moi); o.r = null; o.mode = 'danse'; o.t = G.t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = O.y; o.aimY = undefined; o.regP = 0;
       animer(q.b, o, dt); continue;
     }
     if (!q.vivant) {      // effondré sur la table : le buste bascule autour des hanches, sa pose ne bouge plus
@@ -9796,7 +9830,7 @@ function imVivants() { return Im.J.filter(j => j.vivant).sort((a, b) => a.siege 
 function demarrerImposteur() {
   retourMenu(); Net.partie = Net.suiv; Net.suiv = null; G.entreNous = sansCombler(); razRecolte(); construireImposteur(); if (Im.hemi && soleil.intensity > 0) { Im.iHemi = Im.hemi.intensity; Im.iSoleil = soleil.intensity; }
   G.mode = 'im'; G.phase = 'im'; G.spectateur = false; G.finMoi = false;
-  const PN = Net.partie, NN = Im.J.length; for (let g = 0; g < NN; g++) { const i = PN ? (g - PN.moi + NN) % NN : g, j = Im.J[i]; j.siege = g; j.nom = PN ? PN.sieges[g].nom : nomDe(i); j.humain = PN ? PN.sieges[g].h : j.moi; j.vrai = PN ? PN.sieges[g].vrai : ''; j.vivant = true; j.tombe = 0; j.danse = false; j.mots = []; j.vote = -1; j.voix = 0; j.flair = 0.5 + imH(); j.vit = 0.7 + imH() * 0.7; }
+  const PN = Net.partie, NN = Im.J.length; for (let g = 0; g < NN; g++) { const i = PN ? (g - PN.moi + NN) % NN : g, j = Im.J[i]; j.siege = g; j.nom = PN ? PN.sieges[g].nom : nomDe(i); j.humain = PN ? PN.sieges[g].h : j.moi; j.vrai = PN ? PN.sieges[g].vrai : ''; j.dn = PN ? PN.sieges[g].danse || '' : ''; j.vivant = true; j.tombe = 0; j.danse = false; j.mots = []; j.vote = -1; j.voix = 0; j.flair = 0.5 + imH(); j.vit = 0.7 + imH() * 0.7; }
   { const NJ = nbJoueurs(Im.J.length); Im.J.forEach((j, i) => { j.absent = PN ? PN.vide && !j.humain : i >= NJ; if (j.absent) j.vivant = false; j.b.g.visible = !j.absent; j.lg.visible = !j.absent; }); }      /* « Ne pas combler » : les sièges en trop restent vides */
   const P = IM_MOTS[Math.floor(imH() * IM_MOTS.length)], inv = imH() < 0.5;
   Im.mot = inv ? P[2] : P[0]; Im.L = (inv ? P[3] : P[1]).split(' '); Im.motI = inv ? P[0] : P[2]; Im.LI = (inv ? P[1] : P[3]).split(' ');      // le mot de la majorité et ses indices ; celui de l'imposteur
@@ -9945,7 +9979,7 @@ function majImposteur(dt) {
     if (q.danse) {      // un gagnant : debout derrière sa chaise, il danse face à la vue
       q.b.g.position.set(Math.cos(q.a) * 3.75, 0, Math.sin(q.a) * 3.75);
       q.b.g.rotation.set(0, Math.atan2(Im.camP.x - q.b.g.position.x, Im.camP.z - q.b.g.position.z) + Math.sin(G.t * 2.5) * 0.4, 0); q.b.g.updateMatrixWorld(true);
-      o.danse = q.moi ? Sauve.danse : ''; o.r = null; o.mode = 'danse'; o.t = G.t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = O.y; o.aimY = undefined; o.regP = 0;
+      o.danse = q.moi ? Sauve.danse : q.dn || ''; Musique.danse(o.danse, q.moi); o.r = null; o.mode = 'danse'; o.t = G.t; o.phase = 0; o.vit = o.vx = o.vy = o.vz = 0; o.monte = false; o.mainG = o.mainD = null; o.dur = false; o.style = 0; o.acc = 0; o.solY = O.y; o.aimY = undefined; o.regP = 0;
       animer(q.b, o, dt); continue;
     }
     if (!q.vivant) {      // effondré sur la table : le buste bascule autour des hanches
@@ -10294,7 +10328,7 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
-<script>(function () { var V = '784e620a7f', t0 = 0;
+<script>(function () { var V = '6341475658', t0 = 0;
   function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
   function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
     fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
