@@ -228,7 +228,7 @@ h1,h2{font-family:var(--titre);font-weight:400;margin:0;line-height:1;text-wrap:
 #im-fin{max-width:240px}
 #im-fin span b{font-size:15px}
 #im.cine #im-haut{display:none}
-#im-titre{right:250px;padding:0 10px 0 20px}
+#im-titre{left:0;right:0;padding:0 96px}      /* bien au milieu de l'écran (il était décalé à gauche pour éviter le panneau : demande du user, 2027-01-02) ; les marges évitent le bouton Menu */
 #im-fin span{line-height:1.35}
 #rr-noms span.cri{background:#ff3b30;color:#fff;font-size:17px}
 #rr-info.cri,#im-info.cri{color:#ff3b30;font-size:26px;animation:rrcri .09s infinite}
@@ -10323,7 +10323,7 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
-<script>(function () { var V = 'a8fa24999f', t0 = 0;
+<script>(function () { var V = '198f8787e9', t0 = 0;
   function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
   function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
     fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
