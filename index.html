@@ -7220,12 +7220,19 @@ const SALON_DROITE = [[1.1, 0], [0.55, -1.3], [2.2, 0], [1.65, -1.3], [3.3, 0], 
 function placeSalon(k) { return (innerWidth < 1000 && innerWidth > innerHeight ? SALON_DROITE : SALON_2COTES)[k % 16]; }
 function majRondsSalon() { if (Lobby.amis) for (const A of Lobby.amis.slice().sort((a, b) => placeSalon(a.place)[1] - placeSalon(b.place)[1])) $('lob-places').appendChild(A.zone); }      // les zones à toucher : celles du premier rang passent devant celles du fond
 function amiRejoint(nom) { if (!Lobby.g) return false; Lobby.amis = Lobby.amis || []; if (amiAuSalon(nom) || Lobby.amis.length >= SALON_MAX - 1) return false; let k = 0; while (Lobby.amis.some(A => A.place === k)) k++;
-  let h = 7; for (const c of nom) h = (h * 31 + c.charCodeAt(0)) % 9973; const S = SKINS[h % SKINS.length], D = DANSES[h % DANSES.length], [x, z] = placeSalon(k), y = Lobby.sol(x, z);
-  const b = bonhomme(COULEURS[1 + h % (COULEURS.length - 1)][1], true, S.id, LAME_DE[S.id] || ''); b.g.position.set(x, y + 0.12, z); b.g.scale.setScalar(0.2); Lobby.g.add(b.g);
+  let h = 7; for (const c of nom) h = (h * 31 + c.charCodeAt(0)) % 9973; const S = AMIS_DEMO ? SKINS[h % SKINS.length] : { id: '' }, D = AMIS_DEMO ? DANSES[h % DANSES.length] : { id: '' }, [x, z] = placeSalon(k), y = Lobby.sol(x, z);      /* un vrai ami : sa vraie tenue (amiHabille), et le bonhomme de départ tant qu'on ne la connaît pas ; plus de tenue tirée au hasard sur son nom */
+  const coul = COULEURS[1 + h % (COULEURS.length - 1)][1], b = bonhomme(coul, true, S.id, LAME_DE[S.id] || ''); b.g.position.set(x, y + 0.12, z); b.g.scale.setScalar(0.2); Lobby.g.add(b.g);
   const el = document.createElement('button'); el.className = 'lob-ami'; el.textContent = nom; $('lob-places').appendChild(el); el.addEventListener('click', () => choisirAmi(nom));
   const zone = document.createElement('button'); zone.className = 'lob-zone'; zone.setAttribute('aria-label', nom); $('lob-places').appendChild(zone); zone.addEventListener('click', () => choisirAmi(nom));
-  Lobby.amis.push({ nom, skin: S.id, zone, b, age: 0, place: k, x, y, z, el, o: { r: null, mode: 'sol', danse: D.id, t: 0, phase: 0, vit: 0, vx: 0, vy: 0, vz: 0, monte: false, mainG: null, mainD: null, dur: false, style: 0, acc: 0, solY: 0, aimY: undefined, regP: 0 } });
-  majRondsSalon(); Son.tic(); if (G.phase === 'menu') majEcrans(); return true; }
+  Lobby.amis.push({ nom, skin: S.id, lame: LAME_DE[S.id] || '', coul, zone, b, age: 0, place: k, x, y, z, el, o: { r: null, mode: 'sol', danse: D.id, t: 0, phase: 0, vit: 0, vx: 0, vy: 0, vz: 0, monte: false, mainG: null, mainD: null, dur: false, style: 0, acc: 0, solY: 0, aimY: undefined, regP: 0 } });
+  amiHabille(Lobby.amis[Lobby.amis.length - 1]); majRondsSalon(); Son.tic(); if (G.phase === 'menu') majEcrans(); return true; }
+// La vraie tenue d'un ami du salon (tenue, arme, danse) : il la dit en arrivant et à chaque fois qu'il en change.
+function amiTenue(nom, P) { if (!P || typeof Lobby === 'undefined') return; const c = pjCle(nom); (Lobby.tenues || (Lobby.tenues = {}))[c] = P; const A = Lobby.amis && Lobby.amis.find(A => pjCle(A.nom) === c); if (A) amiHabille(A); }
+function amiHabille(A) { const P = (Lobby.tenues || {})[pjCle(A.nom)]; if (!P) return; const sk = skinDe(P.skin) ? P.skin : '', lm = COUTEAUX.some(C => C.id === P.lame) ? P.lame : '';
+  A.o.danse = DANSE_DE[P.danse] ? P.danse : '';
+  if (A.skin === sk && A.lame === lm) return;
+  const b = bonhomme(A.coul, true, sk, lm); b.g.position.copy(A.b.g.position); b.g.scale.copy(A.b.g.scale); b.g.rotation.copy(A.b.g.rotation); Lobby.g.remove(A.b.g); Lobby.g.add(b.g); A.b = b; A.skin = sk; A.lame = lm; }
+setInterval(() => { if (!Net.pret || !pjSalon()) { Net.porteDit = ''; return; } const P = pjPorte(), j = JSON.stringify(P); if (j !== Net.porteDit && netDire({ e: 'tn', porte: P })) Net.porteDit = j; }, 1500);      // je change de tenue : le salon le voit tout de suite
 function amiQuitte(nom) { if (!Lobby.amis) return; const i = Lobby.amis.findIndex(A => A.nom === nom); if (i < 0) return; const A = Lobby.amis.splice(i, 1)[0]; Lobby.g.remove(A.b.g); A.el.remove(); A.zone.remove(); if (Lobby.choisi === nom) Lobby.choisi = ''; Lobby.amis.forEach((B, k) => { B.place = k; }); majRondsSalon(); majEcrans(); }
 function viderSalon() { if (Lobby.amis) for (const A of Lobby.amis.slice()) amiQuitte(A.nom); }
 // Le joueur est le chef du salon : il touche un ami (son bonhomme ou son nom), l'étiquette devient « Exclure ... ? » pendant trois secondes, il retouche pour l'exclure.
@@ -8004,7 +8011,7 @@ function netFermer() { const w = Net.ws; Net.ws = null; Net.pret = false; if (w)
 function netMaj() { const s = netSalle(); if (s === Net.salle && (!s || (Net.ws && Net.ws.readyState < 2))) return; netFermer(); Net.salle = s; if (!s || typeof WebSocket === 'undefined') return;
   const w = Net.ws = new WebSocket(SERVEUR.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + SERVEUR.cle + '&vsn=1.0.0');
   w.onopen = () => { if (Net.ws === w) w.send(JSON.stringify({ topic: s, event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, postgres_changes: [] } }, ref: String(Net.ref++) })); };
-  w.onmessage = e => { if (Net.ws !== w) return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.event === 'phx_reply' && m.topic === s && m.payload && m.payload.status === 'ok') { Net.pret = true; netDire({ e: 'bj' }); } else if ((m.event === 'phx_error' || m.event === 'phx_close') && m.topic === s) w.close(); else if (m.event === 'broadcast' && m.payload && m.payload.payload) netRecu(m.payload.payload); };
+  w.onmessage = e => { if (Net.ws !== w) return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.event === 'phx_reply' && m.topic === s && m.payload && m.payload.status === 'ok') { Net.pret = true; netDire({ e: 'bj', porte: pjPorte() }); } else if ((m.event === 'phx_error' || m.event === 'phx_close') && m.topic === s) w.close(); else if (m.event === 'broadcast' && m.payload && m.payload.payload) netRecu(m.payload.payload); };
   w.onclose = () => { if (Net.ws === w) { Net.ws = null; Net.pret = false; setTimeout(netMaj, 1200); } };      // coupé : on rouvre la salle tout de suite
 }
 function netDire(p) { const w = Net.ws; if (!w || w.readyState !== 1 || !Net.pret || !Sauve.srv) return false; p.de = Sauve.srv.pseudo; w.send(JSON.stringify({ topic: Net.salle, event: 'broadcast', payload: { type: 'broadcast', event: 'm', payload: p }, ref: String(Net.ref++) })); return true; }
@@ -8015,7 +8022,8 @@ const rrH = () => Net.partie ? Net.partie.alea() : Math.random();      // le has
 function netRecu(m) { if (!m || !m.e || !m.de) return; const moi = pjCle(pjMoi()); if (pjCle(m.de) === moi || (m.a && pjCle(m.a) !== moi)) return;
   if (m.q) { const c = pjCle(m.de), V = Rtc.vus[c] || (Rtc.vus[c] = []), k = m.q + '/' + m.id; if (V.includes(k)) return; V.push(k); if (V.length > 300) V.splice(0, 100); }      // (le même message peut arriver par les deux chemins)
   const p = rtcPair(m.de); p.vu = pjT(); if (m.e === 'k') return;
-  if (m.e === 'bj') { if (!p.ok && moi < pjCle(m.de)) rtcAppeler(m.de); return; }
+  if (m.e === 'bj') { amiTenue(m.de, m.porte); if (pjT() - (Net.tTn || 0) > 1500) { Net.tTn = pjT(); netDire({ e: 'tn', porte: pjPorte() }); }      /* quelqu'un arrive : il dit ce qu'il porte, et je lui réponds ce que je porte */ if (!p.ok && moi < pjCle(m.de)) rtcAppeler(m.de); return; }
+  if (m.e === 'tn') { amiTenue(m.de, m.porte); return; }
   if (m.e === 'rtc') { rtcRecu(m); return; }
   if (m.e === 'qui') { if (srvChef()) return; const occ = !pjLibre(); netDire({ e: 'la', occ, porte: pjPorte() }); if (!occ && G.phase === 'menu') infoLobby('(' + amPropre(m.de) + ' lance ' + (GROUPE_NOM[m.mode] || 'la partie') + '...)'); return; }
   if (m.e === 'dz') { const A = typeof Lobby !== 'undefined' && Lobby.amis && Lobby.amis.find(A => pjCle(A.nom) === pjCle(m.de)); if (A) { A.dT = m.on ? 6 : 0; A.o.danse = DANSE_DE[m.d] ? m.d : ''; } return; }      // un ami danse au salon : on le voit danser et on entend son air
@@ -8049,7 +8057,7 @@ async function rtcRecu(m) { const p = rtcPair(m.de);
 // toutes les 2 secondes : un signe de vie sur les liaisons directes (muette 7 s : on la refait), bonjour aux joueurs du salon, et on appelle ceux qu'on n'a pas encore en direct (c'est toujours le premier dans l'ordre alphabétique qui appelle)
 setInterval(() => { if (!Net.pret || !Srv.salon) return; const L = Srv.salon.membres.map(x => x.pseudo); for (const c in Rtc.p) if (!L.some(n => pjCle(n) === c) && !(Pj.on && Pj.noms.some(n => pjCle(n) === c))) { rtcFermer(Rtc.p[c]); delete Rtc.p[c]; }
   for (const c in Rtc.p) { const p = Rtc.p[c]; if (!p.ok) continue; if (pjT() - p.recu > 7000) rtcFermer(p); else try { p.ev.send('{"e":"k"}'); } catch (e) { rtcFermer(p); } }
-  if (L.some(n => !rtcPair(n).ok)) netDire({ e: 'bj' }); for (const n of L) { const p = rtcPair(n); if (!p.ok && pjT() - p.vu < 7000 && pjCle(pjMoi()) < pjCle(n)) rtcAppeler(n); } }, 2000);
+  if (L.some(n => !rtcPair(n).ok)) netDire({ e: 'bj', porte: pjPorte() }); for (const n of L) { const p = rtcPair(n); if (!p.ok && pjT() - p.vu < 7000 && pjCle(pjMoi()) < pjCle(n)) rtcAppeler(n); } }, 2000);
 /* ----- envoyer ----- */
 function pjAutres() { return Pj.on || Pj.tour ? Pj.noms.filter(n => pjCle(n) !== pjCle(pjMoi()) && !Pj.parti[pjCle(n)]) : Srv.salon ? Srv.salon.membres.map(x => x.pseudo) : []; }
 // un évènement : il doit arriver, dans l'ordre. decor : simple effet visible, qu'on abandonne si le relais est chargé
@@ -10291,7 +10299,7 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
-<script>(function () { var V = '2567454117', t0 = 0;
+<script>(function () { var V = '0993f2e1d3', t0 = 0;
   function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
   function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
     fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
