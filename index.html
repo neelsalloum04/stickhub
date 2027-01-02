@@ -1046,6 +1046,36 @@ div#lob-boutique.inv{background:radial-gradient(120% 90% at 50% 35%,#2fa37a,#176
 /* demande du user (2026-12-27) : plus aucune phrase sous le résultat, dans aucun cas (mort en Battle Royale, équipe éliminée, etc.) : titre, pièces et XP seulement */
 #fin #f-detail{display:none}
 #rr-fin-t:empty,#rr-fin-d:empty,#im-fin-t:empty,#im-fin-d:empty{display:none}
+
+/* ===== annonce du tirage gratuit, version plein écran (demande du user, 2027-01-02 : « beaucoup plus impactant ») : plus de petite carte, des rayons dorés sur tout l'écran, un cadeau géant, un titre énorme, des confettis ===== */
+html body #lob-decouvre{padding:0;overflow:hidden;background:radial-gradient(circle at 50% 50%,#8a2be0 0%,#3a0f6e 42%,#0a0516 100%)}
+html body #lob-decouvre.encore{background:radial-gradient(circle at 50% 50%,#ff8a1f 0%,#a3201c 45%,#14060a 100%)}
+#lob-decouvre::before{content:'';position:absolute;left:50%;top:50%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(#ffd23f38 0 8deg,#0000 8deg 16deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 58%);mask:radial-gradient(circle,#000 0,#0000 58%);animation:dctourne 44s linear infinite;pointer-events:none}
+#dc-conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#dc-conf i{position:absolute;top:-8%;width:10px;height:17px;border-radius:2px;animation:dcchute linear infinite}
+@keyframes dcchute{from{transform:translateY(0) rotate(0)}to{transform:translateY(118vh) rotate(720deg)}}
+#dc-carte,#lob-decouvre.encore #dc-carte{width:min(96vw,880px);grid-template-columns:minmax(190px,40%) 1fr;gap:0 16px;padding:0 max(16px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));border:0;border-radius:0;background:none;box-shadow:none}
+#dc-scene{height:min(80vh,340px)}
+#dc-rayons{width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(#fff6b880 0 10deg,#fff0 10deg 20deg);animation-duration:11s}
+#dc-dessin{filter:drop-shadow(0 0 28px #ffe27a) drop-shadow(0 0 60px #ffb300aa) drop-shadow(0 10px 0 #1b223580)}
+#dc-dessin svg{height:min(54vh,236px)}
+.dc-et{width:30px;height:30px;background:#fffbe0;filter:drop-shadow(0 0 8px #ffe27a)}
+.dc-et.e2{width:40px;height:40px}.dc-et.e3{width:22px;height:22px}.dc-et.e5{width:20px;height:20px}
+#dc-gratuit{left:4%;top:3%;padding:8px 22px 4px;font-size:32px;-webkit-text-stroke-width:5px;box-shadow:0 6px 0 var(--encre),0 0 26px #5cf08a}
+#dc-droite{gap:10px}
+#dc-carte h3,#lob-decouvre.encore #dc-carte h3{font-size:clamp(40px,6.8vw,66px);-webkit-text-stroke-width:10px;text-shadow:0 7px 0 var(--encre);filter:drop-shadow(0 0 22px #ffd23fb3);animation:dctitre 1.6s ease-in-out infinite}
+@keyframes dctitre{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(-2deg) scale(1.05)}}
+#dc-texte{font-size:23px;text-shadow:0 3px 0 #1b2235}
+#dc-lots{gap:14px;margin:4px 0}
+.dc-lot{width:104px;border-width:4px;border-radius:18px;box-shadow:0 6px 0 var(--encre),0 0 22px #ffffff4d}
+.dc-lot img,.dc-lot svg{height:76px}
+.dc-lot b{font-size:15px;padding:4px 2px 3px}
+#dc-carte #dc-oui{min-height:70px;font-size:31px;border-radius:24px;border-width:5px;box-shadow:0 7px 0 var(--encre),0 0 40px #5cf08ae6;animation:dcbat .8s ease-in-out infinite}
+#dc-carte #dc-non{min-height:32px;font-size:15px}
+@media (max-height:430px){#dc-scene{height:88vh}#dc-dessin svg{height:52vh}#dc-droite{gap:6px}#dc-carte h3,#lob-decouvre.encore #dc-carte h3{font-size:clamp(34px,6.2vw,54px);-webkit-text-stroke-width:8px}#dc-texte{font-size:18px}.dc-lot{width:86px}.dc-lot img,.dc-lot svg{height:54px}.dc-lot b{font-size:13px}#dc-carte #dc-oui{min-height:56px;font-size:26px}#dc-carte #dc-non{min-height:28px;font-size:13px}#dc-gratuit{font-size:24px;padding:6px 16px 3px}}
+@media (max-aspect-ratio:1/1){#dc-carte,#lob-decouvre.encore #dc-carte{grid-template-columns:1fr;width:min(94vw,460px);padding:0 14px}#dc-scene{height:34vh}#dc-dessin svg{height:25vh}#dc-rayons{width:420px;height:420px;margin:-210px 0 0 -210px}#dc-carte h3,#lob-decouvre.encore #dc-carte h3{font-size:clamp(36px,11.5vw,58px);-webkit-text-stroke-width:8px}#dc-texte{font-size:20px}.dc-lot{width:92px}.dc-lot img,.dc-lot svg{height:64px}#dc-gratuit{left:2%;top:0;font-size:26px}}
+html body #lob-decouvre.encore #dc-carte h3{font-size:clamp(28px,5vw,50px)}      /* (« Encore un tirage ? » est plus long : un peu plus petit pour tenir dans l'écran) */
+@media (max-aspect-ratio:1/1){html body #lob-decouvre.encore #dc-carte h3{font-size:clamp(26px,8vw,44px)}}
 </style>
 </head>
 <body>
@@ -7923,7 +7953,7 @@ function decouvrirRoue(force) { const cle = (Sauve.roue && Sauve.roue.t0) || 1;
     $('dc-lots').innerHTML = h; }
   dcTextes(false); $('lob-decouvre').classList.remove('cache'); }
 // La même fenêtre sert deux fois : pour annoncer le tirage gratuit, puis, juste après ce tirage gratuit, pour dire qu'on peut retirer tout de suite en regardant une pub (demande du user, 2026-12-27).
-function dcTextes(encore) { const D = $('lob-decouvre'); D.classList.toggle('encore', !!encore); $('dc-gratuit').textContent = encore ? 'Bonus' : 'Gratuit'; D.querySelector('h3').textContent = encore ? 'Encore un tirage ?' : 'Tirage du jour';
+function dcTextes(encore) { const D = $('lob-decouvre'); if (!$('dc-conf')) { const K = document.createElement('div'); K.id = 'dc-conf'; const C = ['#ffd23f', '#ff4d6d', '#5cf08a', '#6cc4ff', '#ffffff', '#c58bff']; let h = ''; for (let i = 0; i < 26; i++) h += '<i style="left:' + (i * 37 % 100) + '%;background:' + C[i % 6] + ';animation-duration:' + (3.2 + (i * 7 % 10) * 0.28).toFixed(2) + 's;animation-delay:-' + (i * 0.41 % 4).toFixed(2) + 's;width:' + (7 + i % 3 * 3) + 'px"></i>'; K.innerHTML = h; D.insertBefore(K, D.firstChild); }      /* des confettis qui tombent derrière l'annonce */ D.classList.toggle('encore', !!encore); $('dc-gratuit').textContent = encore ? 'Bonus' : 'Gratuit'; D.querySelector('h3').textContent = encore ? 'Encore un tirage ?' : 'Tirage du jour';
   $('dc-texte').innerHTML = encore ? 'Regarde <b>une pub</b> et retire !' : 'Un cadeau <b>gratuit</b> chaque jour !'; $('dc-oui').textContent = encore ? 'Regarder une pub' : 'Ouvrir mon cadeau'; if (!$('dc-dessin').innerHTML) $('dc-dessin').innerHTML = $('br-roue').innerHTML; }
 function proposerEncore() { if ($('lob-roue').classList.contains('cache') || Roue.tourne || Roue.pubT || etatRoue().gratuit) return; if (!$('dc-lots').innerHTML) { const v = Sauve.vuRoue; decouvrirRoue(true); Sauve.vuRoue = v; } dcTextes(true); const C = $('dc-carte'); C.style.animation = 'none'; void C.offsetWidth; C.style.animation = ''; $('lob-decouvre').classList.remove('cache'); Son.arrive(); }
 $('dc-non').addEventListener('click', () => { Son.init(); Son.tic(); $('lob-decouvre').classList.add('cache'); });
@@ -10335,7 +10365,7 @@ if (window.T) Object.assign(window.T, { bonhomme, animer, OS, scene, THREE_: THR
 if (window.T) Object.assign(window.T, { modeleArme, modeleCouteau, iconeArme, matArmeTenue, lacherButin, souffler, creerPlomb, flammeBouche, majButinsVisuel, RARETES, GRENADE, OBJETS, THREE });
 if (window.T) Object.assign(window.T, { premierBloc, maisonEn, chemin, solSous, collisions, annoncerLieu, dessinerCarte, blocsPres, scene });
 </script>
-<script>(function () { var V = '1093a4730a', t0 = 0;
+<script>(function () { var V = '9fbb4a7543', t0 = 0;
   function calme() { try { return G.phase === 'menu' && !G.recherche && !G.tirage && !(typeof pjSalon === 'function' && pjSalon()); } catch (e) { return false; } }
   function voir() { if (Date.now() - t0 < 50000) return; t0 = Date.now();
     fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { x = x.trim();
